@@ -46,14 +46,26 @@ export default function Wishlist() {
             <span className="text-xs font-bold uppercase tracking-widest text-[var(--text-secondary)]">Saved spots</span>
             <h1 className="mt-2 text-5xl font-extrabold tracking-tight text-[var(--text-primary)]">Wishlist</h1>
           </div>
-          <Button
-            label="Refresh Board"
-            icon="pi pi-refresh"
-            outlined
-            onClick={loadWishlist}
-            loading={loading}
-            className="border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 px-5 py-3 font-bold text-sm rounded-xl"
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            {items.length > 0 && (
+              <Link
+                to="/itinerary"
+                state={{ placeId: items[0].placeId, destinationName: items[0].name }}
+                className="flex h-[46px] items-center gap-2 rounded-xl bg-[var(--theme-primary)] px-5 text-sm font-extrabold text-white transition-all hover:bg-[var(--theme-primary)]/90 active:scale-95 shadow-sm"
+              >
+                <i className="pi pi-sparkles text-xs" />
+                <span>Build AI Itinerary</span>
+              </Link>
+            )}
+            <Button
+              label="Refresh Board"
+              icon="pi pi-refresh"
+              outlined
+              onClick={loadWishlist}
+              loading={loading}
+              className="border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 px-5 py-3 font-bold text-sm rounded-xl"
+            />
+          </div>
         </div>
 
         {error && <Message severity="error" text={error} className="mt-6 w-full" />}
@@ -98,23 +110,34 @@ export default function Wishlist() {
                   )}
                 </div>
                 
-                {/* Action Buttons (Standard HTML buttons for perfect sizing & links) */}
-                <div className="mt-auto flex items-center gap-3.5">
+                {/* Action Buttons */}
+                <div className="mt-auto flex flex-col gap-2.5">
                   <Link
-                    to={`/destination/${item.placeId}`}
-                    className="flex-1 flex h-[52px] items-center justify-center gap-2.5 rounded-[18px] bg-[var(--text-primary)] px-6 text-sm font-bold text-[var(--bg-base)] transition-all hover:opacity-90 active:scale-95 shadow-sm"
+                    to="/itinerary"
+                    state={{ placeId: item.placeId, destinationName: item.name }}
+                    className="flex h-[46px] items-center justify-center gap-2 rounded-[16px] bg-[var(--theme-primary)] px-4 text-sm font-bold text-white transition-all hover:bg-[var(--theme-primary)]/90 active:scale-95 shadow-sm"
                   >
-                    <i className="pi pi-arrow-right text-[11px]" />
-                    <span>Open Details</span>
+                    <i className="pi pi-sparkles text-xs" />
+                    <span>Plan Itinerary with AI</span>
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.placeId)}
-                    className="flex h-[52px] w-[52px] items-center justify-center rounded-[18px] border border-red-500/20 bg-red-500/5 text-red-500 transition-all hover:bg-red-500/10 hover:border-red-500/40 active:scale-95 shrink-0"
-                    aria-label="Remove from wishlist"
-                  >
-                    <i className="pi pi-trash text-[16px]" />
-                  </button>
+
+                  <div className="flex items-center gap-2.5">
+                    <Link
+                      to={`/destination/${item.placeId}`}
+                      className="flex-1 flex h-[46px] items-center justify-center gap-2 rounded-[16px] bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] px-4 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 shadow-sm"
+                    >
+                      <i className="pi pi-arrow-right text-[10px]" />
+                      <span>Open Details</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.placeId)}
+                      className="flex h-[46px] w-[46px] items-center justify-center rounded-[16px] border border-red-500/20 bg-red-500/5 text-red-500 transition-all hover:bg-red-500/10 hover:border-red-500/40 active:scale-95 shrink-0"
+                      aria-label="Remove from wishlist"
+                    >
+                      <i className="pi pi-trash text-[15px]" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>

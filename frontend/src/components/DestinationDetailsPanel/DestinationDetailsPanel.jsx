@@ -50,7 +50,7 @@ export default function DestinationDetailsPanel({ destination, open, onClose }) 
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] destination-panel-shell">
-            <Destination destinationId={destination.id} />
+            <Destination destinationId={destination.id} initialDestination={destination} />
           </div>
 
 

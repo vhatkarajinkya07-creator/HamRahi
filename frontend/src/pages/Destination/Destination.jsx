@@ -31,13 +31,13 @@ function getThemeClassFromTag(tag) {
   return "theme-urban";
 }
 
-export default function Destination({ destinationId }) {
+export default function Destination({ destinationId, initialDestination }) {
   const { id: urlId } = useParams();
   const id = destinationId || urlId;
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [destination, setDestination] = useState(() => getDestinationById(id));
-  const [loading, setLoading] = useState(true);
+  const [destination, setDestination] = useState(() => initialDestination || getDestinationById(id));
+  const [loading, setLoading] = useState(!initialDestination && isBackendPlaceId(id));
   const [error, setError] = useState("");
   const [wishlistBusy, setWishlistBusy] = useState(false);
   const [isInWishlist, setIsInWishlist] = useState(false);
@@ -144,11 +144,13 @@ export default function Destination({ destinationId }) {
     let active = true;
 
     async function loadDestination() {
-      setLoading(true);
+      if (!initialDestination) {
+        setLoading(true);
+      }
       setError("");
 
       if (!isBackendPlaceId(id)) {
-        const fallback = getDestinationById(id);
+        const fallback = initialDestination || getDestinationById(id);
         setDestination(fallback);
         setLoading(false);
         return;
@@ -156,10 +158,12 @@ export default function Destination({ destinationId }) {
 
       try {
         const { data } = await api.get(`/destination/${id}`);
-        if (active) setDestination(mapDestinationDetails(data));
+        if (active) {
+          setDestination(mapDestinationDetails(data));
+        }
       } catch (err) {
         if (!active) return;
-        const fallback = getDestinationById(id);
+        const fallback = initialDestination || getDestinationById(id);
         setDestination(fallback);
         setError(fallback ? "Live details are not available, showing saved preview." : err.response?.data?.message || "Destination not found.");
       } finally {
@@ -172,7 +176,7 @@ export default function Destination({ destinationId }) {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, initialDestination]);
 
   useEffect(() => {
     if (!user || !destination) return;

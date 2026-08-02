@@ -22,6 +22,10 @@ const loginUser = async (req, res) => {
 			});
 		}
 
+		if (!user.password) {
+			return res.status(400).json({ message: 'Account registered with Google. Please use Google Login.' });
+		}
+
 		const isMatch = await bcrypt.compare(password, user.password);
 		if(!isMatch) {
 			return res.status(400).json({ message: 'Please provide email and password' });

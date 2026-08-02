@@ -1,15 +1,21 @@
 // Itinerary.jsx
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import { destinations as staticDestinations } from "../../data/destinations";
+import { mapDestinationDetails } from "../../services/destinationMapper";
 
 const budgetOptions = ["Low", "Medium", "High"].map((value) => ({ label: value, value }));
 const styleOptions = ["Solo", "Couple", "Family", "Friends"].map((value) => ({ label: value, value }));
 
 export default function Itinerary() {
   const location = useLocation();
+  const navigate = useNavigate();
   const prefilledPlaceId = location.state?.placeId;
   const prefilledDestinationName = location.state?.destinationName;
+
+  const [wishlistItems, setWishlistItems] = useState([]);
+  const [selectedDestName, setSelectedDestName] = useState(prefilledDestinationName || "");
 
   const [form, setForm] = useState({
     placeId: prefilledPlaceId || "",
@@ -23,16 +29,64 @@ export default function Itinerary() {
   const [itinerary, setItinerary] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | saved | error
+  const [savedTripStatus, setSavedTripStatus] = useState("active");
+  const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
+
+  // Load wishlist destinations on mount
+  useEffect(() => {
+    async function loadWishlist() {
+      try {
+        const { data } = await api.get("/wishlist");
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data.map(mapDestinationDetails);
+          setWishlistItems(mapped);
+          if (!prefilledPlaceId && !form.placeId) {
+            const first = mapped[0];
+            setForm((prev) => ({ ...prev, placeId: first.placeId || first.id }));
+            setSelectedDestName(first.name || first.title || "Destination");
+          }
+        } else if (!prefilledPlaceId && !form.placeId) {
+          setForm((prev) => ({ ...prev, placeId: staticDestinations[0].id }));
+          setSelectedDestName(staticDestinations[0].name);
+        }
+      } catch (err) {
+        console.warn("Could not load wishlist items for itinerary planner:", err);
+        if (!prefilledPlaceId && !form.placeId) {
+          setForm((prev) => ({ ...prev, placeId: staticDestinations[0].id }));
+          setSelectedDestName(staticDestinations[0].name);
+        }
+      }
+    }
+    loadWishlist();
+  }, [prefilledPlaceId]);
 
   useEffect(() => {
     if (prefilledPlaceId) {
       setForm((prev) => ({ ...prev, placeId: prefilledPlaceId }));
+      if (prefilledDestinationName) setSelectedDestName(prefilledDestinationName);
     }
-  }, [prefilledPlaceId]);
+  }, [prefilledPlaceId, prefilledDestinationName]);
 
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
     setError("");
+  };
+
+  const handleDestinationChange = (e) => {
+    const pId = e.target.value;
+    updateField("placeId", pId);
+    
+    // Find name
+    const foundWish = wishlistItems.find((w) => (w.placeId || w.id) === pId);
+    if (foundWish) {
+      setSelectedDestName(foundWish.name || foundWish.title || "Destination");
+      return;
+    }
+    const foundStatic = staticDestinations.find((s) => s.id === pId);
+    if (foundStatic) {
+      setSelectedDestName(foundStatic.name);
+    }
   };
 
   const handleAddInterest = (e) => {
@@ -50,20 +104,20 @@ export default function Itinerary() {
     updateField("interests", form.interests.filter((t) => t !== tag));
   };
 
-  const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | saved | error
-  const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
-
-  const handleSaveTrip = async () => {
+  const handleSaveTrip = async (targetStatus = "active") => {
     setSaveStatus("saving");
+    setSavedTripStatus(targetStatus);
     try {
       const start = new Date(startDate);
       const end = new Date(start);
       end.setDate(start.getDate() + form.days);
       const endDateString = end.toISOString().split("T")[0];
 
-      await api.post("/trips", {
+      const destName = selectedDestName || itinerary?.destination || prefilledDestinationName || "Custom";
+
+      const payload = {
         placeId: form.placeId,
-        name: `${prefilledDestinationName || "Custom"} Trip`,
+        name: `${destName} Trip`,
         startDate: startDate,
         endDate: endDateString,
         daysCount: form.days,
@@ -72,8 +126,21 @@ export default function Itinerary() {
         itinerarySummary: itinerary.tripSummary,
         packingEssentials: itinerary.packingEssentials,
         localTips: itinerary.localTips,
-        days: itinerary.days
-      });
+        days: itinerary.days,
+        status: targetStatus
+      };
+
+      const { data } = await api.post("/trips", payload);
+
+      // Store in client-side localStorage as well
+      try {
+        const clientSaved = JSON.parse(localStorage.getItem("hamrahi_client_itineraries") || "[]");
+        const updatedLocal = [data, ...clientSaved.filter((t) => t._id !== data._id)];
+        localStorage.setItem("hamrahi_client_itineraries", JSON.stringify(updatedLocal));
+      } catch (e) {
+        console.warn("Could not save to localStorage", e);
+      }
+
       setSaveStatus("saved");
     } catch (err) {
       console.error("Failed to save trip:", err);
@@ -83,6 +150,10 @@ export default function Itinerary() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!form.placeId) {
+      setError("Please select a destination to build your itinerary.");
+      return;
+    }
     setLoading(true);
     setError("");
     setItinerary(null);
@@ -98,28 +169,6 @@ export default function Itinerary() {
     }
   };
 
-  // If no placeId is provided, guide the user to choose one from exploration first
-  if (!prefilledPlaceId) {
-    return (
-      <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] flex items-center justify-center">
-        <div className="max-w-[500px] text-center rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-xl">
-          <i className="pi pi-sparkles text-5xl text-[var(--theme-primary)] mb-6 block animate-pulse" />
-          <h2 className="text-3xl font-extrabold tracking-tight">Select a Destination First</h2>
-          <p className="mt-4 text-sm text-[var(--text-secondary)] leading-6">
-            AI itineraries are custom-generated for specific destinations. Please select a destination from the Explore board to begin planning.
-          </p>
-          <Link
-            to="/#destinations"
-            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[var(--theme-primary)] px-6 py-3.5 text-sm font-extrabold text-white transition-all active:scale-95 hover:bg-[var(--theme-primary)]/90 shadow-md shadow-[var(--theme-primary)]/15"
-          >
-            <i className="pi pi-compass text-sm" />
-            Explore Destinations
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
       <div className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-[400px_1fr]">
@@ -133,21 +182,40 @@ export default function Itinerary() {
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight">Build itinerary</h1>
 
           <div className="mt-7 flex flex-col gap-6">
-            {/* Destination Panel */}
+            {/* Destination Selection */}
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Destination</span>
-              <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-4 py-3.5 shadow-sm">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--theme-primary)]/10 text-[var(--theme-primary)]">
-                  <i className="pi pi-map-marker text-lg" />
-                </div>
-                <div className="flex flex-col overflow-hidden">
-                  <span className="text-base font-bold text-[var(--text-primary)] truncate">
-                    {prefilledDestinationName || "Selected Place"}
-                  </span>
-                  <span className="font-mono text-[10px] text-[var(--text-secondary)] tracking-wider">
-                    ID: {form.placeId}
-                  </span>
-                </div>
+              
+              <div className="relative">
+                <select
+                  value={form.placeId}
+                  onChange={handleDestinationChange}
+                  className="w-full appearance-none rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-4 py-3.5 pr-10 text-sm font-bold text-[var(--text-primary)] focus:border-[var(--theme-primary)] focus:outline-none shadow-sm cursor-pointer"
+                >
+                  {wishlistItems.length > 0 && (
+                    <optgroup label="❤️ Wishlisted Destinations">
+                      {wishlistItems.map((item) => {
+                        const pId = item.placeId || item.id;
+                        const nameStr = item.name || item.title || "Destination";
+                        const countryStr = item.country || item.subtitle || "";
+                        return (
+                          <option key={pId} value={pId}>
+                            {nameStr} {countryStr ? `(${countryStr})` : ""}
+                          </option>
+                        );
+                      })}
+                    </optgroup>
+                  )}
+
+                  <optgroup label="🌍 All Destinations">
+                    {staticDestinations.map((dest) => (
+                      <option key={dest.id} value={dest.id}>
+                        {dest.name} ({dest.country})
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <i className="pi pi-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-[var(--text-secondary)] pointer-events-none" />
               </div>
             </div>
 
@@ -289,15 +357,16 @@ export default function Itinerary() {
             </div>
           ) : (
             <div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)] pb-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)] pb-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     {itinerary.destination}
                   </span>
                   <h2 className="mt-2 text-3xl font-extrabold tracking-tight">{itinerary.tripSummary}</h2>
                 </div>
-                <div className="no-print flex flex-wrap items-end gap-3">
-                  <div className="flex flex-col gap-1.5">
+                
+                <div className="no-print flex flex-wrap items-end gap-2.5">
+                  <div className="flex flex-col gap-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Start Date</span>
                     <input
                       type="date"
@@ -306,26 +375,53 @@ export default function Itinerary() {
                       className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--theme-primary)]"
                     />
                   </div>
+                  
                   <button
-                    onClick={handleSaveTrip}
+                    type="button"
+                    onClick={() => handleSaveTrip("active")}
                     disabled={saveStatus === "saving" || saveStatus === "saved"}
-                    className="flex items-center gap-2 rounded-xl bg-[var(--theme-primary)] px-4 py-2.5 text-xs font-bold text-white transition-all hover:bg-[var(--theme-primary)]/90 active:scale-95 shadow-sm disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-xl bg-[var(--theme-primary)] px-3.5 py-2.5 text-xs font-bold text-white transition-all hover:bg-[var(--theme-primary)]/90 active:scale-95 shadow-sm disabled:opacity-50 cursor-pointer"
                   >
-                    <i className={`pi ${saveStatus === "saved" ? "pi-check" : "pi-save"} text-[13px]`} />
-                    {saveStatus === "saving" && "Saving..."}
-                    {saveStatus === "saved" && "Saved!"}
-                    {saveStatus === "idle" && "Save to Trips"}
-                    {saveStatus === "error" && "Error Saving!"}
+                    <i className={`pi ${saveStatus === "saved" && savedTripStatus === "active" ? "pi-check" : "pi-play"} text-xs`} />
+                    {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" && savedTripStatus === "active" ? "Saved to Active!" : "Save to Active Trips"}
                   </button>
+
                   <button
-                    onClick={() => window.print()}
-                    className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-4 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm"
+                    type="button"
+                    onClick={() => handleSaveTrip("upcoming")}
+                    disabled={saveStatus === "saving" || saveStatus === "saved"}
+                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm disabled:opacity-50 cursor-pointer"
                   >
-                    <i className="pi pi-file-pdf text-sm text-red-500" />
-                    Export PDF
+                    <i className={`pi ${saveStatus === "saved" && savedTripStatus === "upcoming" ? "pi-check" : "pi-calendar"} text-xs`} />
+                    {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" && savedTripStatus === "upcoming" ? "Saved to Upcoming!" : "Save to Upcoming"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-3 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm cursor-pointer"
+                  >
+                    <i className="pi pi-file-pdf text-xs text-red-500" />
+                    PDF
                   </button>
                 </div>
               </div>
+
+              {saveStatus === "saved" && (
+                <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs font-bold text-emerald-600 dark:text-emerald-400 no-print">
+                  <div className="flex items-center gap-2">
+                    <i className="pi pi-check-circle text-base" />
+                    <span>Itinerary saved successfully! View it under your Dashboard active trips.</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/dashboard")}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition-all hover:bg-emerald-500 active:scale-95 shadow-sm shrink-0 cursor-pointer"
+                  >
+                    Go to Active Trips →
+                  </button>
+                </div>
+              )}
 
               <div className="mt-6 grid gap-4 md:grid-cols-2 no-print">
                 <Info label="Estimated Budget" value={itinerary.estimatedBudget} />

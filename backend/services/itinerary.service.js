@@ -134,12 +134,18 @@ Night
 
     const result = await model.generateContent(prompt);
 
-    return JSON.parse(
+    const parsed = JSON.parse(
         result.response
             .text()
             .replace(/```json|```/g, "")
             .trim()
     );
+
+    if (!parsed.destination || !parsed.destination.trim()) {
+        parsed.destination = destination.basicInfo?.title || "Travel Destination";
+    }
+
+    return parsed;
 };
 
 module.exports = {
