@@ -10,6 +10,7 @@ import Footer from "./components/Footer/Footer";
 import AppRoutes from "./routes/AppRoutes";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import ChatWidget from "./components/Chatbot/ChatWidget" ;
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
@@ -29,6 +30,8 @@ function AppShell() {
         <Navbar />
         <main>
           <AppRoutes />
+          <ChatWidget/>
+          
         </main>
         <Footer />
       </ThemeProvider>

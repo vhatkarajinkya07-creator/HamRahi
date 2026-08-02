@@ -7,6 +7,82 @@ const model = genAI.getGenerativeModel({
     model: GEMINI_MODEL
 });
 
+const Destination = require("../models/Destination.model");
+
+const SYSTEM_INSTRUCTION = `You are the AI travel assistant for HUMRAHI, a travel discovery and itinerary-planning platform.
+You help users:
+1. Answer general questions about destinations, travel tips, and site features.
+2. Search destinations in our database when asked for recommendations.
+3. Help plan or modify a trip when the user wants itinerary help.
+
+Be concise, warm, and practical. If you don't have enough info from a tool call, say so honestly instead of inventing destination details.`;
+
+const chatModel = genAI.getGenerativeModel({
+  model: GEMINI_MODEL,
+  systemInstruction: SYSTEM_INSTRUCTION,
+});
+
+const chatTools = [
+  {
+    functionDeclarations: [
+      {
+        name: "search_destinations",
+        description: "Search the destinations database by keyword or category.",
+        parameters: {
+          type: "object",
+          properties: {
+            query: { type: "string", description: "Search keyword, e.g. 'beach', 'Manali', 'budget'" },
+            category: { type: "string", description: "Optional primary tag filter e.g. Beaches, Mountains, Cities" },
+          },
+          required: ["query"],
+        },
+      },
+    ],
+  },
+];
+
+async function executeChatTool(name, args) {
+  if (name === "search_destinations") {
+    const regex = new RegExp(args.query, "i");
+    const filter = args.category
+      ? { tags: args.category, $or: [{ title: regex }, { description: regex }] }
+      : { $or: [{ title: regex }, { description: regex }] };
+    const results = await Destination.find(filter).limit(5).lean();
+    return {
+      results: results.map((d) => ({
+        id: d._id,
+        title: d.title,
+        tags: d.tags,
+        summary: (d.description || "").slice(0, 140),
+      })),
+    };
+  }
+  return { error: `Unknown tool: ${name}` };
+}
+
+const getChatReply = async (message, history = []) => {
+  const chat = chatModel.startChat({
+    history,
+    tools: chatTools,
+    });
+  let result = await chat.sendMessage(message);
+  let response = result.response;
+  let functionCalls = response.functionCalls();
+
+  while (functionCalls && functionCalls.length > 0) {
+    const functionResponses = [];
+    for (const call of functionCalls) {
+      const output = await executeChatTool(call.name, call.args);
+      functionResponses.push({ functionResponse: { name: call.name, response: output } });
+    }
+    result = await chat.sendMessage(functionResponses);
+    response = result.response;
+    functionCalls = response.functionCalls();
+  }
+
+  return response.text().trim();
+};
+
 const getDestinationTags = async (title, description) => {
 
     const prompt = `
@@ -112,5 +188,6 @@ Rules:
 
 module.exports = {
     getDestinationTags,
-    getDestinationTagline
+    getDestinationTagline,
+    getChatReply
 };

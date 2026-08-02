@@ -18,6 +18,7 @@
     "axios": "^1.18.1",
     "cesium": "^1.142.0",
     "framer-motion": "^12.42.2",
+    "lucide-react": "^1.28.0",
     "motion": "^12.42.2",
     "primeicons": "^7.0.0",
     "primereact": "^10.9.8",
