@@ -41,19 +41,36 @@ const weatherMap = {
 };
 
 const getWeather = async (latitude, longitude) => {
-    try{
+    try {
+        if (
+            latitude === undefined ||
+            latitude === null ||
+            longitude === undefined ||
+            longitude === null ||
+            isNaN(Number(latitude)) ||
+            isNaN(Number(longitude))
+        ) {
+            return {
+                temperature: null,
+                windSpeed: null,
+                condition: "Unknown",
+                icon: "unknown"
+            };
+        }
+
         const { data } = await axios.get(
             "https://api.open-meteo.com/v1/forecast",
             {
                 params: {
-                    latitude,
-                    longitude,
+                    latitude: Number(latitude),
+                    longitude: Number(longitude),
                     current: [
                         "temperature_2m",
                         "weather_code",
                         "wind_speed_10m"
                     ].join(",")
-                }
+                },
+                timeout: 5000
             }
         );
 
@@ -68,15 +85,11 @@ const getWeather = async (latitude, longitude) => {
 
         return {
             temperature: current.temperature_2m,
-
             windSpeed: current.wind_speed_10m,
-
             condition: weather.condition,
-
             icon: weather.icon
         };
     } catch (err) {
-        console.error("Error fetching weather data");
         return {
             temperature: null,
             windSpeed: null,

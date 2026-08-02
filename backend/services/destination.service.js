@@ -164,9 +164,9 @@ const searchDestination = async (query) => {
 const getDestinationDetails = async (placeId) => {
 
     const cachedDestination = await Destination.findOne({ placeId }).lean();
-    const weather = await getWeather(cachedDestination?.coordinates?.latitude, cachedDestination?.coordinates?.longitude);
 
     if (cachedDestination) {
+        const weather = await getWeather(cachedDestination?.coordinates?.latitude, cachedDestination?.coordinates?.longitude);
         return {
             placeId: cachedDestination.placeId,
 
