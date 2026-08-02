@@ -1,8 +1,7 @@
 const { OAuth2Client } = require("google-auth-library");
-const User = require('../../models/user.model')
-const jwt = require('jsonwebtoken')
 const User = require('../../models/user.model');
 const jwt = require('jsonwebtoken');
+
 
 const googleLogin = async (req, res) => {
     try {
