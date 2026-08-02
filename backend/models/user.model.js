@@ -47,8 +47,73 @@ const userSchema = new mongoose.Schema({
 	wishlist: {
 		type: [String],
 		default: []
-	}
-});
+	},
+
+	// Public Profile & Community fields
+	username: {
+		type: String,
+		unique: true,
+		sparse: true,
+		trim: true,
+		lowercase: true
+	},
+	lastUsernameChange: {
+		type: Date,
+		default: null
+	},
+	bio: {
+		type: String,
+		default: "",
+		maxLength: 300
+	},
+	profilePicture: {
+		url: { type: String, default: "" },
+		publicId: { type: String, default: "" }
+	},
+	coverPhoto: {
+		url: { type: String, default: "" },
+		publicId: { type: String, default: "" }
+	},
+	location: {
+		type: String,
+		default: ""
+	},
+	country: {
+		type: String,
+		default: ""
+	},
+	travelLevel: {
+		type: String,
+		enum: ["Explorer", "Globetrotter", "Nomad", "Voyager", "Trailblazer"],
+		default: "Explorer"
+	},
+	languages: {
+		type: [String],
+		default: []
+	},
+	socialLinks: {
+		instagram: { type: String, default: "" },
+		twitter: { type: String, default: "" },
+		website: { type: String, default: "" }
+	},
+	isProfilePublic: {
+		type: Boolean,
+		default: true
+	},
+
+	// Future-proofing social interaction fields
+	followers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+	following: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+	connections: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+	blockedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+	friendRequests: [{
+		from: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+		status: { type: String, enum: ['pending', 'accepted', 'rejected'], default: 'pending' },
+		createdAt: { type: Date, default: Date.now }
+	}]
+}, { timestamps: true });
+
+userSchema.index({ name: 'text', country: 'text', location: 'text' });
 
 const User = mongoose.model('User', userSchema);
 

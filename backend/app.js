@@ -39,6 +39,6 @@ app.use("/api/itinerary", require("./routes/itinerary.routes"));
 app.use("/api/trips", require("./routes/trip.routes"));
 app.use("/api/upload", require("./routes/upload.routes"));
 app.use("/api/chat", require("./routes/chat.routes")) ;
+app.use("/api/users", require("./routes/user.routes"));
 
 module.exports = app;
-
