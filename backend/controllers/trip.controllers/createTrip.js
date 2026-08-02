@@ -6,6 +6,9 @@ const createTrip = async (req, res) => {
     const {
       placeId,
       name,
+      destination: customDestination,
+      heroImage: customHeroImage,
+      country: customCountry,
       startDate,
       endDate,
       daysCount,
@@ -23,15 +26,15 @@ const createTrip = async (req, res) => {
     }
 
     // Try to fetch destination info from DB to populate image & country if not provided
-    let heroImage = "";
-    let country = "";
-    let destination = "";
+    let heroImage = customHeroImage || "";
+    let country = customCountry || "";
+    let destination = customDestination || "";
     try {
       const dest = await Destination.findOne({ placeId });
       if (dest) {
-        heroImage = dest.heroImage?.imageUrl || "";
-        country = dest.location?.country || "";
-        destination = dest.title || "";
+        if (!heroImage) heroImage = dest.heroImage?.imageUrl || "";
+        if (!country) country = dest.location?.country || "";
+        if (!destination) destination = dest.title || "";
       }
     } catch (err) {
       console.warn("Could not find destination details to pre-populate trip details:", err);

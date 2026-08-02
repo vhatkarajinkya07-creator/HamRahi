@@ -86,6 +86,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("upcoming");
+  const [selectedActiveId, setSelectedActiveId] = useState(null);
 
   // Diary form state
   const [diaryText, setDiaryText] = useState("");
@@ -102,15 +103,32 @@ export default function Dashboard() {
   const loadTrips = async () => {
     setLoading(true);
     setError("");
+    let fetched = [];
     try {
       const { data } = await api.get("/trips");
-      setTrips(Array.isArray(data) ? data : []);
+      fetched = Array.isArray(data) ? data : [];
     } catch (err) {
       console.error("Failed to load trips:", err);
       setError("Could not load trips. Please check your connection.");
-      setTrips([]);
     } finally {
+      // Merge with client localStorage backup
+      try {
+        const local = JSON.parse(localStorage.getItem("hamrahi_client_itineraries") || "[]");
+        if (Array.isArray(local) && local.length > 0) {
+          const existingIds = new Set(fetched.map((t) => t._id || t.id));
+          const missing = local.filter((l) => !existingIds.has(l._id || l.id));
+          fetched = [...fetched, ...missing];
+        }
+      } catch (e) {
+        console.warn("Could not load local itineraries", e);
+      }
+
+      setTrips(fetched);
       setLoading(false);
+
+      if (fetched.some((t) => t.status === "active")) {
+        setActiveTab("active");
+      }
     }
   };
 
@@ -119,7 +137,8 @@ export default function Dashboard() {
   }, []);
 
   // Derived lists
-  const activeTrip = trips.find((t) => t.status === "active");
+  const activeTrips = trips.filter((t) => t.status === "active");
+  const activeTrip = activeTrips.find((t) => (t._id || t.id) === selectedActiveId) || activeTrips[0];
   const upcomingTrips = trips.filter((t) => t.status === "upcoming");
   const completedTrips = trips.filter((t) => t.status === "completed");
 
@@ -327,7 +346,7 @@ export default function Dashboard() {
           <div className="flex bg-[var(--bg-surface)] p-1.5 rounded-full border border-[var(--border-subtle)] self-start shadow-sm">
             {[
               { key: "upcoming", label: `Upcoming (${upcomingTrips.length})` },
-              { key: "active", label: "Active Trip" },
+              { key: "active", label: `Active Trips (${activeTrips.length})` },
               { key: "completed", label: `Completed (${completedTrips.length})` },
             ].map(({ key, label }) => (
               <button
@@ -422,147 +441,206 @@ export default function Dashboard() {
           {/* ── ACTIVE ────────────────────────────────────────────────────── */}
           {activeTab === "active" && (
             <div className="space-y-8">
-              {!activeTrip ? (
+              {activeTrips.length === 0 ? (
                 <div className="text-center py-20 rounded-[28px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
                   <i className="pi pi-compass text-5xl text-[var(--text-secondary)] mb-4 block opacity-30" />
                   <h3 className="text-xl font-bold">No active trip</h3>
                   <p className="text-sm text-[var(--text-secondary)] mt-2">
-                    Start an upcoming trip to unlock your live Travel Diary.
+                    Start an upcoming trip or save a generated itinerary to Active Trips to unlock your live Travel Diary.
                   </p>
                 </div>
               ) : (
-                <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+                <div className="space-y-6">
+                  {/* Active Trips Switcher if multiple */}
+                  {activeTrips.length > 1 && (
+                    <div className="flex flex-wrap gap-2.5 items-center p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                      <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider px-2">Active Trips:</span>
+                      {activeTrips.map((t) => {
+                        const tId = t._id || t.id;
+                        const isSelected = (activeTrip._id || activeTrip.id) === tId;
+                        return (
+                          <button
+                            key={tId}
+                            type="button"
+                            onClick={() => setSelectedActiveId(tId)}
+                            className={`px-4 py-2 text-xs font-extrabold rounded-xl transition-all ${
+                              isSelected
+                                ? "bg-[var(--theme-primary)] text-white shadow-sm"
+                                : "bg-[var(--bg-surface-raised)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            {t.destination || t.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
-                  {/* Diary Editor + Timeline */}
-                  <div className="space-y-6">
-                    <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8">
-                      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                        <div>
-                          <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-teal)]">Active Trip</span>
-                          <h2 className="text-2xl font-extrabold tracking-tight mt-1">{activeTrip.destination || activeTrip.name}</h2>
+                  <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+
+                    {/* Diary Editor + Timeline */}
+                    <div className="space-y-6">
+                      <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8">
+                        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+                          <div>
+                            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-teal)]">Active Trip</span>
+                            <h2 className="text-2xl font-extrabold tracking-tight mt-1">{activeTrip.destination || activeTrip.name}</h2>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              label="Finish Journey"
+                              icon="pi pi-check"
+                              className="text-xs px-4 py-2 rounded-xl font-bold bg-emerald-600 border-none text-white hover:bg-emerald-500"
+                              onClick={() => handleUpdateStatus(activeTrip._id || activeTrip.id, "completed")}
+                            />
+                          </div>
                         </div>
-                        <Button
-                          label="Finish Journey"
-                          icon="pi pi-check"
-                          className="text-xs px-4 py-2 rounded-xl font-bold bg-emerald-600 border-none text-white hover:bg-emerald-500"
-                          onClick={() => handleUpdateStatus(activeTrip._id, "completed")}
-                        />
-                      </div>
-                      <p className="text-sm text-[var(--text-secondary)] leading-6 mb-6">
-                        Log your memories live — food, sights, feelings. They'll be locked into your Memory Vault once the journey is complete.
-                      </p>
+                        <p className="text-sm text-[var(--text-secondary)] leading-6 mb-6">
+                          Log your memories live — food, sights, feelings. They'll be locked into your Memory Vault once the journey is complete.
+                        </p>
 
-                      <form onSubmit={handleAddDiaryEntry} className="space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <form onSubmit={handleAddDiaryEntry} className="space-y-4">
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <label className="flex flex-col gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                              Entry Date
+                              <InputText
+                                type="date"
+                                value={diaryDate}
+                                onChange={(e) => setDiaryDate(e.target.value)}
+                              />
+                            </label>
+                            <DiaryPhotoUploader
+                              value={diaryPhoto}
+                              onChange={setDiaryPhoto}
+                            />
+                          </div>
                           <label className="flex flex-col gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                            Entry Date
-                            <InputText
-                              type="date"
-                              value={diaryDate}
-                              onChange={(e) => setDiaryDate(e.target.value)}
+                            What happened?
+                            <InputTextarea
+                              value={diaryText}
+                              onChange={(e) => setDiaryText(e.target.value)}
+                              required
+                              rows={4}
+                              placeholder="Describe the moment — the smell, the light, the feeling…"
                             />
                           </label>
-                          <DiaryPhotoUploader
-                            value={diaryPhoto}
-                            onChange={setDiaryPhoto}
-                          />
-                        </div>
-                        <label className="flex flex-col gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                          What happened?
-                          <InputTextarea
-                            value={diaryText}
-                            onChange={(e) => setDiaryText(e.target.value)}
-                            required
-                            rows={4}
-                            placeholder="Describe the moment — the smell, the light, the feeling…"
-                          />
-                        </label>
-                        <div className="flex gap-3">
-                          <Button
-                            type="submit"
-                            label={diaryLoading ? "Saving…" : editingEntryId ? "Save Edit" : "Add Log Entry"}
-                            icon={editingEntryId ? "pi pi-check" : "pi pi-pencil"}
-                            disabled={diaryLoading || !diaryText.trim()}
-                            className="font-bold"
-                          />
-                          {editingEntryId && (
+                          <div className="flex gap-3">
                             <Button
-                              type="button"
-                              label="Cancel"
-                              icon="pi pi-times"
-                              outlined
-                              onClick={cancelEdit}
+                              type="submit"
+                              label={diaryLoading ? "Saving…" : editingEntryId ? "Save Edit" : "Add Log Entry"}
+                              icon={editingEntryId ? "pi pi-check" : "pi pi-pencil"}
+                              disabled={diaryLoading || !diaryText.trim()}
                               className="font-bold"
                             />
-                          )}
-                        </div>
-                      </form>
-                    </div>
+                            {editingEntryId && (
+                              <Button
+                                type="button"
+                                label="Cancel"
+                                icon="pi pi-times"
+                                outlined
+                                onClick={cancelEdit}
+                                className="font-bold"
+                              />
+                            )}
+                          </div>
+                        </form>
+                      </div>
 
-                    {/* Diary Timeline */}
-                    <div className="space-y-4">
-                      <h3 className="text-xl font-bold tracking-tight px-1">Trip Diary</h3>
-                      {(!activeTrip.diary || activeTrip.diary.length === 0) ? (
-                        <div className="text-center py-10 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-                          <i className="pi pi-book text-3xl text-[var(--text-secondary)] mb-3 block opacity-30" />
-                          <p className="text-sm text-[var(--text-secondary)]">No entries yet. Write your first memory above!</p>
-                        </div>
-                      ) : (
-                        [...activeTrip.diary].reverse().map((entry) => {
-                          const entryId = entry._id || entry.id;
-                          return (
-                            <div key={entryId} className="grid gap-5 p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] md:grid-cols-[180px_1fr]">
-                              {entry.photo && (
-                                <img src={entry.photo} alt="Diary" className="h-28 w-full rounded-xl object-cover shadow-sm" />
-                              )}
-                              <div className="flex flex-col justify-between">
-                                <div>
-                                  <span className="font-mono text-xs text-[var(--text-secondary)]">{entry.date}</span>
-                                  <p className="text-sm text-[var(--text-primary)] leading-6 mt-2">{entry.text}</p>
+                      {/* Itinerary Schedule */}
+                      {activeTrip.days?.length > 0 && (
+                        <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm space-y-4 md:p-8">
+                          <h3 className="text-xl font-bold tracking-tight">AI Itinerary Schedule</h3>
+                          <div className="relative border-l-2 border-[var(--border-subtle)] pl-5 ml-2 space-y-6">
+                            {activeTrip.days.map((day) => (
+                              <div key={day.day} className="relative space-y-3">
+                                <div className="absolute -left-[31px] top-0 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--theme-primary)] text-white text-[11px] font-bold">
+                                  {day.day}
                                 </div>
-                                <div className="flex gap-4 mt-3 justify-end text-xs font-bold">
-                                  <button type="button" onClick={() => handleEditDiaryEntry(entry)} className="text-[var(--color-violet)] hover:underline">
-                                    Edit
-                                  </button>
-                                  <button type="button" onClick={() => handleDeleteDiaryEntry(entryId)} className="text-red-400 hover:underline">
-                                    Delete
-                                  </button>
+                                <h4 className="font-extrabold text-base text-[var(--text-primary)]">{day.title}</h4>
+                                <div className="space-y-2.5">
+                                  {day.activities?.map((act, actIdx) => (
+                                    <div key={actIdx} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/40 p-3.5 text-xs">
+                                      <span className="font-extrabold uppercase text-[var(--theme-primary)] bg-[var(--theme-primary)]/10 px-2 py-0.5 rounded">
+                                        {act.time}
+                                      </span>
+                                      <p className="font-bold text-[var(--text-primary)] mt-1.5">{act.activity}</p>
+                                      {act.description && (
+                                        <p className="text-[var(--text-secondary)] mt-1 leading-relaxed">{act.description}</p>
+                                      )}
+                                    </div>
+                                  ))}
                                 </div>
                               </div>
-                            </div>
-                          );
-                        })
+                            ))}
+                          </div>
+                        </div>
                       )}
-                    </div>
-                  </div>
 
-                  {/* Active Trip Sidebar */}
-                  <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm self-start space-y-4">
-                    <img
-                      src={activeTrip.heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80"}
-                      alt={activeTrip.destination}
-                      className="h-40 w-full rounded-[var(--radius-md)] object-cover shadow-sm"
-                    />
-                    <div>
-                      <h3 className="text-xl font-bold">{activeTrip.name}</h3>
-                      <p className="text-xs text-[var(--text-secondary)] mt-1">{activeTrip.destination}{activeTrip.country ? `, ${activeTrip.country}` : ""}</p>
-                      <p className="text-xs text-[var(--text-secondary)] mt-1">{activeTrip.startDate} → {activeTrip.endDate}</p>
+                      {/* Diary Timeline */}
+                      <div className="space-y-4">
+                        <h3 className="text-xl font-bold tracking-tight px-1">Trip Diary</h3>
+                        {(!activeTrip.diary || activeTrip.diary.length === 0) ? (
+                          <div className="text-center py-10 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                            <i className="pi pi-book text-3xl text-[var(--text-secondary)] mb-3 block opacity-30" />
+                            <p className="text-sm text-[var(--text-secondary)]">No entries yet. Write your first memory above!</p>
+                          </div>
+                        ) : (
+                          [...activeTrip.diary].reverse().map((entry) => {
+                            const entryId = entry._id || entry.id;
+                            return (
+                              <div key={entryId} className="grid gap-5 p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] md:grid-cols-[180px_1fr]">
+                                {entry.photo && (
+                                  <img src={entry.photo} alt="Diary" className="h-28 w-full rounded-xl object-cover shadow-sm" />
+                                )}
+                                <div className="flex flex-col justify-between">
+                                  <div>
+                                    <span className="font-mono text-xs text-[var(--text-secondary)]">{entry.date}</span>
+                                    <p className="text-sm text-[var(--text-primary)] leading-6 mt-2">{entry.text}</p>
+                                  </div>
+                                  <div className="flex gap-4 mt-3 justify-end text-xs font-bold">
+                                    <button type="button" onClick={() => handleEditDiaryEntry(entry)} className="text-[var(--color-violet)] hover:underline">
+                                      Edit
+                                    </button>
+                                    <button type="button" onClick={() => handleDeleteDiaryEntry(entryId)} className="text-red-400 hover:underline">
+                                      Delete
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-                      <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
-                        <span className="block text-lg font-black text-[var(--theme-primary)]">{activeTrip.daysCount}</span>
-                        <span className="text-[var(--text-secondary)]">Days</span>
+
+                    {/* Active Trip Sidebar */}
+                    <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm self-start space-y-4">
+                      <img
+                        src={activeTrip.heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80"}
+                        alt={activeTrip.destination}
+                        className="h-40 w-full rounded-[var(--radius-md)] object-cover shadow-sm"
+                      />
+                      <div>
+                        <h3 className="text-xl font-bold">{activeTrip.name}</h3>
+                        <p className="text-xs text-[var(--text-secondary)] mt-1">{activeTrip.destination}{activeTrip.country ? `, ${activeTrip.country}` : ""}</p>
+                        <p className="text-xs text-[var(--text-secondary)] mt-1">{activeTrip.startDate} → {activeTrip.endDate}</p>
                       </div>
-                      <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
-                        <span className="block text-lg font-black text-[var(--theme-primary)]">{(activeTrip.diary || []).length}</span>
-                        <span className="text-[var(--text-secondary)]">Logs</span>
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
+                        <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
+                          <span className="block text-lg font-black text-[var(--theme-primary)]">{activeTrip.daysCount}</span>
+                          <span className="text-[var(--text-secondary)]">Days</span>
+                        </div>
+                        <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
+                          <span className="block text-lg font-black text-[var(--theme-primary)]">{(activeTrip.diary || []).length}</span>
+                          <span className="text-[var(--text-secondary)]">Logs</span>
+                        </div>
+                        <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
+                          <span className="block text-sm font-black text-[var(--theme-primary)]">{activeTrip.budget}</span>
+                          <span className="text-[var(--text-secondary)]">Budget</span>
+                        </div>
                       </div>
-                      <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
-                        <span className="block text-sm font-black text-[var(--theme-primary)]">{activeTrip.budget}</span>
-                        <span className="text-[var(--text-secondary)]">Budget</span>
-                      </div>
+                      <p className="text-sm text-[var(--text-secondary)] leading-6">{activeTrip.itinerarySummary}</p>
                     </div>
-                    <p className="text-sm text-[var(--text-secondary)] leading-6">{activeTrip.itinerarySummary}</p>
                   </div>
                 </div>
               )}
