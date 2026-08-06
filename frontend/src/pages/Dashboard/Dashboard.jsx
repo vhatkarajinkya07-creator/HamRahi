@@ -317,7 +317,7 @@ export default function Dashboard() {
   // ─── Loading State ────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] flex items-center justify-center">
+      <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <i className="pi pi-spin pi-spinner text-4xl text-[var(--theme-primary)]" />
           <p className="text-sm font-semibold text-[var(--text-secondary)]">Loading your travel dashboard…</p>
@@ -328,7 +328,7 @@ export default function Dashboard() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
       <div className="mx-auto max-w-[1180px]">
 
         {/* Hidden canvases for card export */}
@@ -343,7 +343,7 @@ export default function Dashboard() {
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex bg-[var(--bg-surface)] p-1.5 rounded-full border border-[var(--border-subtle)] self-start shadow-sm">
+          <div className="flex bg-[var(--bg-surface)]/60 backdrop-blur-xl p-1.5 rounded-full border border-[var(--border-subtle)] self-start shadow-sm">
             {[
               { key: "upcoming", label: `Upcoming (${upcomingTrips.length})` },
               { key: "active", label: `Active Trips (${activeTrips.length})` },
@@ -354,7 +354,7 @@ export default function Dashboard() {
                 onClick={() => setActiveTab(key)}
                 className={`px-5 py-2 text-xs font-bold uppercase tracking-wider rounded-full transition-all ${
                   activeTab === key
-                    ? "bg-[var(--bg-base)] text-[var(--text-primary)] shadow-sm"
+                    ? "bg-transparent text-[var(--text-primary)] shadow-sm"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -372,7 +372,7 @@ export default function Dashboard() {
           {activeTab === "upcoming" && (
             <div className="space-y-6">
               {upcomingTrips.length === 0 ? (
-                <div className="text-center py-20 rounded-[28px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
+                <div className="text-center py-20 rounded-[28px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-8">
                   <i className="pi pi-map text-5xl text-[var(--text-secondary)] mb-4 block opacity-30" />
                   <h3 className="text-xl font-bold">No upcoming trips yet</h3>
                   <p className="text-sm text-[var(--text-secondary)] mt-2 max-w-sm mx-auto">
@@ -385,7 +385,7 @@ export default function Dashboard() {
                   return (
                     <div
                       key={trip._id}
-                      className="grid gap-6 rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:grid-cols-[280px_1fr] md:p-8 hover:shadow-md transition-shadow"
+                      className="grid gap-6 rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm md:grid-cols-[280px_1fr] md:p-8 hover:shadow-md transition-shadow"
                     >
                       <img
                         src={trip.heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80"}
@@ -400,7 +400,7 @@ export default function Dashboard() {
                               <h2 className="text-3xl font-extrabold tracking-tight mt-1">{trip.name}</h2>
                               <p className="text-sm text-[var(--text-secondary)] mt-0.5">{trip.destination}{trip.country ? `, ${trip.country}` : ""}</p>
                             </div>
-                            <div className="rounded-2xl bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] px-5 py-3 text-center shadow-sm min-w-[70px]">
+                            <div className="rounded-2xl bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl border border-[var(--border-subtle)] px-5 py-3 text-center shadow-sm min-w-[70px]">
                               <span className="block text-2xl font-black text-[var(--color-coral)]">{countdown}</span>
                               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Days Left</span>
                             </div>
@@ -442,7 +442,7 @@ export default function Dashboard() {
           {activeTab === "active" && (
             <div className="space-y-8">
               {activeTrips.length === 0 ? (
-                <div className="text-center py-20 rounded-[28px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
+                <div className="text-center py-20 rounded-[28px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-8">
                   <i className="pi pi-compass text-5xl text-[var(--text-secondary)] mb-4 block opacity-30" />
                   <h3 className="text-xl font-bold">No active trip</h3>
                   <p className="text-sm text-[var(--text-secondary)] mt-2">
@@ -453,7 +453,7 @@ export default function Dashboard() {
                 <div className="space-y-6">
                   {/* Active Trips Switcher if multiple */}
                   {activeTrips.length > 1 && (
-                    <div className="flex flex-wrap gap-2.5 items-center p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <div className="flex flex-wrap gap-2.5 items-center p-3 rounded-2xl bg-[var(--bg-surface)]/60 backdrop-blur-xl border border-[var(--border-subtle)]">
                       <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider px-2">Active Trips:</span>
                       {activeTrips.map((t) => {
                         const tId = t._id || t.id;
@@ -466,7 +466,7 @@ export default function Dashboard() {
                             className={`px-4 py-2 text-xs font-extrabold rounded-xl transition-all ${
                               isSelected
                                 ? "bg-[var(--theme-primary)] text-white shadow-sm"
-                                : "bg-[var(--bg-surface-raised)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                : "bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                             }`}
                           >
                             {t.destination || t.name}
@@ -480,7 +480,7 @@ export default function Dashboard() {
 
                     {/* Diary Editor + Timeline */}
                     <div className="space-y-6">
-                      <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8">
+                      <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                           <div>
                             <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-teal)]">Active Trip</span>
@@ -548,7 +548,7 @@ export default function Dashboard() {
 
                       {/* Itinerary Schedule */}
                       {activeTrip.days?.length > 0 && (
-                        <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm space-y-4 md:p-8">
+                        <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm space-y-4 md:p-8">
                           <h3 className="text-xl font-bold tracking-tight">AI Itinerary Schedule</h3>
                           <div className="relative border-l-2 border-[var(--border-subtle)] pl-5 ml-2 space-y-6">
                             {activeTrip.days.map((day) => (
@@ -559,7 +559,7 @@ export default function Dashboard() {
                                 <h4 className="font-extrabold text-base text-[var(--text-primary)]">{day.title}</h4>
                                 <div className="space-y-2.5">
                                   {day.activities?.map((act, actIdx) => (
-                                    <div key={actIdx} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/40 p-3.5 text-xs">
+                                    <div key={actIdx} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/40 p-3.5 text-xs">
                                       <span className="font-extrabold uppercase text-[var(--theme-primary)] bg-[var(--theme-primary)]/10 px-2 py-0.5 rounded">
                                         {act.time}
                                       </span>
@@ -580,7 +580,7 @@ export default function Dashboard() {
                       <div className="space-y-4">
                         <h3 className="text-xl font-bold tracking-tight px-1">Trip Diary</h3>
                         {(!activeTrip.diary || activeTrip.diary.length === 0) ? (
-                          <div className="text-center py-10 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                          <div className="text-center py-10 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl">
                             <i className="pi pi-book text-3xl text-[var(--text-secondary)] mb-3 block opacity-30" />
                             <p className="text-sm text-[var(--text-secondary)]">No entries yet. Write your first memory above!</p>
                           </div>
@@ -588,7 +588,7 @@ export default function Dashboard() {
                           [...activeTrip.diary].reverse().map((entry) => {
                             const entryId = entry._id || entry.id;
                             return (
-                              <div key={entryId} className="grid gap-5 p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] md:grid-cols-[180px_1fr]">
+                              <div key={entryId} className="grid gap-5 p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl md:grid-cols-[180px_1fr]">
                                 {entry.photo && (
                                   <img src={entry.photo} alt="Diary" className="h-28 w-full rounded-xl object-cover shadow-sm" />
                                 )}
@@ -614,7 +614,7 @@ export default function Dashboard() {
                     </div>
 
                     {/* Active Trip Sidebar */}
-                    <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm self-start space-y-4">
+                    <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm self-start space-y-4">
                       <img
                         src={activeTrip.heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80"}
                         alt={activeTrip.destination}
@@ -626,15 +626,15 @@ export default function Dashboard() {
                         <p className="text-xs text-[var(--text-secondary)] mt-1">{activeTrip.startDate} → {activeTrip.endDate}</p>
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-                        <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
+                        <div className="rounded-xl bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-3 border border-[var(--border-subtle)]">
                           <span className="block text-lg font-black text-[var(--theme-primary)]">{activeTrip.daysCount}</span>
                           <span className="text-[var(--text-secondary)]">Days</span>
                         </div>
-                        <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
+                        <div className="rounded-xl bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-3 border border-[var(--border-subtle)]">
                           <span className="block text-lg font-black text-[var(--theme-primary)]">{(activeTrip.diary || []).length}</span>
                           <span className="text-[var(--text-secondary)]">Logs</span>
                         </div>
-                        <div className="rounded-xl bg-[var(--bg-surface-raised)] p-3 border border-[var(--border-subtle)]">
+                        <div className="rounded-xl bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-3 border border-[var(--border-subtle)]">
                           <span className="block text-sm font-black text-[var(--theme-primary)]">{activeTrip.budget}</span>
                           <span className="text-[var(--text-secondary)]">Budget</span>
                         </div>
@@ -651,7 +651,7 @@ export default function Dashboard() {
           {activeTab === "completed" && (
             <div className="space-y-6">
               {completedTrips.length === 0 ? (
-                <div className="text-center py-20 rounded-[28px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
+                <div className="text-center py-20 rounded-[28px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-8">
                   <i className="pi pi-star text-5xl text-[var(--text-secondary)] mb-4 block opacity-30" />
                   <h3 className="text-xl font-bold">No completed trips yet</h3>
                   <p className="text-sm text-[var(--text-secondary)] mt-2">
@@ -660,7 +660,7 @@ export default function Dashboard() {
                 </div>
               ) : (
                 completedTrips.map((trip) => (
-                  <div key={trip._id} className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8">
+                  <div key={trip._id} className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm md:p-8">
 
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-b border-[var(--border-subtle)] pb-6 mb-6">
                       <div>
@@ -704,7 +704,7 @@ export default function Dashboard() {
                         ) : (
                           <div className="space-y-4">
                             {trip.diary.map((entry) => (
-                              <div key={entry._id || entry.id} className="flex gap-4 p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/30">
+                              <div key={entry._id || entry.id} className="flex gap-4 p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/30">
                                 {entry.photo && (
                                   <img src={entry.photo} alt="Memory" className="h-16 w-16 rounded-lg object-cover shrink-0 shadow-sm" />
                                 )}
@@ -719,7 +719,7 @@ export default function Dashboard() {
                       </div>
 
                       {/* Summary */}
-                      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/20 p-5 self-start space-y-3">
+                      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/20 p-5 self-start space-y-3">
                         <h4 className="font-bold text-sm tracking-tight border-b border-[var(--border-subtle)] pb-2">Trip Summary</h4>
                         {[
                           ["Total Days", trip.daysCount],

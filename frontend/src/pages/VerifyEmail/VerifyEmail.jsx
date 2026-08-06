@@ -37,7 +37,7 @@ export default function VerifyEmail() {
 
   return (
     <section className="grid min-h-screen place-items-center bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pt-[84px] transition-colors duration-300">
-      <div className="w-full max-w-[540px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-xl backdrop-blur-md">
+      <div className="w-full max-w-[540px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-8 text-center shadow-xl backdrop-blur-md">
 
         {status === "verifying" && (
           <ProgressSpinner

@@ -213,110 +213,127 @@ export default function Itinerary() {
   };
 
   return (
-    <>
-      <style>{`
-        @media print {
-          @page { margin: 1.5cm; }
-          body, html { background-color: #ffffff !important; }
-        }
-      `}</style>
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
+      <div className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-[400px_1fr]">
+        
+        {/* Planning Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm self-start no-print md:p-8"
+        >
+          <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">AI trip planner</span>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight">Build itinerary</h1>
 
-      {/* --- WEB UI --- */}
-      <div className="print:hidden">
-        <section className="relative min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-4 sm:px-6 lg:px-8 pb-32 pt-28 overflow-hidden font-sans">
-          {/* Immersive Glassmorphic Background Elements */}
-          <div className="absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-[var(--theme-primary)] opacity-[0.08] blur-[140px] pointer-events-none mix-blend-screen" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-orange-500 opacity-[0.05] blur-[120px] pointer-events-none mix-blend-screen" />
-          <div className="absolute top-[30%] right-[20%] w-[30vw] h-[30vw] rounded-full bg-purple-500 opacity-[0.04] blur-[100px] pointer-events-none mix-blend-screen" />
+          <div className="mt-7 flex flex-col gap-6">
+            {/* Destination Selection */}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Destination</span>
+              
+              <div className="relative">
+                <select
+                  value={form.placeId}
+                  onChange={handleDestinationChange}
+                  className="w-full appearance-none rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-4 py-3.5 pr-10 text-sm font-bold text-[var(--text-primary)] focus:border-[var(--theme-primary)] focus:outline-none shadow-sm cursor-pointer"
+                >
+                  {wishlistItems.length > 0 && (
+                    <optgroup label="❤️ Wishlisted Destinations">
+                      {wishlistItems.map((item) => {
+                        const pId = item.placeId || item.id;
+                        const nameStr = item.name || item.title || "Destination";
+                        const countryStr = item.country || item.subtitle || "";
+                        return (
+                          <option key={pId} value={pId}>
+                            {nameStr} {countryStr ? `(${countryStr})` : ""}
+                          </option>
+                        );
+                      })}
+                    </optgroup>
+                  )}
 
-          <div className="relative z-10 mx-auto max-w-[1200px]">
-            <div className="pt-8 print:hidden"></div>
+                  <optgroup label="🌍 All Destinations">
+                    {staticDestinations.map((dest) => (
+                      <option key={dest.id} value={dest.id}>
+                        {dest.name} ({dest.country})
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <i className="pi pi-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-[var(--text-secondary)] pointer-events-none" />
+              </div>
+            </div>
 
-            {/* Bento Grid Form */}
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 mb-12">
-              {/* Route Card (Spans 8 cols) */}
-              <div className="lg:col-span-8 p-6 md:p-8 rounded-[2.5rem] bg-[var(--bg-surface-raised)]/60 dark:bg-black/20 backdrop-blur-2xl border border-[var(--border-subtle)] shadow-[0_8px_32px_rgba(0,0,0,0.04)] relative overflow-visible group transition-all duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.06)] hover:bg-[var(--bg-surface-raised)]/80">
-                <h2 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--text-secondary)] mb-6 flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span> Route Selection
-                </h2>
-                <div className="flex flex-col md:flex-row gap-6 relative">
-                  <div className="flex-1">
-                    <LocationInput
-                      variant="panel"
-                      value={startLocation}
-                      onChange={setStartLocation}
-                      label="Starting From"
-                      placeholder="Where does it begin?"
-                      icon="pi-send"
-                    />
-                  </div>
-                  <div className="hidden md:flex flex-col justify-center items-center shrink-0 relative px-2">
-                    <div className="w-8 h-8 rounded-full border border-[var(--border-subtle)] flex items-center justify-center bg-[var(--bg-base)] shadow-sm z-10 text-[var(--text-secondary)]">
-                      <i className="pi pi-arrow-right text-[10px]" />
-                    </div>
-                    <div className="absolute top-1/2 left-0 right-0 h-px bg-[var(--border-subtle)] -z-10" />
-                  </div>
-                  <div className="flex-1">
-                    <LocationInput
-                      variant="panel"
-                      value={destinationCoords || { name: selectedDestName }}
-                      onChange={(loc) => {
-                        setDestinationCoords(loc);
-                        setSelectedDestName(loc.name);
-                        if (loc.placeId) {
-                          updateField("placeId", loc.placeId);
-                        }
-                      }}
-                      label="Destination"
-                      placeholder="Where to?"
-                      icon="pi-map-marker"
-                    />
-                  </div>
-                </div>
+            {/* Days Input */}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Days</span>
+              <div className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-1.5 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => updateField("days", Math.max(1, form.days - 1))}
+                  className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] transition-all active:scale-95 hover:bg-[var(--border-subtle)]/30"
+                >
+                  <i className="pi pi-minus text-xs" />
+                </button>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{form.days} days</span>
+                <button
+                  type="button"
+                  onClick={() => updateField("days", Math.min(30, form.days + 1))}
+                  className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] transition-all active:scale-95 hover:bg-[var(--border-subtle)]/30"
+                >
+                  <i className="pi pi-plus text-xs" />
+                </button>
               </div>
 
-              {/* Duration & Generate (Spans 4 cols) */}
-              <div className="lg:col-span-4 p-6 md:p-8 rounded-[2.5rem] bg-gradient-to-br from-[var(--theme-primary)]/10 to-transparent dark:from-[var(--theme-primary)]/20 backdrop-blur-2xl border border-[var(--theme-primary)]/20 shadow-[0_8px_32px_rgba(0,0,0,0.04)] flex flex-col justify-between group hover:border-[var(--theme-primary)]/40 transition-all duration-500">
-                <div>
-                  <h2 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--theme-primary)] mb-6 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span> Duration
-                  </h2>
-                  <div className="flex items-center justify-between bg-[var(--bg-surface)]/80 dark:bg-black/40 rounded-[1.5rem] p-3 border border-[var(--border-subtle)] shadow-inner">
+            {/* Budget Input */}
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Budget</span>
+              <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-1.5 shadow-sm">
+                {budgetOptions.map((opt) => {
+                  const active = form.budget === opt.value;
+                  return (
                     <button
                       type="button"
-                      onClick={() => updateField("days", Math.max(1, form.days - 1))}
-                      className="w-10 h-10 rounded-xl bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--theme-primary)] hover:text-white transition-all active:scale-95 shadow-sm"
+                      onClick={() => updateField("budget", opt.value)}
+                      className={`rounded-xl py-2.5 text-sm font-bold transition-all ${
+                        active
+                          ? "bg-[var(--theme-primary)] text-white shadow-md shadow-[var(--theme-primary)]/10"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-transparent"
+                      }`}
                     >
                       <i className="pi pi-minus text-xs" />
                     </button>
-                    <div className="flex flex-col items-center">
-                      <span className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] leading-none">{form.days}</span>
-                      <span className="text-[10px] uppercase tracking-widest text-[var(--text-secondary)] mt-1 font-semibold">Days</span>
-                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Travel Style Input */}
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Travel Style</span>
+              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-1.5 shadow-sm">
+                {styleOptions.map((opt) => {
+                  const active = form.travelStyle === opt.value;
+                  return (
                     <button
                       type="button"
-                      onClick={() => updateField("days", Math.min(30, form.days + 1))}
-                      className="w-10 h-10 rounded-xl bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--theme-primary)] hover:text-white transition-all active:scale-95 shadow-sm"
+                      onClick={() => updateField("travelStyle", opt.value)}
+                      className={`rounded-xl py-2.5 text-sm font-bold transition-all ${
+                        active
+                          ? "bg-[var(--theme-primary)] text-white shadow-md shadow-[var(--theme-primary)]/10"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-transparent"
+                      }`}
                     >
                       <i className="pi pi-plus text-xs" />
                     </button>
                   </div>
-                </div>
-                
-                <button
-                  type="submit"
-                  disabled={loading || !startLocation || !form.placeId}
-                  className="mt-8 w-full py-4 rounded-2xl bg-[var(--theme-primary)] text-white text-sm font-bold tracking-wide shadow-[0_8px_24px_rgba(59,130,246,0.25)] hover:shadow-[0_12px_32px_rgba(59,130,246,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none flex justify-center items-center gap-2 relative overflow-hidden"
-                >
-                  {loading ? (
-                    <i className="pi pi-spin pi-spinner text-lg" />
-                  ) : (
-                    <>
-                      <i className="pi pi-sparkles" />
-                      <span>Build Itinerary</span>
-                    </>
-                  )}
-                </button>
+                )}
+                <input
+                  type="text"
+                  value={interestInput}
+                  onChange={(e) => setInterestInput(e.target.value)}
+                  onKeyDown={handleAddInterest}
+                  placeholder="Type interest and press Enter..."
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-4 py-3.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:border-[var(--theme-primary)] focus:outline-none shadow-sm transition-all"
+                />
               </div>
 
               {/* Preferences Bento Row (Spans full 12, internal 3 cols) */}
@@ -347,65 +364,78 @@ export default function Itinerary() {
                    </div>
                 </div>
 
-                {/* Travel Style */}
-                <div className="p-6 md:p-8 rounded-[2.5rem] bg-[var(--bg-surface-raised)]/60 dark:bg-black/20 backdrop-blur-2xl border border-[var(--border-subtle)] shadow-[0_8px_32px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.06)] hover:bg-[var(--bg-surface-raised)]/80 transition-all duration-500">
-                   <h2 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--text-secondary)] mb-6 flex items-center gap-2">
-                     <i className="pi pi-users text-[10px]" /> Travel Style
-                   </h2>
-                   <div className="grid grid-cols-2 gap-2.5">
-                      {styleOptions.map((opt) => {
-                        const active = form.travelStyle === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => updateField("travelStyle", opt.value)}
-                            className={`w-full py-4 rounded-2xl text-xs font-bold transition-all border flex justify-center items-center ${
-                              active 
-                                ? "bg-[var(--text-primary)] text-[var(--bg-base)] border-[var(--text-primary)] shadow-md" 
-                                : "bg-transparent border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                   </div>
-                </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-8 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--theme-primary)] py-4 text-sm font-extrabold text-white transition-all active:scale-95 hover:bg-[var(--theme-primary)]/90 disabled:opacity-50 disabled:pointer-events-none shadow-md shadow-[var(--theme-primary)]/15"
+          >
+            {loading ? (
+              <i className="pi pi-spin pi-spinner text-lg animate-spin" />
+            ) : (
+              <i className="pi pi-sparkles text-sm" />
+            )}
+            Generate Itinerary
+          </button>
+        </form>
 
-                {/* Interests */}
-                <div className="p-6 md:p-8 rounded-[2.5rem] bg-[var(--bg-surface-raised)]/60 dark:bg-black/20 backdrop-blur-2xl border border-[var(--border-subtle)] shadow-[0_8px_32px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.06)] hover:bg-[var(--bg-surface-raised)]/80 transition-all duration-500 flex flex-col">
-                   <h2 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--text-secondary)] mb-6 flex items-center gap-2">
-                     <i className="pi pi-heart text-[10px]" /> Interests
-                   </h2>
-                   <div className="flex-1 flex flex-col justify-between gap-4">
-                      <div className="flex flex-wrap gap-2 content-start">
-                        {form.interests.map((tag) => (
-                          <span
-                            key={tag}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--text-primary)]/5 dark:bg-white/10 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] border border-[var(--border-subtle)]"
-                          >
-                            {tag}
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveInterest(tag)}
-                              className="hover:text-red-500 transition-colors ml-1"
-                              aria-label={`Remove interest ${tag}`}
-                            >
-                              <i className="pi pi-times text-[9px]" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                      <input
-                        type="text"
-                        value={interestInput}
-                        onChange={(e) => setInterestInput(e.target.value)}
-                        onKeyDown={handleAddInterest}
-                        placeholder="Add interest & press Enter..."
-                        className="w-full mt-auto rounded-xl border-b-2 border-dashed border-[var(--border-subtle)] bg-transparent px-2 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:border-[var(--theme-primary)] focus:outline-none transition-all font-medium"
-                      />
-                   </div>
+        {/* Timeline Panel */}
+        <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm print-full md:p-8">
+          {!itinerary ? (
+            <div className="grid min-h-[520px] place-items-center text-center text-[var(--text-secondary)]">
+              <div>
+                <i className="pi pi-map-marker text-4xl mb-4 block opacity-50 text-[var(--theme-primary)] animate-bounce" />
+                <p className="text-sm font-medium">Your generated itinerary will appear here.</p>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)] pb-6">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    {itinerary.destination}
+                  </span>
+                  <h2 className="mt-2 text-3xl font-extrabold tracking-tight">{itinerary.tripSummary}</h2>
+                </div>
+                
+                <div className="no-print flex flex-wrap items-end gap-2.5">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Start Date</span>
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-3 py-2 text-xs font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--theme-primary)]"
+                    />
+                  </div>
+                  
+                  <button
+                    type="button"
+                    onClick={() => handleSaveTrip("active")}
+                    disabled={saveStatus === "saving" || saveStatus === "saved"}
+                    className="flex items-center gap-1.5 rounded-xl bg-[var(--theme-primary)] px-3.5 py-2.5 text-xs font-bold text-white transition-all hover:bg-[var(--theme-primary)]/90 active:scale-95 shadow-sm disabled:opacity-50 cursor-pointer"
+                  >
+                    <i className={`pi ${saveStatus === "saved" && savedTripStatus === "active" ? "pi-check" : "pi-play"} text-xs`} />
+                    {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" && savedTripStatus === "active" ? "Saved to Active!" : "Save to Active Trips"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSaveTrip("upcoming")}
+                    disabled={saveStatus === "saving" || saveStatus === "saved"}
+                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm disabled:opacity-50 cursor-pointer"
+                  >
+                    <i className={`pi ${saveStatus === "saved" && savedTripStatus === "upcoming" ? "pi-check" : "pi-calendar"} text-xs`} />
+                    {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" && savedTripStatus === "upcoming" ? "Saved to Upcoming!" : "Save to Upcoming"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-3 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm cursor-pointer"
+                  >
+                    <i className="pi pi-file-pdf text-xs text-red-500" />
+                    PDF
+                  </button>
                 </div>
               </div>
               
@@ -494,35 +524,25 @@ export default function Itinerary() {
                    </div>
                 </div>
 
-                {/* Masonry-style Grid for Days */}
-                <div className="mb-12">
-                  <h3 className="text-center font-display text-2xl mb-10 font-medium text-[var(--text-primary)] tracking-tight">Your Daily Blueprint</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-max items-start">
-                    {itinerary.days?.map((day, dIndex) => (
-                      <article
-                        key={day.day}
-                        className="p-7 rounded-[2rem] bg-[var(--bg-surface-raised)]/70 dark:bg-black/20 backdrop-blur-xl border border-[var(--border-subtle)] shadow-[0_8px_30px_rgba(0,0,0,0.03)] hover:-translate-y-1 transition-transform duration-300 hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)] group"
-                      >
-                        <div className="flex items-center justify-between mb-4">
-                          <span className="inline-flex py-1 px-3 rounded-full bg-[var(--text-primary)]/5 text-[var(--text-primary)] text-[10px] font-extrabold uppercase tracking-widest border border-[var(--border-subtle)]">
-                            {String(day.day).toLowerCase().startsWith('day') 
-                              ? day.day 
-                              : `Day ${String(day.day).padStart(2, "0")}`}
-                          </span>
-                          <div className="w-8 h-8 rounded-full border border-[var(--border-subtle)] flex items-center justify-center bg-[var(--bg-surface)] text-[var(--text-secondary)] opacity-50 group-hover:opacity-100 transition-opacity">
-                             <span className="font-mono text-xs">{dIndex + 1}</span>
-                          </div>
-                        </div>
-                        
-                        <h4 className="font-display text-xl font-medium tracking-tight text-[var(--text-primary)] mb-6 leading-snug">
-                          {day.title}
-                        </h4>
-
-                        <div className="space-y-4 relative before:absolute before:inset-y-2 before:left-[5px] before:w-px before:bg-gradient-to-b before:from-[var(--theme-primary)]/50 before:to-transparent">
-                          {day.activities?.map((activity, index) => (
-                            <div key={index} className="relative pl-6">
-                              <div className="absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full bg-[var(--bg-surface-raised)] border-2 border-[var(--theme-primary)]" />
-                              <span className="block text-[10px] font-extrabold uppercase tracking-widest text-[var(--theme-primary)] mb-1">
+              {/* Styled Vertical Timeline */}
+              <div className="mt-8 relative border-l-2 border-[var(--border-subtle)] pl-6 ml-3 space-y-8">
+                {itinerary.days?.map((day) => (
+                  <article key={day.day} className="relative group">
+                    {/* Timeline Day Circle Indicator */}
+                    <div className="absolute -left-[38px] top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--theme-primary)] text-white text-xs font-extrabold shadow-md shadow-[var(--theme-primary)]/20 ring-4 ring-[var(--bg-surface)]">
+                      {day.day}
+                    </div>
+                    
+                    <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/45 p-6 shadow-sm transition-all hover:bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/70 hover:shadow-md">
+                      <h3 className="text-xl font-black tracking-tight text-[var(--text-primary)]">
+                        {day.title}
+                      </h3>
+                      
+                      <div className="mt-5 space-y-4">
+                        {day.activities?.map((activity, index) => (
+                          <div key={`${day.day}-${index}`} className="group/item relative rounded-2xl bg-[var(--bg-surface)]/60 border border-[var(--border-subtle)]/40 p-5 transition-all hover:border-[var(--theme-primary)]/20 hover:bg-[var(--bg-surface)]/60 backdrop-blur-xl">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-[var(--theme-primary)]/10 text-[var(--theme-primary)] px-2 py-0.5 rounded-md">
                                 {activity.time}
                               </span>
                               <h5 className="text-sm font-bold text-[var(--text-primary)] mb-1.5 leading-snug">
@@ -639,9 +659,9 @@ export default function Itinerary() {
 
 function Metric({ label, value }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--text-secondary)]">{label}</span>
-      <span className="text-sm md:text-base font-bold text-[var(--text-primary)]">{value || "—"}</span>
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/50 p-4">
+      <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">{label}</span>
+      <p className="mt-1 text-[15px] font-semibold text-[var(--text-primary)]">{value || "Not available"}</p>
     </div>
   );
 }
