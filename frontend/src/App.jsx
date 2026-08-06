@@ -11,6 +11,8 @@ import AppRoutes from "./routes/AppRoutes";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import ChatWidget from "./components/Chatbot/ChatWidget" ;
+import { AnimatePresence, motion } from "framer-motion";
+import AnimatedTravelBackground from "./components/AnimatedTravelBackground/AnimatedTravelBackground";
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
@@ -23,17 +25,42 @@ function ScrollToTop() {
 }
 
 function AppShell() {
+  const location = useLocation();
+  const allowedBackgroundPaths = [
+    "/travel-pulse",
+    "/travelers",
+    "/wishlist",
+    "/dashboard",
+    "/profile"
+  ];
+  const showBackground = allowedBackgroundPaths.includes(location.pathname);
+
   return (
     <AuthProvider>
       <ThemeProvider>
         <ScrollToTop />
         <Navbar />
+
+        <AnimatePresence>
+          {showBackground && (
+            <motion.div
+              key="global-background"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8 }}
+              style={{ position: 'fixed', zIndex: -10, top: 0, left: 0, width: '100%', height: '100%' }}
+            >
+              <AnimatedTravelBackground />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <main>
           <AppRoutes />
           <ChatWidget/>
-          
         </main>
-        <Footer />
+        <Footer isGlass={showBackground} />
       </ThemeProvider>
     </AuthProvider>
   );

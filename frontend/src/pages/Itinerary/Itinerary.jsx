@@ -170,13 +170,13 @@ export default function Itinerary() {
   };
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
       <div className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-[400px_1fr]">
         
         {/* Planning Form */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm self-start no-print md:p-8"
+          className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm self-start no-print md:p-8"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">AI trip planner</span>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight">Build itinerary</h1>
@@ -190,7 +190,7 @@ export default function Itinerary() {
                 <select
                   value={form.placeId}
                   onChange={handleDestinationChange}
-                  className="w-full appearance-none rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-4 py-3.5 pr-10 text-sm font-bold text-[var(--text-primary)] focus:border-[var(--theme-primary)] focus:outline-none shadow-sm cursor-pointer"
+                  className="w-full appearance-none rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-4 py-3.5 pr-10 text-sm font-bold text-[var(--text-primary)] focus:border-[var(--theme-primary)] focus:outline-none shadow-sm cursor-pointer"
                 >
                   {wishlistItems.length > 0 && (
                     <optgroup label="❤️ Wishlisted Destinations">
@@ -222,11 +222,11 @@ export default function Itinerary() {
             {/* Days Input */}
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Days</span>
-              <div className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-1.5 shadow-sm">
+              <div className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-1.5 shadow-sm">
                 <button
                   type="button"
                   onClick={() => updateField("days", Math.max(1, form.days - 1))}
-                  className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-primary)] transition-all active:scale-95 hover:bg-[var(--border-subtle)]/30"
+                  className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] transition-all active:scale-95 hover:bg-[var(--border-subtle)]/30"
                 >
                   <i className="pi pi-minus text-xs" />
                 </button>
@@ -234,7 +234,7 @@ export default function Itinerary() {
                 <button
                   type="button"
                   onClick={() => updateField("days", Math.min(30, form.days + 1))}
-                  className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-primary)] transition-all active:scale-95 hover:bg-[var(--border-subtle)]/30"
+                  className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] transition-all active:scale-95 hover:bg-[var(--border-subtle)]/30"
                 >
                   <i className="pi pi-plus text-xs" />
                 </button>
@@ -244,7 +244,7 @@ export default function Itinerary() {
             {/* Budget Input */}
             <div className="flex flex-col gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Budget</span>
-              <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-1.5 shadow-sm">
+              <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-1.5 shadow-sm">
                 {budgetOptions.map((opt) => {
                   const active = form.budget === opt.value;
                   return (
@@ -255,7 +255,7 @@ export default function Itinerary() {
                       className={`rounded-xl py-2.5 text-sm font-bold transition-all ${
                         active
                           ? "bg-[var(--theme-primary)] text-white shadow-md shadow-[var(--theme-primary)]/10"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-base)]"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-transparent"
                       }`}
                     >
                       {opt.label}
@@ -268,7 +268,7 @@ export default function Itinerary() {
             {/* Travel Style Input */}
             <div className="flex flex-col gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Travel Style</span>
-              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-1.5 shadow-sm">
+              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-1.5 shadow-sm">
                 {styleOptions.map((opt) => {
                   const active = form.travelStyle === opt.value;
                   return (
@@ -279,7 +279,7 @@ export default function Itinerary() {
                       className={`rounded-xl py-2.5 text-sm font-bold transition-all ${
                         active
                           ? "bg-[var(--theme-primary)] text-white shadow-md shadow-[var(--theme-primary)]/10"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-base)]"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-transparent"
                       }`}
                     >
                       {opt.label}
@@ -319,7 +319,7 @@ export default function Itinerary() {
                   onChange={(e) => setInterestInput(e.target.value)}
                   onKeyDown={handleAddInterest}
                   placeholder="Type interest and press Enter..."
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-4 py-3.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:border-[var(--theme-primary)] focus:outline-none shadow-sm transition-all"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-4 py-3.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:border-[var(--theme-primary)] focus:outline-none shadow-sm transition-all"
                 />
               </div>
             </div>
@@ -347,7 +347,7 @@ export default function Itinerary() {
         </form>
 
         {/* Timeline Panel */}
-        <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm print-full md:p-8">
+        <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm print-full md:p-8">
           {!itinerary ? (
             <div className="grid min-h-[520px] place-items-center text-center text-[var(--text-secondary)]">
               <div>
@@ -372,7 +372,7 @@ export default function Itinerary() {
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--theme-primary)]"
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-3 py-2 text-xs font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--theme-primary)]"
                     />
                   </div>
                   
@@ -390,7 +390,7 @@ export default function Itinerary() {
                     type="button"
                     onClick={() => handleSaveTrip("upcoming")}
                     disabled={saveStatus === "saving" || saveStatus === "saved"}
-                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm disabled:opacity-50 cursor-pointer"
                   >
                     <i className={`pi ${saveStatus === "saved" && savedTripStatus === "upcoming" ? "pi-check" : "pi-calendar"} text-xs`} />
                     {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" && savedTripStatus === "upcoming" ? "Saved to Upcoming!" : "Save to Upcoming"}
@@ -399,7 +399,7 @@ export default function Itinerary() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-3 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-3 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--border-subtle)]/30 active:scale-95 shadow-sm cursor-pointer"
                   >
                     <i className="pi pi-file-pdf text-xs text-red-500" />
                     PDF
@@ -456,14 +456,14 @@ export default function Itinerary() {
                       {day.day}
                     </div>
                     
-                    <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/45 p-6 shadow-sm transition-all hover:bg-[var(--bg-surface-raised)]/70 hover:shadow-md">
+                    <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/45 p-6 shadow-sm transition-all hover:bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/70 hover:shadow-md">
                       <h3 className="text-xl font-black tracking-tight text-[var(--text-primary)]">
                         {day.title}
                       </h3>
                       
                       <div className="mt-5 space-y-4">
                         {day.activities?.map((activity, index) => (
-                          <div key={`${day.day}-${index}`} className="group/item relative rounded-2xl bg-[var(--bg-surface)]/60 border border-[var(--border-subtle)]/40 p-5 transition-all hover:border-[var(--theme-primary)]/20 hover:bg-[var(--bg-surface)]">
+                          <div key={`${day.day}-${index}`} className="group/item relative rounded-2xl bg-[var(--bg-surface)]/60 border border-[var(--border-subtle)]/40 p-5 transition-all hover:border-[var(--theme-primary)]/20 hover:bg-[var(--bg-surface)]/60 backdrop-blur-xl">
                             <div className="flex items-center gap-2">
                               <span className="text-[10px] font-extrabold uppercase tracking-wider bg-[var(--theme-primary)]/10 text-[var(--theme-primary)] px-2 py-0.5 rounded-md">
                                 {activity.time}
@@ -492,7 +492,7 @@ export default function Itinerary() {
 
 function Info({ label, value }) {
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/50 p-4">
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/50 p-4">
       <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">{label}</span>
       <p className="mt-1 text-[15px] font-semibold text-[var(--text-primary)]">{value || "Not available"}</p>
     </div>

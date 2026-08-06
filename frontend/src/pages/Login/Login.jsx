@@ -51,14 +51,14 @@ export default function Login() {
   };
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
       <div className="mx-auto grid max-w-[1120px] w-full gap-8 lg:grid-cols-[1fr_430px] lg:items-center">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <span className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold uppercase text-[var(--text-secondary)] shadow-sm">
+          <span className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl px-4 py-2 text-xs font-semibold uppercase text-[var(--text-secondary)] shadow-sm">
             HamRahi account
           </span>
           <h1 className="mt-6 max-w-[640px] text-5xl font-extrabold tracking-tight leading-[1.05] text-[var(--text-primary)] md:text-7xl">
@@ -71,7 +71,7 @@ export default function Login() {
 
         <motion.form
           onSubmit={handleSubmit}
-          className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl backdrop-blur-md md:p-8"
+          className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-xl backdrop-blur-md md:p-8"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}

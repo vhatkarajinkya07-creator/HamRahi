@@ -4,7 +4,7 @@
   position: relative;
   width: 100%;
   padding: 4rem 1.5rem;
-  background-color: var(--bg-base);
+  background-color: transparent;
   transition: background-color 0.3s ease;
   overflow: hidden;
 }
@@ -202,7 +202,9 @@
 .tp-news-card {
   flex: 0 0 320px;
   width: 320px;
-  background-color: var(--bg-surface);
+  background-color: color-mix(in srgb, var(--bg-surface) 60%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -383,7 +385,9 @@
   width: 100%;
   max-width: 620px;
   max-height: 90vh;
-  background-color: var(--bg-surface-raised);
+  background-color: color-mix(in srgb, var(--bg-surface-raised) 70%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow-y: auto;

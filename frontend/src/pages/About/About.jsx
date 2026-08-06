@@ -46,7 +46,7 @@ const steps = [
 
 export default function About() {
   return (
-    <section className="min-h-screen bg-[#050505] px-5 pb-24 pt-[120px] text-white">
+    <section className="min-h-screen bg-transparent px-5 pb-24 pt-[120px] text-white">
       <div className="mx-auto max-w-[1120px]">
         <motion.div
           variants={staggerContainer(0.08, 0.05)}
