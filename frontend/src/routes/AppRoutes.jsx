@@ -11,6 +11,7 @@ import Profile from "../pages/Profile/Profile";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import Travelers from "../pages/Travelers/Travelers";
 import UserProfile from "../pages/UserProfile/UserProfile";
+import TravelPulsePage from "../pages/TravelPulse/TravelPulsePage";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import GuestRoute from "../components/GuestRoute/GuestRoute";
 import Test1 from "../pages/test/test1";
@@ -22,6 +23,7 @@ export default function AppRoutes() {
       <Route path="/destination/:id" element={<Destination />} />
       <Route path="/about" element={<About />} />
       <Route path="/travelers" element={<Travelers />} />
+      <Route path="/travel-pulse" element={<TravelPulsePage />} />
       <Route path="/user/:username" element={<UserProfile />} />
       <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
       <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />

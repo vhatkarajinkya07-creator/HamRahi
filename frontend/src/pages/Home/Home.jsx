@@ -17,7 +17,7 @@ export default function Home() {
       <div className="relative">
         <Hero />
         <div 
-          className="pointer-events-none absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-b from-transparent to-[var(--bg-base)] z-10"
+          className="pointer-events-none absolute bottom-0 left-0 right-0 h-32 bg-linear-to-b from-transparent to-(--bg-base) z-10"
           aria-hidden="true"
         />
       </div>
