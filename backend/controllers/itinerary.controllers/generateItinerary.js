@@ -8,7 +8,8 @@ const generate = async (req, res) => {
             days,
             budget,
             travelStyle,
-            interests
+            interests,
+            startingPoint
         } = req.body;
 
         if (
@@ -30,7 +31,8 @@ const generate = async (req, res) => {
             days,
             budget,
             travelStyle,
-            interests
+            interests,
+            startingPoint
         });
 
         return res.status(200).json(itinerary);

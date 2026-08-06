@@ -1,6 +1,6 @@
 const Destination = require("../models/Destination.model");
 
-const getTrendingDestinations = async () => {
+const getTrendingDestinations = async (page = 1, limit = 10) => {
 
     const places = await Destination.find({
         "discover.featured": true
@@ -31,33 +31,33 @@ const getTrendingDestinations = async () => {
     const result = [];
 
     let index = 0;
+    const maxItems = 200; // Generate up to 200 in memory to paginate over
 
-    // Round-robin across categories until we hit 40 or run out
-    while (result.length < 40 && categories.some(cat => buckets[cat].length > index)) {
-
+    // Round-robin across categories
+    while (result.length < maxItems && categories.some(cat => buckets[cat].length > index)) {
         for (const category of categories) {
-
-            if (result.length >= 40) {
-                break;
-            }
-
+            if (result.length >= maxItems) break;
             const place = buckets[category][index];
-
             if (place) {
                 result.push(place);
             }
         }
-
         index++;
     }
 
-    return result;
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+    
+    return {
+        data: result.slice(startIndex, endIndex),
+        hasMore: endIndex < result.length
+    };
 };
 
-const getRecommendedDestinations = async (wishlist = []) => {
+const getRecommendedDestinations = async (wishlist = [], page = 1, limit = 10) => {
 
     if (!wishlist.length) {
-        return getTrendingDestinations();
+        return getTrendingDestinations(page, limit);
     }
 
     const wishlistDestinations = await Destination.find({
@@ -155,27 +155,17 @@ const getRecommendedDestinations = async (wishlist = []) => {
 
     const scoredCategories = Object.keys(scoredBuckets);
 
-    const recommended = [];
-
+    const maxRecommended = 100;
     let sIndex = 0;
 
-    while (recommended.length < 25 && scoredCategories.some(cat => scoredBuckets[cat].length > sIndex)) {
-
+    while (recommended.length < maxRecommended && scoredCategories.some(cat => scoredBuckets[cat].length > sIndex)) {
         for (const category of scoredCategories) {
-
-            if (recommended.length >= 25) {
-                break;
-            }
-
+            if (recommended.length >= maxRecommended) break;
             const place = scoredBuckets[category][sIndex];
-
-            // Only include if it actually scored something relevant,
-            // otherwise fall through to trending fill below
             if (place && place.score > 0) {
                 recommended.push(place);
             }
         }
-
         sIndex++;
     }
 
@@ -211,36 +201,35 @@ const getRecommendedDestinations = async (wishlist = []) => {
 
     const trendingCategories = Object.keys(trendingBuckets);
 
-    const trending = [];
-
+    const maxTrendingFill = 100;
     let tIndex = 0;
 
-    while (trending.length < 40 && trendingCategories.some(cat => trendingBuckets[cat].length > tIndex)) {
-
+    while (trending.length < maxTrendingFill && trendingCategories.some(cat => trendingBuckets[cat].length > tIndex)) {
         for (const category of trendingCategories) {
-
-            if (trending.length >= 40) {
-                break;
-            }
-
+            if (trending.length >= maxTrendingFill) break;
             const place = trendingBuckets[category][tIndex];
-
             if (place) {
                 trending.push(place);
             }
         }
-
         tIndex++;
     }
 
     const result = [...recommended, ...trending];
 
-    for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-    }
+    // Seeded random approach doesn't work well with pagination if we scramble everything.
+    // Instead, we only scramble the final result set up to max items before slicing, 
+    // but honestly for pagination it's better to NOT random shuffle the full list every time,
+    // otherwise pages will have duplicates.
+    // So we will omit the random shuffle here to keep pagination stable.
 
-    return result;
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+    
+    return {
+        data: result.slice(startIndex, endIndex),
+        hasMore: endIndex < result.length
+    };
 };
 
 const getSuggestionsByTag = async (tag, limit = 40) => {
