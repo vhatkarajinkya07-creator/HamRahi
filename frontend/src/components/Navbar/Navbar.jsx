@@ -13,6 +13,7 @@ const links = [
   { to: "/travelers", label: "Travelers", icon: "pi-users" },
   { to: "/dashboard", label: "My Trips", icon: "pi-calendar", protected: true },
   { to: "/wishlist", label: "Wishlist", icon: "pi-heart", protected: true },
+  { to: "/community", label: "Community", icon: "pi-globe" },
   { to: "/profile", label: "Profile", icon: "pi-user", protected: true },
 ];
 
