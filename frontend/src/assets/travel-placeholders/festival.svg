@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad-festival" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFC93C"/>
+      <stop offset="100%" stop-color="#7C6CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#grad-festival)"/>
+  <path d="M200 60 L212 95 L248 95 L218 116 L230 150 L200 128 L170 150 L182 116 L152 95 L188 95 Z" fill="#FFFFFF"/>
+  <circle cx="120" cy="80" r="8" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="280" cy="80" r="10" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="90" cy="150" r="6" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="310" cy="140" r="7" fill="#FFFFFF" opacity="0.7"/>
+  <text x="200" y="215" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="16" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">FESTIVALS & HERITAGE</text>
+</svg>
