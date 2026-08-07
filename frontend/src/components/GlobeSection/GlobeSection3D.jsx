@@ -35,9 +35,7 @@ export default function GlobeSection3D() {
         destination: Cesium.Cartesian3.fromDegrees(78.9629, 22.5937, 4500000),
       });
 
-      viewer.scene.globe.depthTestAgainstTerrain = true;
-      viewer.scene.globe.enableLighting = true;
-      viewer.scene.globe.showGroundAtmosphere = true;
+      // Performance settings are handled by useCesiumViewer — do NOT override them here
 
       markerEntitiesRef.current = destinations.map((dest, index) => {
         const isActive = index === 0;
@@ -129,6 +127,7 @@ export default function GlobeSection3D() {
         "#07111f",
       ).withAlpha(isActive ? 0.62 : 0.42);
     });
+    viewer.camera.cancelFlight();
 
     viewer.camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(dest.lon, dest.lat, 8000),
@@ -183,7 +182,7 @@ export default function GlobeSection3D() {
   return (
     <section
       id="destinations"
-      className={`relative bg-black transition-[background] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${isMobile ? "" : activeTheme
+      className={`relative bg-black transition-[background] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] snap-start ${isMobile ? "" : activeTheme
         }`}
       style={
         isMobile
@@ -206,7 +205,7 @@ export default function GlobeSection3D() {
           />
 
           <div
-            className="sticky top-0 z-0 -mb-[100vh] h-screen w-full opacity-90 [mask-image:radial-gradient(circle_at_68%_45%,black_42%,transparent_72%)]"
+            className="sticky top-0 z-0 -mb-[100vh] h-screen w-full opacity-90 [mask-image:radial-gradient(circle_at_68%_45%,black_42%,transparent_72%)] [will-change:transform]"
             ref={cesiumContainer}
           />
 
@@ -228,7 +227,7 @@ export default function GlobeSection3D() {
               key={dest.id}
               data-index={index}
               ref={(el) => registerRef(el, index)}
-              className="destination-section flex min-h-screen items-center justify-center px-5 py-[90px] [scroll-snap-align:start] [scroll-snap-stop:always]"
+              className="destination-section flex min-h-screen items-center justify-center px-5 py-[90px] snap-start snap-always"
             >
               <DestinationCard
                 destination={dest}
@@ -247,7 +246,7 @@ export default function GlobeSection3D() {
                 key={dest.id}
                 data-index={index}
                 ref={(el) => registerRef(el, index)}
-                className="destination-section flex min-h-screen items-center px-[5vw] py-[120px] [scroll-snap-align:start] [scroll-snap-stop:always]"
+                className="destination-section flex min-h-screen items-center px-[5vw] py-[120px] snap-start snap-always"
               >
                 <DestinationCard
                   destination={dest}

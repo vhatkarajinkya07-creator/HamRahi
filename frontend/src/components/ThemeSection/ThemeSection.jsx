@@ -1,5 +1,5 @@
 // ThemeSection.jsx
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "../../animations/variants";
@@ -163,16 +163,33 @@ function DriftingConstellations({ isLight }) {
 }
 
 function ThemeBackground3D({ isLight }) {
+  const containerRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden opacity-50">
-      <Canvas
-        gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
-        camera={{ position: [0, 0, 5], fov: 60 }}
-      >
-        <Suspense fallback={null}>
-          <DriftingConstellations isLight={isLight} />
-        </Suspense>
-      </Canvas>
+    <div ref={containerRef} className="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden opacity-50">
+      {isVisible && (
+        <Canvas
+          dpr={1}
+          gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
+          camera={{ position: [0, 0, 5], fov: 60 }}
+        >
+          <Suspense fallback={null}>
+            <DriftingConstellations isLight={isLight} />
+          </Suspense>
+        </Canvas>
+      )}
     </div>
   );
 }
@@ -193,7 +210,7 @@ export default function ThemeSection({ setSelectedCategory }) {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[var(--bg-surface-raised)] text-[var(--text-primary)] border-t border-[var(--border-subtle)] px-[6vw] py-[120px] transition-colors duration-300" id="themes">
+    <section className="relative overflow-hidden bg-[var(--bg-surface-raised)] text-[var(--text-primary)] border-t border-[var(--border-subtle)] px-[6vw] py-[120px] transition-colors duration-300 snap-start" id="themes">
       {/* 3D Drifting Star Constellation Background */}
       <ThemeBackground3D isLight={isLight} />
 

@@ -47,7 +47,7 @@ export default function GlobeSectionNormal({ selectedCategory, setSelectedCatego
   return (
     <section
       id="destinations"
-      className="relative overflow-x-clip bg-[var(--bg-base)] text-[var(--text-primary)] px-[6vw] py-24 md:py-32 transition-colors duration-300"
+      className="relative overflow-x-clip bg-[var(--bg-base)] text-[var(--text-primary)] px-[6vw] py-24 md:py-32 transition-colors duration-300 snap-start"
     >
       <div
         className="pointer-events-none absolute inset-0"

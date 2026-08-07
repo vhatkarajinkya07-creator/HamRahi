@@ -1,12 +1,14 @@
 
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import * as Cesium from "cesium";
 import { useCesiumViewer } from "../../hooks/useCesiumViewer";
 
 export default function HeroCesium({ scale }) {
   const cesiumContainer = useRef(null);
+  const [isVisible, setIsVisible] = useState(true);
+
   const viewerRef = useCesiumViewer(cesiumContainer, {
     onReady: (viewer) => {
       viewer.camera.setView({
@@ -23,20 +25,40 @@ export default function HeroCesium({ scale }) {
     },
   });
 
+  // Track visibility — stop the rAF loop when hero is off-screen
   useEffect(() => {
-    let raf;
+    const el = cesiumContainer.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: "100px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-    const tick = () => {
-      const viewer = viewerRef.current;
-      if (viewer && !viewer.isDestroyed()) {
-        viewer.scene.camera.rotate(Cesium.Cartesian3.UNIT_Z, -0.00042);
+  useEffect(() => {
+    if (!isVisible) return; // Don't burn GPU when off-screen
+
+    let raf;
+    let lastTime = 0;
+
+    const tick = (time) => {
+      // Throttle to ~30fps — hero rotation doesn't need 60fps
+      if (time - lastTime >= 33) {
+        const viewer = viewerRef.current;
+        if (viewer && !viewer.isDestroyed()) {
+          viewer.scene.camera.rotate(Cesium.Cartesian3.UNIT_Z, -0.00042);
+          viewer.scene.requestRender();
+        }
+        lastTime = time;
       }
       raf = requestAnimationFrame(tick);
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [viewerRef]);
+  }, [viewerRef, isVisible]);
 
   return (
     <motion.div

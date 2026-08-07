@@ -71,7 +71,7 @@ export default function DestinationSearch({ query, setQuery }) {
   return (
     <section
       id="search"
-      className="relative bg-[var(--bg-base)] text-[var(--text-primary)] px-[6vw] pb-6 pt-16 md:pt-20 transition-colors duration-300"
+      className="relative bg-[var(--bg-base)] text-[var(--text-primary)] px-[6vw] pb-6 pt-16 md:pt-20 transition-colors duration-300 snap-start"
     >
       <motion.div
         className="mx-auto max-w-[1400px]"

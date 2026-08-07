@@ -42,7 +42,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative flex min-h-screen w-full items-center overflow-hidden bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-500"
+      className="relative flex min-h-screen w-full items-center overflow-hidden bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-500 snap-start"
       ref={sectionRef}
     >
       <AnimatePresence mode="wait">

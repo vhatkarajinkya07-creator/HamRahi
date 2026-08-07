@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
 import * as THREE from "three";
@@ -128,33 +128,48 @@ export default function HeroThree() {
   const { theme } = useTheme();
   const isLight = theme === "light";
   const fogColor = isLight ? "#fffaf3" : "#0d0f1c";
+  const containerRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="absolute inset-0 h-full w-full pointer-events-none select-none">
-      <Canvas
-        dpr={1}
-        gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
-        camera={{ position: [0, 0.2, 5.0], fov: 42 }}
-      >
-        <fog attach="fog" args={[fogColor, 4, 9]} />
+    <div ref={containerRef} className="absolute inset-0 h-full w-full pointer-events-none select-none">
+      {isVisible && (
+        <Canvas
+          dpr={1}
+          gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
+          camera={{ position: [0, 0.2, 5.0], fov: 42 }}
+        >
+          <fog attach="fog" args={[fogColor, 4, 9]} />
 
-        <Suspense fallback={null}>
-          {/* Low-GPU Wire Globe */}
-          <LowGpuGlobe isLight={isLight} />
+          <Suspense fallback={null}>
+            {/* Low-GPU Wire Globe */}
+            <LowGpuGlobe isLight={isLight} />
 
-          {/* Faint floating sparkles */}
-          <Sparkles
-            count={45}
-            size={isLight ? 2.0 : 1.4}
-            scale={[8, 5, 7]}
-            speed={0.16}
-            opacity={isLight ? 0.45 : 0.3}
-            color={isLight ? "#2a6b8c" : "#8fb6d9"}
-          />
-        </Suspense>
+            {/* Faint floating sparkles */}
+            <Sparkles
+              count={45}
+              size={isLight ? 2.0 : 1.4}
+              scale={[8, 5, 7]}
+              speed={0.16}
+              opacity={isLight ? 0.45 : 0.3}
+              color={isLight ? "#2a6b8c" : "#8fb6d9"}
+            />
+          </Suspense>
 
-        <DriftingCamera />
-      </Canvas>
+          <DriftingCamera />
+        </Canvas>
+      )}
     </div>
   );
 }

@@ -13,12 +13,17 @@ export function useActiveSection(count) {
   };
 
   useEffect(() => {
+    let timer = null;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
             const index = Number(entry.target.dataset.index);
-            setActiveIndex(index);
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => {
+              setActiveIndex(index);
+            }, 80);
           }
         });
       },
@@ -26,7 +31,10 @@ export function useActiveSection(count) {
     );
 
     refs.current.forEach((el) => el && observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      if (timer) clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [count]);
 
   return { activeIndex, registerRef };
