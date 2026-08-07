@@ -79,10 +79,10 @@ export function useCesiumViewer(containerRef, options = {}) {
     }
 
     // --- MAXIMUM LIGHTWEIGHT PERFORMANCE OPTIMIZATIONS FOR ALL DEVICES ---
-    
+
     // 1. Set resolution scale to 0.75x — cuts GPU pixel rasterization by ~44% for smooth 60fps on M1/low-end GPUs
     viewer.useBrowserRecommendedResolution = false;
-    viewer.resolutionScale = 0.75; 
+    viewer.resolutionScale = 0.75;
 
     // 2. Only re-render when camera moves or scene changes — saves ~90% idle GPU
     viewer.scene.requestRenderMode = true;
@@ -91,7 +91,7 @@ export function useCesiumViewer(containerRef, options = {}) {
     // 3. Reduce terrain mesh complexity & tile cache size
     viewer.scene.globe.maximumScreenSpaceError = 4;
     viewer.scene.globe.tileCacheSize = 100;
-    
+
     // 4. Disable expensive shaders (HDR, water, lighting, and ground/sky atmosphere)
     viewer.scene.highDynamicRange = false;
     viewer.scene.globe.showWaterEffect = false;
@@ -100,14 +100,14 @@ export function useCesiumViewer(containerRef, options = {}) {
     if (viewer.scene.skyAtmosphere) {
       viewer.scene.skyAtmosphere.show = false;
     }
-    
+
     // 5. Disable ALL post-processing (each pass = full-screen GPU blit)
     if (viewer.scene.postProcessStages) {
       viewer.scene.postProcessStages.fxaa.enabled = false;
       viewer.scene.postProcessStages.bloom.enabled = false;
       viewer.scene.postProcessStages.ambientOcclusion.enabled = false;
     }
-    
+
     // 6. Limit render FPS to 30 — Cesium globe doesn't need 60fps
     viewer.targetFrameRate = 30;
 
