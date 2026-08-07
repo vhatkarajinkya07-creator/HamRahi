@@ -19,7 +19,8 @@ const updateTrip = async (req, res) => {
       "budget",
       "travelStyle",
       "itinerarySummary",
-      "diary"
+      "diary",
+      "photos"
     ];
 
     allowedUpdates.forEach((field) => {

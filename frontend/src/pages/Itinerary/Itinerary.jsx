@@ -44,6 +44,7 @@ export default function Itinerary() {
 
   // Form States
   const [startLocation, setStartLocation] = useState(null);
+  const [destinationLocation, setDestinationLocation] = useState(null);
   const [form, setForm] = useState({
     placeId: "",
     days: 3,
@@ -83,9 +84,15 @@ export default function Itinerary() {
     const destNameFromState = state?.destinationName;
 
     const finalPlaceId = destIdFromState || destIdFromSearch;
+    const qPlaceId = destIdFromState || destIdFromSearch;
+    const qPlaceName = destNameFromState;
     
-    if (finalPlaceId) {
-      setForm((prev) => ({ ...prev, placeId: finalPlaceId }));
+    if (qPlaceId) {
+        setForm((prev) => ({ ...prev, placeId: qPlaceId }));
+        if (qPlaceName) {
+           setDestinationLocation({ name: qPlaceName, placeId: qPlaceId });
+        }
+      }
       
       // If we have a name from state that isn't statically known, inject it
       if (destNameFromState) {
@@ -97,7 +104,6 @@ export default function Itinerary() {
       }
       
       // Do not auto-skip to step 2 if start location is not picked
-    }
   }, [search, state]);
 
   // Derived Coordinates for Map
@@ -110,14 +116,19 @@ export default function Itinerary() {
       };
     }
 
-    // 2. Otherwise try local state / wishlist
+    // 2. Use destinationLocation from LocationInput if available
+    if (destinationLocation && destinationLocation.lat && destinationLocation.lng) {
+      return { lat: destinationLocation.lat, lng: destinationLocation.lng };
+    }
+
+    // 3. Otherwise try local state / wishlist
     if (!form.placeId) return null;
     const fromWishlist = wishlistItems.find(
       (i) => i.placeId === form.placeId || i.id === form.placeId
     );
     if (fromWishlist && fromWishlist.coordinates) return fromWishlist.coordinates;
     
-    // 3. Hardcoded static coords if missing
+    // 4. Hardcoded static coords if missing
     const staticMap = {
       "ChIJD7fiBh9u5kcRYJSMaMOCCwQ": { lat: 48.8566, lng: 2.3522 },
       "ChIJOwg_06VPwokRYv534QaPC8g": { lat: 40.7128, lng: -74.006 },
@@ -127,7 +138,7 @@ export default function Itinerary() {
       "ChIJiQNsRzD40A0RiB4z2tK1-W4": { lat: 69.6492, lng: 18.9553 },
     };
     return staticMap[form.placeId] || { lat: 20, lng: 0 };
-  }, [form.placeId, wishlistItems, itinerary]);
+  }, [form.placeId, wishlistItems, itinerary, destinationLocation]);
 
   const handleInterestKeyDown = (e) => {
     if (e.key === "Enter" && interestInput.trim()) {
@@ -147,7 +158,7 @@ export default function Itinerary() {
   };
 
   const handleGenerate = async () => {
-    if (!startLocation || !form.placeId) {
+    if (!startLocation || (!form.placeId && !destinationLocation)) {
       setError("Please ensure both origin and destination are selected.");
       return;
     }
@@ -159,7 +170,8 @@ export default function Itinerary() {
     try {
       const { data } = await api.post("/itinerary/generate", {
         ...form,
-        startingPoint: startLocation.name,
+        placeId: destinationLocation?.placeId || form.placeId,
+        startingPoint: startLocation?.name || "",
         startingCoordinates: { lat: startLocation.lat, lng: startLocation.lng },
       });
       setItinerary(data);
@@ -177,11 +189,21 @@ export default function Itinerary() {
     setSaveStatus("saving");
     try {
       const payload = {
-        destinationId: form.placeId,
+        placeId: form.placeId,
+        name: `${itinerary.destination} Adventure`,
+        destination: itinerary.destination,
         startDate: startDate,
         endDate: new Date(new Date(startDate).getTime() + (form.days - 1) * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
         status: statusType,
-        itineraryData: itinerary,
+        startLocation: startLocation,
+        destinationCoordinates: destinationCoords,
+        daysCount: form.days,
+        budget: form.budget,
+        travelStyle: form.travelStyle,
+        itinerarySummary: itinerary.tripSummary,
+        packingEssentials: itinerary.packingEssentials || [],
+        localTips: itinerary.localTips || [],
+        days: (itinerary.days || []).map((d, i) => ({ ...d, day: i }))
       };
       const { data } = await api.post("/trips", payload);
       setSavedTripStatus(statusType);
@@ -228,7 +250,7 @@ export default function Itinerary() {
             <div className="space-y-8 relative">
               <div className="absolute left-6 top-10 bottom-10 w-0.5 bg-[var(--border-subtle)] hidden sm:block" />
               
-              <div className="relative z-10">
+              <div className="relative z-20">
                 <LocationInput
                   value={startLocation}
                   onChange={setStartLocation}
@@ -239,38 +261,16 @@ export default function Itinerary() {
               </div>
 
               <div className="relative z-10 pt-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1.5">2. Destination</span>
-                <div className="relative">
-                  <select
-                    value={form.placeId}
-                    onChange={(e) => setForm({ ...form, placeId: e.target.value })}
-                    className="w-full appearance-none rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/80 backdrop-blur-xl px-4 py-4 pr-10 font-bold text-[var(--text-primary)] focus:border-[var(--theme-primary)] focus:outline-none shadow-sm cursor-pointer transition-colors hover:bg-[var(--bg-surface-raised)]"
-                  >
-                    <option value="" disabled>Select a destination...</option>
-                    {injectedDestination && (
-                      <optgroup label="✨ Selected Destination">
-                        <option value={injectedDestination.id}>
-                          {injectedDestination.name}
-                        </option>
-                      </optgroup>
-                    )}
-                    {wishlistItems.length > 0 && (
-                      <optgroup label="❤️ Wishlisted Destinations">
-                        {wishlistItems.map((item) => (
-                          <option key={item.placeId || item.id} value={item.placeId || item.id}>
-                            {item.name || item.title} {item.country || item.subtitle ? `(${item.country || item.subtitle})` : ""}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                    <optgroup label="🌍 Popular Destinations">
-                      {staticDestinations.map((dest) => (
-                        <option key={dest.id} value={dest.id}>{dest.name} ({dest.country})</option>
-                      ))}
-                    </optgroup>
-                  </select>
-                  <i className="pi pi-map-marker absolute right-4 top-1/2 -translate-y-1/2 text-lg text-[var(--text-secondary)] pointer-events-none" />
-                </div>
+                <LocationInput
+                  value={destinationLocation}
+                  onChange={(loc) => {
+                    setDestinationLocation(loc);
+                    setForm(prev => ({ ...prev, placeId: loc?.placeId || "" }));
+                  }}
+                  label="2. Destination"
+                  placeholder="Where do you want to go?"
+                  icon="pi-map-marker"
+                />
               </div>
             </div>
 
@@ -278,7 +278,7 @@ export default function Itinerary() {
 
             <div className="mt-12 flex justify-end">
               <button
-                onClick={() => { if(startLocation && form.placeId) setStep(2); else setError("Select both locations"); }}
+                onClick={() => { if(startLocation && (destinationLocation || form.placeId)) setStep(2); else setError("Select both locations"); }}
                 className="bg-[var(--theme-primary)] text-white px-8 py-3.5 rounded-full font-bold shadow-lg hover:shadow-[var(--theme-primary)]/40 hover:-translate-y-0.5 transition-all flex items-center gap-2"
               >
                 Next <i className="pi pi-arrow-right text-sm" />

@@ -25,6 +25,15 @@ const tripSchema = new mongoose.Schema({
     required: true
   },
   placeId: { type: String, required: true },
+  startLocation: {
+    lat: Number,
+    lng: Number,
+    name: String
+  },
+  destinationCoordinates: {
+    lat: Number,
+    lng: Number
+  },
   name: { type: String, required: true },
   destination: { type: String, required: true },
   country: { type: String, default: "" },
@@ -45,6 +54,10 @@ const tripSchema = new mongoose.Schema({
   days: [daySchema],
   diary: {
     type: [diarySchema],
+    default: []
+  },
+  photos: {
+    type: [String],
     default: []
   }
 }, { timestamps: true });

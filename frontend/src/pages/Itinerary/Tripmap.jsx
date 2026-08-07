@@ -266,16 +266,16 @@ export default function TripMap({ start, destination }) {
         <FocusPoi coords={focusedPoi} />
       </MapContainer>
 
-      {/* Full Details List View Overlay */}
+      {/* Vertical List View Overlay */}
       {viewMode === 'list' && activeCategory && pois.length > 0 && (
-        <div className="absolute inset-0 pt-20 pb-6 px-6 bg-[var(--bg-base)] z-[450] overflow-y-auto custom-scrollbar">
+        <div className="absolute inset-0 pt-20 pb-6 px-6 bg-[var(--bg-base)] z-[40] overflow-y-auto custom-scrollbar">
           <h2 className="text-2xl font-black mb-6 capitalize text-[var(--text-primary)]">
             <i className={`pi ${activeCategory === 'hotel' ? 'pi-building text-blue-500' : activeCategory === 'restaurant' ? 'pi-shop text-orange-500' : 'pi-camera text-violet-500'} mr-3`} />
             {activeCategory}s nearby
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="flex flex-col gap-4">
             {pois.map(poi => (
-              <div key={poi.id} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 hover:border-[var(--theme-primary)] transition-all flex flex-col h-full shadow-sm">
+              <div key={poi.id} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 hover:border-[var(--theme-primary)] transition-all flex flex-col sm:flex-row gap-4 items-start sm:items-center shadow-sm">
                 <div className="flex-1">
                   <h3 className="font-bold text-lg leading-tight mb-2 text-[var(--text-primary)]">{poi.name}</h3>
                   
@@ -287,11 +287,11 @@ export default function TripMap({ start, destination }) {
                     </div>
                   )}
                   
-                  <div className="space-y-2.5 text-sm text-[var(--text-secondary)] mt-4">
-                    {poi.address && <p className="flex items-start gap-2.5"><i className="pi pi-map-marker mt-0.5 text-blue-500/70" /> <span>{poi.address}</span></p>}
-                    {poi.phone && <p className="flex items-center gap-2.5"><i className="pi pi-phone text-green-500/70" /> <span>{poi.phone}</span></p>}
+                  <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--text-secondary)] mt-2">
+                    {poi.address && <p className="flex items-center gap-2"><i className="pi pi-map-marker text-blue-500/70" /> <span>{poi.address}</span></p>}
+                    {poi.phone && <p className="flex items-center gap-2"><i className="pi pi-phone text-green-500/70" /> <span>{poi.phone}</span></p>}
                     {poi.website && (
-                      <p className="flex items-center gap-2.5">
+                      <p className="flex items-center gap-2">
                         <i className="pi pi-globe text-violet-500/70" /> 
                         <a href={poi.website.startsWith('http') ? poi.website : `http://${poi.website}`} target="_blank" rel="noreferrer" className="text-[var(--theme-primary)] hover:underline truncate">Website</a>
                       </p>
@@ -304,7 +304,7 @@ export default function TripMap({ start, destination }) {
                     setFocusedPoi([poi.lat, poi.lon]);
                     setViewMode('map');
                   }}
-                  className="mt-6 w-full py-2.5 bg-[var(--bg-surface-raised)] hover:bg-[var(--theme-primary)] hover:text-white text-[var(--text-primary)] rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-2.5 bg-[var(--bg-surface-raised)] hover:bg-[var(--theme-primary)] hover:text-white text-[var(--text-primary)] rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 shrink-0"
                 >
                   <i className="pi pi-map-marker" /> Show on Map
                 </button>

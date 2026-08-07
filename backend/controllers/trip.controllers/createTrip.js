@@ -18,7 +18,9 @@ const createTrip = async (req, res) => {
       packingEssentials,
       localTips,
       days,
-      status
+      status,
+      startLocation,
+      destinationCoordinates
     } = req.body;
 
     if (!placeId || !name || !startDate || !endDate) {
@@ -45,6 +47,8 @@ const createTrip = async (req, res) => {
       placeId,
       name,
       destination: destination || name,
+      startLocation: startLocation || null,
+      destinationCoordinates: destinationCoordinates || null,
       country,
       heroImage: heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80",
       status: status || "upcoming",
@@ -57,7 +61,8 @@ const createTrip = async (req, res) => {
       packingEssentials: packingEssentials || [],
       localTips: localTips || [],
       days: days || [],
-      diary: []
+      diary: [],
+      photos: []
     });
 
     await trip.save();

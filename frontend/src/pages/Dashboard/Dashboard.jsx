@@ -1,13 +1,11 @@
-// Dashboard.jsx — fully API-driven, premium dark glassmorphism UI
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "primereact/button";
-import { Message } from "primereact/message";
 import api from "../../services/api";
+import TripMap from "../Itinerary/TripMap";
 
-// ─── Cloudinary photo uploader sub-component ─────────────────────────────────
-function DiaryPhotoUploader({ value, onChange }) {
+// ─── Cloudinary Photo Uploader Component ─────────────────────────────────────
+function GalleryPhotoUploader({ onUpload }) {
   const fileInputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -23,9 +21,9 @@ function DiaryPhotoUploader({ value, onChange }) {
       const { data } = await api.post("/upload/photo", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      onChange(data.url);
+      onUpload(data.url);
     } catch (err) {
-      setUploadError(err.response?.data?.message || "Upload failed. Try again.");
+      setUploadError(err.response?.data?.message || "Upload failed.");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -33,36 +31,19 @@ function DiaryPhotoUploader({ value, onChange }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 mt-2">
-      <span className="text-[10px] font-black uppercase tracking-widest text-white/50">Photo (optional)</span>
-
-      {value ? (
-        <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 group">
-          <img src={value} alt="Diary" className="h-40 w-full object-cover transition-transform group-hover:scale-105 duration-500" />
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            className="absolute top-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-black/60 backdrop-blur-md text-white hover:bg-red-500 transition-colors"
-            title="Remove photo"
-          >
-            <i className="pi pi-times text-xs" />
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading}
-          className="flex flex-col items-center justify-center gap-2 w-full h-32 rounded-2xl border border-dashed border-white/20 bg-white/5 text-xs font-bold text-white/50 hover:bg-white/10 hover:border-white/40 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
-        >
-          {uploading ? (
-            <><i className="pi pi-spin pi-spinner text-lg" /> Uploading…</>
-          ) : (
-            <><i className="pi pi-camera text-2xl" /> Add a Memory</>
-          )}
-        </button>
-      )}
-
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={uploading}
+        className="px-6 py-2.5 bg-[var(--theme-primary)] text-white rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg hover:shadow-[var(--theme-primary)]/40 transition-all disabled:opacity-50"
+      >
+        {uploading ? (
+          <><i className="pi pi-spin pi-spinner" /> Uploading…</>
+        ) : (
+          <><i className="pi pi-image" /> Add Photo</>
+        )}
+      </button>
       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
       {uploadError && <p className="text-xs text-red-400">{uploadError}</p>}
     </div>
@@ -77,19 +58,17 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState("upcoming");
   const [selectedActiveId, setSelectedActiveId] = useState(null);
 
-  // Diary form state
+  // Diary specific state
+  const [selectedDay, setSelectedDay] = useState(1);
+  const [editingDay, setEditingDay] = useState(null);
   const [diaryText, setDiaryText] = useState("");
-  const [diaryDate, setDiaryDate] = useState("");
-  const [diaryPhoto, setDiaryPhoto] = useState("");
-  const [editingEntryId, setEditingEntryId] = useState(null);
   const [diaryLoading, setDiaryLoading] = useState(false);
-  const [isDiaryOpen, setIsDiaryOpen] = useState(false);
 
-  // Canvas refs for card export
+  // Canvas refs for exports
   const coverCanvasRef = useRef(null);
   const routeCanvasRef = useRef(null);
 
-  // ─── Load Trips ───────────────────────────────────────────────────────────
+  // ─── Data Loading ────────────────────────────────────────────────────────
   const loadTrips = async () => {
     setLoading(true);
     setError("");
@@ -99,8 +78,9 @@ export default function Dashboard() {
       fetched = Array.isArray(data) ? data : [];
     } catch (err) {
       console.error("Failed to load trips:", err);
-      setError("Could not load trips. Please check your connection.");
+      setError("Could not load trips.");
     } finally {
+      // Merge with local storage if not synced
       try {
         const local = JSON.parse(localStorage.getItem("hamrahi_client_itineraries") || "[]");
         if (Array.isArray(local) && local.length > 0) {
@@ -113,7 +93,6 @@ export default function Dashboard() {
       }
       setTrips(fetched);
       setLoading(false);
-
       if (fetched.some((t) => t.status === "active")) {
         setActiveTab("active");
       }
@@ -124,7 +103,7 @@ export default function Dashboard() {
     loadTrips();
   }, []);
 
-  // Derived lists
+  // Derived variables
   const activeTrips = trips.filter((t) => t.status === "active");
   const activeTrip = activeTrips.find((t) => (t._id || t.id) === selectedActiveId) || activeTrips[0];
   const upcomingTrips = trips.filter((t) => t.status === "upcoming");
@@ -134,12 +113,11 @@ export default function Dashboard() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const target = new Date(dateString);
-    const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-    return diffDays > 0 ? diffDays : 0;
+    const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    return diff > 0 ? diff : 0;
   };
 
   const handleUpdateStatus = async (tripId, newStatus) => {
-    setError("");
     try {
       const { data } = await api.put(`/trips/${tripId}`, { status: newStatus });
       setTrips((prev) => prev.map((t) => (t._id === tripId ? data : t)));
@@ -151,49 +129,68 @@ export default function Dashboard() {
   };
 
   const handleDeleteTrip = async (tripId) => {
-    if (!window.confirm("Delete this trip permanently?")) return;
-    setError("");
+    if (!window.confirm("Delete this trip?")) return;
     try {
-      await api.delete(`/trips/${tripId}`);
-      setTrips((prev) => prev.filter((t) => t._id !== tripId));
+      // Try to delete from backend, ignore 404s if it doesn't exist there
+      await api.delete(`/trips/${tripId}`).catch(err => {
+        if (err.response?.status !== 404) throw err;
+      });
+      
+      // Remove from UI state
+      setTrips((prev) => prev.filter((t) => t._id !== tripId && t.id !== tripId));
+      
+      // Remove from localStorage
+      try {
+        const local = JSON.parse(localStorage.getItem("hamrahi_client_itineraries") || "[]");
+        const updatedLocal = local.filter((t) => t._id !== tripId && t.id !== tripId);
+        localStorage.setItem("hamrahi_client_itineraries", JSON.stringify(updatedLocal));
+      } catch (e) {}
     } catch (err) {
       setError("Failed to delete trip.");
     }
   };
 
-  // ─── Diary CRUD ───────────────────────────────────────────────────────────
-  const handleAddDiaryEntry = async (e) => {
-    e.preventDefault();
-    if (!activeTrip || !diaryText.trim()) return;
+  // ─── Diary Helpers ───────────────────────────────────────────────────────
+  // Convert standard diary date format (YYYY-MM-DD) into relative Day 1, Day 2, etc.
+  const getDayNumberFromDate = (trip, entryDate) => {
+    if (!trip.startDate) return -1;
+    const start = new Date(trip.startDate);
+    const current = new Date(entryDate);
+    const diff = Math.ceil((current - start) / (1000 * 60 * 60 * 24));
+    return diff + 1;
+  };
+
+  const getDiaryEntryForDay = (trip, dayNumber) => {
+    if (!trip || !trip.diary) return null;
+    const start = new Date(trip.startDate);
+    start.setDate(start.getDate() + (dayNumber - 1));
+    const targetDate = start.toISOString().split("T")[0];
+    return trip.diary.find(entry => entry.date === targetDate);
+  };
+
+  const handleSaveDiaryEntry = async (dayNumber) => {
+    if (!activeTrip) return;
     setDiaryLoading(true);
-    setError("");
+    
+    const start = new Date(activeTrip.startDate);
+    start.setDate(start.getDate() + (dayNumber - 1));
+    const entryDate = start.toISOString().split("T")[0];
 
     const currentDiary = activeTrip.diary || [];
-    let updatedDiary;
-
-    if (editingEntryId) {
-      updatedDiary = currentDiary.map((entry) =>
-        (entry._id === editingEntryId || entry.id === editingEntryId)
-          ? { ...entry, text: diaryText, date: diaryDate, photo: diaryPhoto || entry.photo }
-          : entry
-      );
-      setEditingEntryId(null);
+    const existingIndex = currentDiary.findIndex(e => e.date === entryDate);
+    
+    let updatedDiary = [...currentDiary];
+    if (existingIndex >= 0) {
+      updatedDiary[existingIndex] = { ...updatedDiary[existingIndex], text: diaryText };
     } else {
-      const newEntry = {
-        date: diaryDate || new Date().toISOString().split("T")[0],
-        text: diaryText,
-        photo: diaryPhoto
-      };
-      updatedDiary = [...currentDiary, newEntry];
+      updatedDiary.push({ date: entryDate, text: diaryText });
     }
 
     try {
       const { data } = await api.put(`/trips/${activeTrip._id}`, { diary: updatedDiary });
       setTrips((prev) => prev.map((t) => (t._id === activeTrip._id ? data : t)));
+      setEditingDay(null);
       setDiaryText("");
-      setDiaryDate("");
-      setDiaryPhoto("");
-      setIsDiaryOpen(false);
     } catch (err) {
       setError("Failed to save diary entry.");
     } finally {
@@ -201,19 +198,18 @@ export default function Dashboard() {
     }
   };
 
-  const handleEditDiaryEntry = (entry) => {
-    setEditingEntryId(entry._id || entry.id);
-    setDiaryText(entry.text);
-    setDiaryDate(entry.date);
-    setDiaryPhoto(entry.photo || "");
-    setIsDiaryOpen(true);
+  const startEditingDay = (dayNumber, existingEntry) => {
+    setEditingDay(dayNumber);
+    setDiaryText(existingEntry ? existingEntry.text : "");
   };
 
-  const handleDeleteDiaryEntry = async (entryId) => {
+  const deleteDiaryEntry = async (dayNumber) => {
     if (!activeTrip) return;
-    const updatedDiary = (activeTrip.diary || []).filter(
-      (entry) => entry._id !== entryId && entry.id !== entryId
-    );
+    const start = new Date(activeTrip.startDate);
+    start.setDate(start.getDate() + (dayNumber - 1));
+    const entryDate = start.toISOString().split("T")[0];
+    
+    const updatedDiary = (activeTrip.diary || []).filter(e => e.date !== entryDate);
     try {
       const { data } = await api.put(`/trips/${activeTrip._id}`, { diary: updatedDiary });
       setTrips((prev) => prev.map((t) => (t._id === activeTrip._id ? data : t)));
@@ -222,111 +218,21 @@ export default function Dashboard() {
     }
   };
 
-  const cancelEdit = () => {
-    setEditingEntryId(null);
-    setDiaryText("");
-    setDiaryDate("");
-    setDiaryPhoto("");
-    setIsDiaryOpen(false);
-  };
-
-  // ─── Canvas Card Export ───────────────────────────────────────────────────
-  const generateCoverCard = (trip) => {
-    const canvas = coverCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, "#000000");
-    grad.addColorStop(1, "#1a1a2e");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Abstract shapes
-    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-    ctx.beginPath(); ctx.arc(400, -50, 200, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(-50, 500, 300, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = "#A78BFA";
-    ctx.font = "bold 16px Inter, sans-serif";
-    ctx.fillText("HAMRAHI PASSPORT", 40, 80);
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "900 48px Inter, sans-serif";
-    const dest = (trip.destination || trip.name).toUpperCase();
-    if(dest.length > 15) {
-      ctx.font = "900 36px Inter, sans-serif";
+  // ─── Photo Gallery Helpers ───────────────────────────────────────────────
+  const handleAddGalleryPhoto = async (photoUrl) => {
+    if (!activeTrip) return;
+    try {
+      const updatedPhotos = [...(activeTrip.photos || []), photoUrl];
+      const { data } = await api.put(`/trips/${activeTrip._id}`, { photos: updatedPhotos });
+      setTrips((prev) => prev.map((t) => (t._id === activeTrip._id ? data : t)));
+    } catch (err) {
+      setError("Failed to add photo to gallery.");
     }
-    ctx.fillText(dest, 40, 150);
-
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "bold 20px Inter, sans-serif";
-    ctx.fillText(`${trip.country || "GLOBAL ADVENTURE"}`, 40, 190);
-
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.font = "500 16px Inter, sans-serif";
-    ctx.fillText(`DURATION: ${trip.daysCount} DAYS`, 40, 280);
-    ctx.fillText(`STYLE: ${trip.travelStyle?.toUpperCase()}`, 40, 310);
-    ctx.fillText(`BUDGET: ${trip.budget?.toUpperCase()}`, 40, 340);
-    ctx.fillText(`DATES: ${trip.startDate} — ${trip.endDate}`, 40, 370);
-
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(25, 25, canvas.width - 50, canvas.height - 50);
-
-    const link = document.createElement("a");
-    link.download = `${(trip.destination || trip.name).toLowerCase().replace(/\s+/g, "_")}_passport.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
   };
 
-  const generateRouteCard = (trip) => {
-    const canvas = routeCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, "#000000");
-    grad.addColorStop(1, "#0d1b2a");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const allPhotos = activeTrip?.photos || [];
 
-    ctx.fillStyle = "#38BDF8";
-    ctx.font = "bold 16px Inter, sans-serif";
-    ctx.fillText("HAMRAHI ROUTE MAP", 40, 80);
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "900 36px Inter, sans-serif";
-    ctx.fillText((trip.destination || trip.name).toUpperCase(), 40, 140);
-
-    ctx.strokeStyle = "#38BDF8";
-    ctx.lineWidth = 3;
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = "#38BDF8";
-    ctx.beginPath();
-    ctx.moveTo(80, 350);
-    ctx.quadraticCurveTo(200, 200, 320, 300);
-    ctx.lineTo(420, 220);
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    ctx.fillStyle = "#FFFFFF";
-    [[80, 350], [320, 300], [420, 220]].forEach(([x, y]) => {
-      ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
-    });
-
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.font = "500 14px Inter, sans-serif";
-    ctx.fillText(`JOURNEY: ${trip.startDate} → ${trip.endDate}`, 40, 480);
-    ctx.fillText(`${trip.daysCount} DAYS • ${trip.travelStyle?.toUpperCase()}`, 40, 510);
-
-    ctx.strokeStyle = "rgba(255,255,255,0.1)";
-    ctx.strokeRect(25, 25, canvas.width - 50, canvas.height - 50);
-
-    const link = document.createElement("a");
-    link.download = `${(trip.destination || trip.name).toLowerCase().replace(/\s+/g, "_")}_route.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  };
-
+  // ─── Render ──────────────────────────────────────────────────────────────
   const tabs = [
     { key: "upcoming", label: "Upcoming", count: upcomingTrips.length, icon: "pi-calendar" },
     { key: "active", label: "Active", count: activeTrips.length, icon: "pi-compass" },
@@ -336,326 +242,308 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <i className="pi pi-spin pi-compass text-6xl text-[var(--text-primary)]/50" />
-          <h2 className="text-xl font-black tracking-widest uppercase text-[var(--text-primary)]/70">Accessing Dashboard</h2>
-        </div>
+        <i className="pi pi-spin pi-compass text-6xl opacity-50" />
       </div>
     );
   }
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] pt-28 pb-32 px-4 md:px-8 font-sans overflow-x-hidden">
-      <div className="max-w-[1400px] mx-auto">
-
-        {/* Hidden canvases for card export */}
-        <canvas ref={coverCanvasRef} width={500} height={600} className="hidden" />
-        <canvas ref={routeCanvasRef} width={500} height={600} className="hidden" />
-
-        {/* Top Header & Custom Trip Button */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 mb-12 border-b border-[var(--border-subtle)] pb-8"
-        >
+    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] pt-28 pb-32 font-sans overflow-x-hidden">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+        
+        {/* Header Section */}
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 mb-12">
           <div>
-            <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-4">My Trips.</h1>
-            <p className="text-[var(--text-secondary)] font-bold tracking-wide">Manage your journeys, memories, and itineraries.</p>
+            <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-2">My Trips.</h1>
+            <p className="text-[var(--text-secondary)] font-bold tracking-wide">Manage your itineraries and travel journals.</p>
           </div>
-          <button 
-            onClick={() => navigate('/itinerary')}
-            className="group relative px-8 py-4 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-2xl font-black tracking-wider uppercase overflow-hidden hover:scale-105 transition-transform duration-300"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-400 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <span className="relative z-10 flex items-center gap-2 group-hover:text-white transition-colors duration-300">
-              <i className="pi pi-sparkles" /> Plan Custom Trip
-            </span>
+          <button onClick={() => navigate('/itinerary')} className="group relative px-6 py-3.5 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl font-black tracking-wider uppercase hover:scale-105 transition-transform duration-300">
+            <span className="flex items-center gap-2"><i className="pi pi-sparkles" /> Plan Custom Trip</span>
           </button>
         </motion.div>
 
         {error && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-red-500/10 border border-red-500/20 text-red-400 px-6 py-4 rounded-2xl font-bold mb-8 flex items-center gap-3">
+          <div className="bg-red-500/10 text-red-400 px-6 py-4 rounded-xl font-bold mb-8 flex items-center gap-3">
             <i className="pi pi-exclamation-triangle" /> {error}
-          </motion.div>
+          </div>
         )}
 
-        {/* Animated Tabs */}
-        <div className="flex gap-2 mb-12 overflow-x-auto custom-scrollbar pb-2">
+        {/* Tabs */}
+        <div className="flex gap-2 mb-12 overflow-x-auto pb-2 border-b border-[var(--border-subtle)]">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`relative px-6 py-3 rounded-2xl font-bold text-sm tracking-wider uppercase transition-colors whitespace-nowrap flex items-center gap-2
-                ${activeTab === tab.key ? 'text-[var(--bg-base)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/50'}`}
+              className={`relative px-6 py-4 font-bold text-sm tracking-wider uppercase transition-colors whitespace-nowrap flex items-center gap-2
+                ${activeTab === tab.key ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
             >
               {activeTab === tab.key && (
-                <motion.div layoutId="activeTab" className="absolute inset-0 bg-[var(--text-primary)] rounded-2xl" transition={{ type: "spring", duration: 0.6 }} />
+                <motion.div layoutId="activeTabIndicator" className="absolute bottom-0 left-0 w-full h-1 bg-[var(--theme-primary)]" transition={{ type: "spring", duration: 0.5 }} />
               )}
-              <span className="relative z-10 flex items-center gap-2">
-                <i className={`pi ${tab.icon}`} /> {tab.label} <span className="opacity-50">({tab.count})</span>
-              </span>
+              <i className={`pi ${tab.icon}`} /> {tab.label} ({tab.count})
             </button>
           ))}
         </div>
 
-        {/* Tab Content */}
+        {/* Content */}
         <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
-          >
-            {/* ── UPCOMING ──────────────────────────────────────────────────── */}
+          <motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
+            
+            {/* ── UPCOMING ──────────────────────────────────────────────── */}
             {activeTab === "upcoming" && (
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              <div className="grid gap-6 md:grid-cols-2">
                 {upcomingTrips.length === 0 ? (
-                  <div className="xl:col-span-2 py-32 text-center rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-md shadow-sm">
-                    <i className="pi pi-calendar-plus text-6xl text-[var(--text-secondary)]/50 mb-6 block" />
-                    <h3 className="text-2xl font-black mb-2">No upcoming adventures</h3>
-                    <p className="text-[var(--text-secondary)] mb-8 max-w-sm mx-auto font-medium">Use our AI to craft a personalized itinerary and save it to your dashboard.</p>
-                    <button onClick={() => navigate('/itinerary')} className="px-6 py-3 bg-[var(--bg-surface-raised)] hover:bg-[var(--theme-primary)] hover:text-white rounded-xl font-bold transition-colors border border-[var(--border-subtle)]">
-                      Create a Trip
-                    </button>
+                  <div className="md:col-span-2 py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                    <i className="pi pi-calendar-plus text-5xl opacity-30 mb-4 block" />
+                    <h3 className="text-xl font-bold mb-2">No upcoming trips</h3>
+                    <p className="text-[var(--text-secondary)] text-sm mb-6 max-w-sm mx-auto">Generate a personalized itinerary and save it to your dashboard.</p>
+                    <button onClick={() => navigate('/itinerary')} className="px-6 py-2 bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] rounded-lg font-bold text-sm hover:bg-[var(--theme-primary)] hover:border-[var(--theme-primary)] hover:text-white transition-all">Create Itinerary</button>
                   </div>
                 ) : (
-                  upcomingTrips.map((trip) => {
-                    const countdown = getDaysCountdown(trip.startDate);
-                    return (
-                      <div key={trip._id} className="flex flex-col md:flex-row gap-6 p-6 md:p-8 rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl hover:shadow-xl transition-all group">
-                        <div className="w-full md:w-[240px] h-[200px] md:h-full shrink-0 overflow-hidden rounded-2xl relative shadow-md">
-                          <img src={trip.heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80"} alt="Hero" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                          <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 shadow-sm">
-                            <span className="text-white font-black text-sm">{countdown} DAYS LEFT</span>
-                          </div>
+                  upcomingTrips.map((trip) => (
+                    <div key={trip._id} className="p-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-6 hover:shadow-lg transition-shadow">
+                      <img src={trip.heroImage} alt={trip.destination} className="w-full h-48 object-cover rounded-2xl border border-[var(--border-subtle)]" />
+                      <div>
+                        <div className="flex justify-between items-start mb-2">
+                          <h2 className="text-2xl font-black">{trip.name}</h2>
+                          <span className="bg-[var(--bg-surface-raised)] px-3 py-1 rounded-full text-xs font-bold">{getDaysCountdown(trip.startDate)} days left</span>
                         </div>
-                        <div className="flex flex-col flex-1 justify-between">
-                          <div>
-                            <h2 className="text-3xl font-black tracking-tight leading-none mb-2">{trip.name}</h2>
-                            <p className="text-[var(--text-secondary)] font-bold text-sm mb-4"><i className="pi pi-map-marker text-[var(--theme-primary)]" /> {trip.destination}{trip.country ? `, ${trip.country}` : ""}</p>
-                            <p className="text-[var(--text-secondary)] text-sm leading-relaxed line-clamp-3">{trip.itinerarySummary}</p>
-                          </div>
-                          
-                          <div className="mt-6 pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex gap-4 text-[10px] font-black uppercase tracking-widest text-[var(--text-secondary)]">
-                              <span><i className="pi pi-calendar mr-1" /> {trip.startDate}</span>
-                              <span><i className="pi pi-wallet mr-1" /> {trip.budget}</span>
-                            </div>
-                            <div className="flex gap-2">
-                              <button onClick={() => handleDeleteTrip(trip._id)} className="h-10 w-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors" title="Delete">
-                                <i className="pi pi-trash" />
-                              </button>
-                              <button onClick={() => handleUpdateStatus(trip._id, "active")} className="h-10 px-6 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl font-black text-xs uppercase tracking-wider hover:opacity-80 transition-opacity">
-                                Start Trip
-                              </button>
-                            </div>
-                          </div>
+                        <p className="text-[var(--text-secondary)] text-sm mb-4"><i className="pi pi-map-marker" /> {trip.destination}</p>
+                        <p className="text-[var(--text-secondary)] text-sm line-clamp-2">{trip.itinerarySummary}</p>
+                      </div>
+                      <div className="mt-auto pt-4 border-t border-[var(--border-subtle)] flex gap-2 justify-between items-center">
+                        <span className="text-xs font-bold text-[var(--text-secondary)]">{trip.startDate} — {trip.endDate}</span>
+                        <div className="flex gap-2">
+                          <button onClick={() => handleDeleteTrip(trip._id)} className="h-9 w-9 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors"><i className="pi pi-trash text-sm" /></button>
+                          <button onClick={() => handleUpdateStatus(trip._id, "active")} className="h-9 px-4 rounded-lg bg-[var(--text-primary)] text-[var(--bg-base)] text-xs font-bold uppercase hover:opacity-80 transition-opacity">Start Trip</button>
                         </div>
                       </div>
-                    );
-                  })
+                    </div>
+                  ))
                 )}
               </div>
             )}
 
-            {/* ── ACTIVE ────────────────────────────────────────────────────── */}
+            {/* ── ACTIVE SCROLLABLE JOURNAL ─────────────────────────────── */}
             {activeTab === "active" && (
-              <div className="space-y-8">
+              <div className="space-y-12">
                 {activeTrips.length === 0 ? (
-                  <div className="py-32 text-center rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-md">
-                    <i className="pi pi-compass text-6xl text-[var(--text-secondary)]/50 mb-6 block" />
-                    <h3 className="text-2xl font-black mb-2">No active journeys</h3>
-                    <p className="text-[var(--text-secondary)] font-medium">Start an upcoming trip to unlock the live travel diary feature.</p>
+                  <div className="py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                    <i className="pi pi-compass text-5xl opacity-30 mb-4 block" />
+                    <h3 className="text-xl font-bold mb-2">No active journeys</h3>
+                    <p className="text-[var(--text-secondary)] text-sm">Start an upcoming trip to unlock the live travel journal.</p>
                   </div>
                 ) : (
-                  <div className="flex flex-col lg:flex-row gap-8">
-                    {/* Active Trip Selector (if multiple) */}
+                  <div className="flex flex-col gap-16">
+                    
+                    {/* Active Trips Tabs (if multiple) */}
                     {activeTrips.length > 1 && (
-                      <div className="lg:w-[280px] shrink-0 flex flex-col gap-4">
-                        <h4 className="font-black text-sm uppercase tracking-widest text-[var(--text-secondary)] mb-2">Ongoing Trips</h4>
+                      <div className="flex gap-2 overflow-x-auto pb-2">
                         {activeTrips.map(trip => (
-                          <button
-                            key={trip._id}
-                            onClick={() => setSelectedActiveId(trip._id || trip.id)}
-                            className={`p-4 rounded-2xl border text-left transition-all ${
-                              (activeTrip._id || activeTrip.id) === (trip._id || trip.id)
-                                ? 'bg-[var(--bg-surface-raised)] border-[var(--border-subtle)] shadow-sm'
-                                : 'bg-transparent border-transparent hover:bg-[var(--bg-surface)]'
-                            }`}
-                          >
-                            <h5 className="font-bold text-lg leading-tight mb-1">{trip.name}</h5>
-                            <span className="text-xs font-bold text-[var(--text-secondary)]">{trip.startDate}</span>
-                          </button>
+                          <button key={trip._id} onClick={() => setSelectedActiveId(trip._id)} className={`px-4 py-2 rounded-xl border text-sm font-bold ${activeTrip._id === trip._id ? 'bg-[var(--bg-surface-raised)] border-[var(--theme-primary)]' : 'border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]'}`}>{trip.name}</button>
                         ))}
                       </div>
                     )}
 
-                    {/* Active Trip Details & Diary */}
-                    <div className="flex-1">
-                      <div className="relative rounded-[32px] overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] mb-8 shadow-sm group">
-                        <img src={activeTrip.heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828"} className="w-full h-[300px] object-cover opacity-60 transition-transform duration-1000 group-hover:scale-105" alt="Active Trip" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                        
-                        <div className="absolute bottom-0 left-0 p-8 w-full flex flex-col md:flex-row justify-between items-end gap-6">
-                          <div>
-                            <div className="inline-block px-3 py-1 rounded-full bg-green-500/20 border border-green-500/50 text-green-400 text-[10px] font-black uppercase tracking-widest mb-4">
-                              <span className="relative flex h-2 w-2 inline-block mr-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                              </span>
-                              In Progress
-                            </div>
-                            <h2 className="text-4xl md:text-5xl font-black leading-none mb-2 text-white">{activeTrip.name}</h2>
-                            <p className="text-white/70 font-bold"><i className="pi pi-map-marker" /> {activeTrip.destination}</p>
-                          </div>
-                          
-                          <div className="flex gap-3">
-                            <button onClick={() => generateCoverCard(activeTrip)} className="h-12 w-12 flex items-center justify-center rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white transition-colors" title="Export Passport Card">
-                              <i className="pi pi-id-card text-xl" />
-                            </button>
-                            <button onClick={() => generateRouteCard(activeTrip)} className="h-12 w-12 flex items-center justify-center rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white transition-colors" title="Export Route Map">
-                              <i className="pi pi-map text-xl" />
-                            </button>
-                            <button onClick={() => handleUpdateStatus(activeTrip._id, "completed")} className="h-12 px-6 bg-white text-black rounded-2xl font-black text-xs uppercase tracking-wider hover:opacity-90 transition-opacity">
-                              Mark Completed
-                            </button>
-                          </div>
+                    {/* 1. TRIP HERO */}
+                    <div className="relative w-full h-[400px] md:h-[500px] rounded-[32px] overflow-hidden border border-[var(--border-subtle)] shadow-xl group">
+                      <img src={activeTrip.heroImage} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Hero" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                      <div className="absolute top-6 right-6 flex gap-2">
+                        <button onClick={() => handleDeleteTrip(activeTrip._id)} className="px-4 py-2 bg-red-500/20 backdrop-blur-md border border-red-500/50 rounded-lg text-red-100 font-bold text-xs hover:bg-red-500 hover:text-white transition-colors">
+                          <i className="pi pi-trash" />
+                        </button>
+                        <button onClick={() => handleUpdateStatus(activeTrip._id, "completed")} className="px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg text-white font-bold text-xs hover:bg-white/30 transition-colors">Mark Completed</button>
+                      </div>
+                      <div className="absolute bottom-8 left-8 right-8">
+                        <span className="inline-block px-3 py-1 rounded-full bg-green-500/20 border border-green-500/50 text-green-400 text-[10px] font-black uppercase tracking-widest mb-3">
+                          <span className="animate-ping inline-flex h-2 w-2 rounded-full bg-green-400 mr-2" /> Live Journey
+                        </span>
+                        <h2 className="text-5xl md:text-7xl font-black text-white leading-none mb-2">{activeTrip.name}</h2>
+                        <div className="flex gap-4 text-white/70 font-bold text-sm">
+                          <span><i className="pi pi-map-marker" /> {activeTrip.destination}</span>
+                          <span><i className="pi pi-calendar" /> {activeTrip.startDate} — {activeTrip.endDate}</span>
                         </div>
                       </div>
+                    </div>
 
-                      {/* Travel Diary */}
-                      <div className="rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-md p-6 md:p-10 shadow-sm">
-                        <div className="flex justify-between items-center mb-8">
-                          <div>
-                            <h3 className="text-2xl font-black">Travel Diary</h3>
-                            <p className="text-[var(--text-secondary)] font-medium text-sm">Capture memories as they happen.</p>
+                    {/* DAY SELECTOR */}
+                    <div className="flex gap-3 overflow-x-auto pb-4 hide-scrollbar">
+                      {Array.from({ length: activeTrip.daysCount }).map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setSelectedDay(idx + 1)}
+                          className={`px-6 py-3 rounded-2xl font-black text-sm whitespace-nowrap transition-all ${selectedDay === idx + 1 ? 'bg-[var(--text-primary)] text-[var(--bg-base)] shadow-[0_4px_15px_rgba(0,0,0,0.3)] scale-105' : 'bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] hover:bg-[var(--theme-primary)] hover:border-[var(--theme-primary)] hover:text-white'}`}
+                        >
+                          Day {idx + 1}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Main Grid: Left (Itinerary Timeline) & Right (Day-wise Diary) */}
+                    <div className="grid lg:grid-cols-[1fr_1.5fr] gap-12 items-start">
+                      
+                      {/* 2. ITINERARY TIMELINE & MAP */}
+                      <div className="sticky top-28 space-y-6">
+                        {activeTrip.destinationCoordinates && (
+                          <div className="h-[400px] w-full rounded-[32px] overflow-hidden border border-[var(--border-subtle)] shadow-lg relative z-0">
+                            <TripMap 
+                              start={activeTrip.startLocation} 
+                              destination={{ ...activeTrip.destinationCoordinates, name: activeTrip.destination }} 
+                            />
                           </div>
-                          <button onClick={() => setIsDiaryOpen(!isDiaryOpen)} className="h-10 w-10 flex items-center justify-center rounded-xl bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] hover:bg-[var(--theme-primary)] hover:text-white hover:border-transparent transition-colors">
-                            <i className={`pi ${isDiaryOpen ? 'pi-times' : 'pi-plus'}`} />
-                          </button>
-                        </div>
-
-                        <AnimatePresence>
-                          {isDiaryOpen && (
-                            <motion.form 
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="overflow-hidden border-b border-[var(--border-subtle)] pb-8 mb-8"
-                              onSubmit={handleAddDiaryEntry}
-                            >
-                              <div className="space-y-4 bg-[var(--bg-surface)] rounded-2xl p-6 border border-[var(--border-subtle)] shadow-inner">
-                                <textarea
-                                  value={diaryText}
-                                  onChange={(e) => setDiaryText(e.target.value)}
-                                  placeholder="What did you explore today?..."
-                                  className="w-full bg-transparent border-none text-[var(--text-primary)] text-lg font-medium focus:ring-0 placeholder:text-[var(--text-secondary)] resize-none h-32 outline-none"
-                                  required
-                                />
-                                <div className="flex flex-col md:flex-row gap-4 items-end">
-                                  <div className="flex-1 w-full">
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-[var(--text-secondary)] block mb-2">Date</span>
-                                    <input 
-                                      type="date" 
-                                      value={diaryDate} 
-                                      onChange={(e) => setDiaryDate(e.target.value)}
-                                      className="w-full bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] rounded-xl px-4 py-3 text-[var(--text-primary)] font-bold focus:border-[var(--theme-primary)] focus:outline-none"
-                                    />
-                                  </div>
-                                  <div className="flex-1 w-full">
-                                    <DiaryPhotoUploader value={diaryPhoto} onChange={setDiaryPhoto} />
-                                  </div>
-                                </div>
-                                <div className="flex justify-end gap-3 pt-4">
-                                  {editingEntryId && (
-                                    <button type="button" onClick={cancelEdit} className="px-6 py-3 rounded-xl font-bold text-sm bg-[var(--bg-surface-raised)] hover:bg-[var(--border-subtle)] transition-colors">
-                                      Cancel
-                                    </button>
-                                  )}
-                                  <button type="submit" disabled={diaryLoading} className="px-8 py-3 rounded-xl font-black text-sm bg-[var(--text-primary)] text-[var(--bg-base)] hover:opacity-80 transition-opacity flex items-center gap-2">
-                                    {diaryLoading ? <i className="pi pi-spin pi-spinner" /> : <i className="pi pi-check" />}
-                                    {editingEntryId ? "Update Memory" : "Save Memory"}
-                                  </button>
+                        )}
+                        <div className="bg-[var(--bg-surface)]/40 p-6 rounded-[32px] border border-[var(--border-subtle)] backdrop-blur-md">
+                          <h3 className="text-3xl font-black mb-2">Itinerary</h3>
+                          <p className="text-[var(--text-secondary)] text-sm mb-8">Your day-by-day plan.</p>
+                        
+                        <div className="space-y-6">
+                          {(!activeTrip.days || activeTrip.days.length === 0) ? (
+                            <p className="text-sm opacity-50">No itinerary generated for this trip.</p>
+                          ) : (
+                            activeTrip.days.filter(d => d.day === selectedDay).map((dayObj, index) => (
+                              <div key={index} className="relative pl-6 border-l-2 border-[var(--border-subtle)]">
+                                <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-[var(--theme-primary)] shadow-[0_0_10px_var(--theme-primary)]" />
+                                <h4 className="text-xl font-black mb-1">{dayObj.day === 0 ? "Travel Day" : `Day ${dayObj.day}`}</h4>
+                                <h5 className="text-sm font-bold text-[var(--theme-primary)] mb-4">{dayObj.title}</h5>
+                                <div className="space-y-4">
+                                  {dayObj.activities.map((act, i) => (
+                                    <div key={i} className="bg-[var(--bg-base)] p-3 rounded-xl border border-[var(--border-subtle)]">
+                                      <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-secondary)]">{act.time}</span>
+                                      <p className="font-bold text-sm mt-1">{act.activity}</p>
+                                      {act.description && <p className="text-[10px] text-[var(--text-secondary)] mt-1 opacity-80">{act.description}</p>}
+                                    </div>
+                                  ))}
                                 </div>
                               </div>
-                            </motion.form>
-                          )}
-                        </AnimatePresence>
-
-                        {/* Diary Entries List */}
-                        <div className="space-y-6">
-                          {(!activeTrip.diary || activeTrip.diary.length === 0) ? (
-                            <p className="text-[var(--text-secondary)] text-center py-10 font-bold">No memories yet. Add your first photo or thought!</p>
-                          ) : (
-                            [...activeTrip.diary]
-                              .sort((a, b) => new Date(b.date) - new Date(a.date))
-                              .map((entry) => (
-                                <div key={entry._id || entry.id} className="flex flex-col md:flex-row gap-6 p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:shadow-md transition-shadow group">
-                                  <div className="md:w-[150px] shrink-0 border-r border-[var(--border-subtle)] pr-6">
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-[var(--text-secondary)] block mb-1">Date</span>
-                                    <span className="font-bold text-lg text-[var(--text-primary)]">{new Date(entry.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric'})}</span>
-                                  </div>
-                                  <div className="flex-1">
-                                    <p className="text-[var(--text-primary)]/90 font-medium leading-relaxed whitespace-pre-wrap text-lg mb-4">{entry.text}</p>
-                                    {entry.photo && (
-                                      <img src={entry.photo} alt="Memory" className="w-full md:w-2/3 h-64 object-cover rounded-2xl border border-[var(--border-subtle)] shadow-sm" />
-                                    )}
-                                  </div>
-                                  <div className="flex flex-row md:flex-col gap-2 shrink-0 md:opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <button onClick={() => handleEditDiaryEntry(entry)} className="h-10 w-10 bg-[var(--bg-surface-raised)] hover:bg-[var(--theme-primary)] hover:text-white rounded-xl flex items-center justify-center transition-colors">
-                                      <i className="pi pi-pencil text-sm" />
-                                    </button>
-                                    <button onClick={() => handleDeleteDiaryEntry(entry._id || entry.id)} className="h-10 w-10 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl flex items-center justify-center transition-colors">
-                                      <i className="pi pi-trash text-sm" />
-                                    </button>
-                                  </div>
-                                </div>
-                              ))
+                            ))
                           )}
                         </div>
                       </div>
+                    </div>
+
+                      {/* 3. TRAVEL DIARY (DAY-WISE) */}
+                      <div>
+                        <h3 className="text-4xl font-black mb-2">Travel Diary</h3>
+                        <p className="text-[var(--text-secondary)] text-sm mb-8">Log your memories directly against your itinerary days.</p>
+                        
+                        <div className="space-y-8">
+                          {Array.from({ length: activeTrip.daysCount })
+                            .filter((_, idx) => (idx + 1) === selectedDay)
+                            .map((_, idx) => {
+                            const dayNumber = selectedDay;
+                            const existingEntry = getDiaryEntryForDay(activeTrip, dayNumber);
+                            const isEditing = editingDay === dayNumber;
+
+                            return (
+                              <div key={dayNumber} className="bg-[var(--bg-surface)] p-6 md:p-8 rounded-[32px] border border-[var(--border-subtle)] shadow-sm">
+                                <div className="flex justify-between items-center mb-6">
+                                  <div>
+                                    <h4 className="text-2xl font-black">Day {dayNumber}</h4>
+                                    <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+                                      {new Date(new Date(activeTrip.startDate).getTime() + (dayNumber - 1) * 24 * 60 * 60 * 1000).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
+                                    </span>
+                                  </div>
+                                  {!isEditing && (
+                                    <button onClick={() => startEditingDay(dayNumber, existingEntry)} className="h-10 w-10 bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] rounded-xl flex items-center justify-center hover:bg-[var(--theme-primary)] hover:text-white transition-colors">
+                                      <i className={`pi ${existingEntry ? 'pi-pencil' : 'pi-plus'}`} />
+                                    </button>
+                                  )}
+                                </div>
+
+                                <AnimatePresence mode="wait">
+                                  {isEditing ? (
+                                    <motion.form 
+                                      initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+                                      onSubmit={(e) => { e.preventDefault(); handleSaveDiaryEntry(dayNumber); }}
+                                    >
+                                      <div className="flex flex-col gap-4 items-start">
+                                        <textarea
+                                          value={diaryText}
+                                          onChange={(e) => setDiaryText(e.target.value)}
+                                          placeholder="What happened today?..."
+                                          className="w-full h-full min-h-[160px] bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-2xl p-4 font-medium focus:border-[var(--theme-primary)] focus:outline-none resize-none"
+                                          required
+                                        />
+                                      </div>
+                                      <div className="flex justify-end gap-3 mt-4">
+                                        {existingEntry && (
+                                          <button type="button" onClick={() => deleteDiaryEntry(dayNumber)} className="px-5 py-2.5 bg-red-500/10 text-red-500 rounded-xl font-bold text-sm hover:bg-red-500 hover:text-white transition-colors">Delete</button>
+                                        )}
+                                        <button type="button" onClick={() => setEditingDay(null)} className="px-5 py-2.5 bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] rounded-xl font-bold text-sm">Cancel</button>
+                                        <button type="submit" disabled={diaryLoading} className="px-6 py-2.5 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl font-bold text-sm flex items-center gap-2">
+                                          {diaryLoading ? <i className="pi pi-spin pi-spinner" /> : <i className="pi pi-check" />} Save Memory
+                                        </button>
+                                      </div>
+                                    </motion.form>
+                                  ) : existingEntry ? (
+                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-4">
+                                      <p className="text-[var(--text-primary)]/90 font-medium whitespace-pre-wrap leading-relaxed">{existingEntry.text}</p>
+                                    </motion.div>
+                                  ) : (
+                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-6 flex flex-col items-center justify-center border-2 border-dashed border-[var(--border-subtle)] rounded-2xl opacity-50">
+                                      <i className="pi pi-book text-3xl mb-2" />
+                                      <p className="text-sm font-bold">No memories written yet.</p>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 4. PHOTO GALLERY */}
+                    <div className="mt-8 pt-12 border-t border-[var(--border-subtle)]">
+                      <div className="flex justify-between items-end mb-8">
+                        <div>
+                          <h3 className="text-4xl font-black mb-2">Photo Gallery</h3>
+                          <p className="text-[var(--text-secondary)] text-sm">All memories captured during this trip.</p>
+                        </div>
+                        <GalleryPhotoUploader onUpload={handleAddGalleryPhoto} />
+                      </div>
+                      
+                      {allPhotos.length === 0 ? (
+                        <div className="py-20 text-center rounded-3xl border border-dashed border-[var(--border-subtle)]">
+                          <i className="pi pi-images text-4xl opacity-30 mb-2 block" />
+                          <p className="text-[var(--text-secondary)] text-sm font-bold">No photos added. Upload photos in your daily diary.</p>
+                        </div>
+                      ) : (
+                        <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+                          {allPhotos.map((photoUrl, i) => (
+                            <div key={i} className="relative group rounded-2xl overflow-hidden border border-[var(--border-subtle)] break-inside-avoid">
+                              <img src={photoUrl} alt={`Memory ${i}`} className="w-full h-auto transition-transform duration-500 group-hover:scale-105" />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* ── COMPLETED ─────────────────────────────────────────────────── */}
+            {/* ── COMPLETED ─────────────────────────────────────────────── */}
             {activeTab === "completed" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {completedTrips.length === 0 ? (
-                  <div className="md:col-span-2 lg:col-span-3 py-32 text-center rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-md">
-                    <i className="pi pi-check-circle text-6xl text-[var(--text-secondary)]/50 mb-6 block" />
-                    <h3 className="text-2xl font-black mb-2">No completed trips yet</h3>
-                    <p className="text-[var(--text-secondary)] font-medium">Mark an active trip as completed to view your travel archives.</p>
+                  <div className="md:col-span-2 lg:col-span-3 py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                    <i className="pi pi-check-circle text-5xl opacity-30 mb-4 block" />
+                    <h3 className="text-xl font-bold mb-2">No completed trips</h3>
+                    <p className="text-[var(--text-secondary)] text-sm">Mark an active trip as completed to view it here.</p>
                   </div>
                 ) : (
                   completedTrips.map((trip) => (
-                    <div key={trip._id} className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-xl overflow-hidden group hover:shadow-lg transition-all">
-                      <div className="h-[200px] w-full relative">
-                        <img src={trip.heroImage || "https://images.unsplash.com/photo-1488646953014-85cb44e25828"} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 grayscale group-hover:grayscale-0" alt="Past Trip" />
-                        <div className="absolute inset-0 bg-black/50" />
-                        <div className="absolute top-4 right-4 bg-white/10 backdrop-blur-md px-3 py-1 rounded-lg border border-white/20 text-white text-[10px] font-black uppercase tracking-widest shadow-sm">
-                          Archived
-                        </div>
+                    <div key={trip._id} className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden group">
+                      <div className="h-48 relative">
+                        <img src={trip.heroImage} className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" alt="Past Trip" />
+                        <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md px-3 py-1 rounded-lg border border-white/10 text-white text-[10px] font-black uppercase tracking-widest">Archived</div>
                       </div>
                       <div className="p-6">
                         <h3 className="text-2xl font-black mb-1">{trip.name}</h3>
-                        <p className="text-[var(--text-secondary)] font-bold text-sm mb-4">{trip.destination}</p>
-                        
-                        <div className="flex gap-2">
-                          <button onClick={() => generateCoverCard(trip)} className="flex-1 py-3 bg-[var(--bg-surface-raised)] hover:bg-[var(--theme-primary)] hover:text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 border border-[var(--border-subtle)]">
-                            <i className="pi pi-id-card" /> Passport Card
-                          </button>
-                          <button onClick={() => generateRouteCard(trip)} className="flex-1 py-3 bg-[var(--bg-surface-raised)] hover:bg-[var(--theme-primary)] hover:text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 border border-[var(--border-subtle)]">
-                            <i className="pi pi-map" /> Route Map
-                          </button>
-                        </div>
-                        <button onClick={() => handleDeleteTrip(trip._id)} className="w-full mt-2 py-3 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl font-bold text-xs transition-colors">
-                          Delete Record
-                        </button>
+                        <p className="text-[var(--text-secondary)] font-bold text-sm mb-4"><i className="pi pi-calendar" /> {trip.startDate}</p>
+                        <button onClick={() => handleDeleteTrip(trip._id)} className="w-full py-2.5 bg-red-500/10 text-red-500 rounded-xl font-bold text-xs hover:bg-red-500 hover:text-white transition-colors">Delete Trip</button>
                       </div>
                     </div>
                   ))
