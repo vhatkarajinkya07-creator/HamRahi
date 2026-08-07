@@ -228,7 +228,7 @@ export default function GlobeSection3D() {
               key={dest.id}
               data-index={index}
               ref={(el) => registerRef(el, index)}
-              className="destination-section flex min-h-screen items-center justify-center px-5 py-[90px]"
+              className="destination-section flex min-h-screen items-center justify-center px-5 py-[90px] [scroll-snap-align:start] [scroll-snap-stop:always]"
             >
               <DestinationCard
                 destination={dest}
@@ -247,7 +247,7 @@ export default function GlobeSection3D() {
                 key={dest.id}
                 data-index={index}
                 ref={(el) => registerRef(el, index)}
-                className="destination-section flex min-h-screen items-center px-[5vw] py-[120px] [scroll-snap-align:start]"
+                className="destination-section flex min-h-screen items-center px-[5vw] py-[120px] [scroll-snap-align:start] [scroll-snap-stop:always]"
               >
                 <DestinationCard
                   destination={dest}

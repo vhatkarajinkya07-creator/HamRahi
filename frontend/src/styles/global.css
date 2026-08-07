@@ -184,6 +184,18 @@
     scroll-behavior: smooth;
   }
 
+  html.home-snap-active {
+    scroll-snap-type: y proximity;
+  }
+
+  .home-section-snap {
+    scroll-snap-align: start;
+  }
+
+  .destination-section {
+    scroll-snap-align: start;
+  }
+
   body {
     font-family: var(--font-body);
     background: var(--bg-base);

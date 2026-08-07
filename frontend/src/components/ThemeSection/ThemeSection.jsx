@@ -115,19 +115,10 @@ function DriftingConstellations({ isLight }) {
     return new Float32Array(lines);
   }, [positions]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.015;
-      groupRef.current.rotation.x += delta * 0.008;
-    }
-
-    if (pointsRef.current) {
-      const time = state.clock.getElapsedTime();
-      const posArr = pointsRef.current.geometry.attributes.position.array;
-      for (let i = 0; i < particleCount; i++) {
-        posArr[i * 3 + 1] += Math.sin(time * 0.5 + i) * 0.0015 * speeds[i];
-      }
-      pointsRef.current.geometry.attributes.position.needsUpdate = true;
+      groupRef.current.rotation.y += delta * 0.025;
+      groupRef.current.rotation.x += delta * 0.012;
     }
   });
 
