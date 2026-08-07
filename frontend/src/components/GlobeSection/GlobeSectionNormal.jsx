@@ -10,7 +10,7 @@ import NormalDestinationPanel from "./NormalDestinationPanel";
 const NormalHeroScene = lazy(() => import("./NormalHeroScene"));
 
 export default function GlobeSectionNormal({ selectedCategory, setSelectedCategory }) {
-  const { destinations, status } = useDiscoverDestinations();
+  const { destinations, status, loadMore, hasMore } = useDiscoverDestinations();
   const [activeId, setActiveId] = useState(null);
   const [panelOpen, setPanelOpen] = useState(false);
 
@@ -47,7 +47,7 @@ export default function GlobeSectionNormal({ selectedCategory, setSelectedCatego
   return (
     <section
       id="destinations"
-      className="relative overflow-hidden bg-[var(--bg-base)] text-[var(--text-primary)] px-[6vw] py-24 md:py-32 transition-colors duration-300"
+      className="relative overflow-x-clip bg-[var(--bg-base)] text-[var(--text-primary)] px-[6vw] py-24 md:py-32 transition-colors duration-300"
     >
       <div
         className="pointer-events-none absolute inset-0"
@@ -61,7 +61,7 @@ export default function GlobeSectionNormal({ selectedCategory, setSelectedCatego
       <Suspense fallback={null}>
         <NormalHeroScene
           markers={sortedDestinations}
-          className="absolute right-[-6vw] top-[-8vh] h-[420px] w-[420px] opacity-70 md:right-[2vw] md:h-[520px] md:w-[520px]"
+          className="absolute right-[2vw] top-[-10vh] h-[400px] w-[400px] opacity-70 md:right-[5vw] md:top-[-20vh] md:h-[600px] md:w-[600px]"
         />
       </Suspense>
 
@@ -115,11 +115,14 @@ export default function GlobeSectionNormal({ selectedCategory, setSelectedCatego
           A lighter way to browse the same places — pick a card to see ratings, pricing, and the season to go.
         </motion.p>
 
-        <motion.div className="mt-14" variants={fadeUp}>
+        <motion.div className="mt-24" variants={fadeUp}>
           <NormalDestinationGrid
             destinations={sortedDestinations}
             activeId={activeId}
             onSelect={handleSelect}
+            loadMore={loadMore}
+            hasMore={hasMore}
+            status={status}
           />
         </motion.div>
       </motion.div>

@@ -121,8 +121,8 @@ export default function Register() {
 
   if (waiting) {
     return (
-      <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
-        <div className="mx-auto w-full max-w-[520px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-xl backdrop-blur-md text-center">
+      <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
+        <div className="mx-auto w-full max-w-[520px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-8 shadow-xl backdrop-blur-md text-center">
 
           <ProgressSpinner
             strokeWidth="4"
@@ -165,10 +165,10 @@ export default function Register() {
   }
 
     return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
       <form
         onSubmit={handleSubmit}
-        className="mx-auto max-w-[520px] w-full rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl backdrop-blur-md md:p-8"
+        className="mx-auto max-w-[520px] w-full rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-xl backdrop-blur-md md:p-8"
       >
         <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
           Create account

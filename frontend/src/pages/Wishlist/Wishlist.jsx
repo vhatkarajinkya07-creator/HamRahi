@@ -39,7 +39,7 @@ export default function Wishlist() {
   };
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-6 pb-24 pt-[130px] transition-colors duration-300">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-6 pb-24 pt-[130px] transition-colors duration-300">
       <div className="mx-auto max-w-[1240px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between border-b border-[var(--border-subtle)] pb-8 mb-10">
           <div>
@@ -71,7 +71,7 @@ export default function Wishlist() {
         {error && <Message severity="error" text={error} className="mt-6 w-full" />}
 
         {!loading && !error && items.length === 0 && (
-          <div className="mt-12 rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-16 text-center shadow-sm max-w-[620px] mx-auto">
+          <div className="mt-12 rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-16 text-center shadow-sm max-w-[620px] mx-auto">
             <i className="pi pi-heart text-6xl text-[var(--text-secondary)]/30 mb-5 block" />
             <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">No saved destinations yet</h2>
             <p className="text-sm text-[var(--text-secondary)] mt-3 mb-8 leading-6">Start exploring destinations around the globe to save them to your map.</p>
@@ -83,7 +83,7 @@ export default function Wishlist() {
           {items.map((item) => (
             <article
               key={item.placeId}
-              className="overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full hover:scale-[1.01]"
+              className="overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full hover:scale-[1.01]"
             >
               <div className="relative h-[250px] overflow-hidden">
                 <img
@@ -104,7 +104,7 @@ export default function Wishlist() {
                     {item.tagline || `Discover the culture, food, and atmospheres of ${item.name}.`}
                   </p>
                   {item.weather?.temperature && (
-                    <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] px-3.5 py-1.5 text-xs font-bold text-[var(--text-primary)] shrink-0 shadow-sm">
+                    <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl px-3.5 py-1.5 text-xs font-bold text-[var(--text-primary)] shrink-0 shadow-sm">
                       {Math.round(item.weather.temperature)}°C
                     </span>
                   )}
@@ -124,7 +124,7 @@ export default function Wishlist() {
                   <div className="flex items-center gap-2.5">
                     <Link
                       to={`/destination/${item.placeId}`}
-                      className="flex-1 flex h-[46px] items-center justify-center gap-2 rounded-[16px] bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] px-4 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 shadow-sm"
+                      className="flex-1 flex h-[46px] items-center justify-center gap-2 rounded-[16px] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl border border-[var(--border-subtle)] px-4 text-xs font-bold text-[var(--text-primary)] transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 shadow-sm"
                     >
                       <i className="pi pi-arrow-right text-[10px]" />
                       <span>Open Details</span>

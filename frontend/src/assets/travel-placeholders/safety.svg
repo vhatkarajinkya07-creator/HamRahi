@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad-safety" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6A4D"/>
+      <stop offset="100%" stop-color="#800000"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#grad-safety)"/>
+  <circle cx="200" cy="120" r="70" fill="rgba(255,255,255,0.1)"/>
+  <path d="M200 65 L255 90 V135 C255 170 200 190 200 190 C200 190 145 170 145 135 V90 Z" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M200 100 V135 M200 155 V160" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+  <text x="200" y="215" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="16" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">TRAVEL SAFETY ADVISORY</text>
+</svg>

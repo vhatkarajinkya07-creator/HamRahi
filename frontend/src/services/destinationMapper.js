@@ -120,7 +120,7 @@ export function mapDestinationSummary(destination) {
     heroImage: existingHero || fallback?.heroImage || themeFallback.hero,
     gallery: existingGallery || fallback?.gallery || themeFallback.gallery,
     priceFrom: fallback?.priceFrom || 720,
-    bestSeason: fallback?.bestSeason || "All year",
+    bestSeason: destination.bestSeason || destination.stats?.bestSeason || fallback?.bestSeason || "All year",
   };
 }
 
@@ -141,6 +141,7 @@ export function mapDestinationDetails(destination) {
     description: hero.description,
     heroImage: hero.heroImage || destination.heroImage,
     gallery: images.length ? images : destination.gallery,
+    bestSeason: stats.bestSeason || destination.bestSeason
   });
 
   return {

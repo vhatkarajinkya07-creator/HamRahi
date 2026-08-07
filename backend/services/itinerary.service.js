@@ -13,7 +13,8 @@ const generateItinerary = async ({
     days,
     budget,
     travelStyle,
-    interests
+    interests,
+    startingPoint
 }) => {
 
     const destination = await getDestinationDetails(placeId);
@@ -45,6 +46,10 @@ ${destination.weather.condition}
 
 Trip Details:
 
+Starting Point: ${startingPoint || "Not specified (assume traveling from a major nearby hub)"}
+
+Destination: ${destination.basicInfo.title}
+
 Days: ${days}
 
 Budget: ${budget}
@@ -71,7 +76,7 @@ Return ONLY valid JSON in the following format.
 
     "days": [
         {
-            "day": 1,
+            "day": "Day 0 (Travel)",
 
             "title": "",
 
@@ -90,9 +95,9 @@ Return ONLY valid JSON in the following format.
 
 Rules:
 
-1. Generate exactly ${days} days.
+1. Generate exactly ${days} days. The first day can be called "Day 0" or "Day 1 (Arrival)" to account for travel time from the Starting Point.
 
-2. Include 4-6 activities for each day.
+2. Include 4-6 activities for each full day, and fewer for the travel day.
 
 3. Use only these time slots:
 Morning

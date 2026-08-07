@@ -205,8 +205,24 @@ Rules:
     return result.response.text().trim();
 };
 
+const getDestinationBestSeason = async (title) => {
+    const prompt = `
+You are a travel expert.
+What is the best season to visit ${title}?
+Return ONLY a short string formatted like "Oct — Apr" or "Jun — Sep" or "Dec — Mar, Jun — Sep" based on typical tourist seasons. 
+Rules:
+- Maximum 25 characters.
+- NO quotation marks.
+- Use em-dash "—" between months.
+- ONLY return the short string.
+`;
+    const result = await model.generateContent(prompt);
+    return result.response.text().trim();
+};
+
 module.exports = {
     getDestinationTags,
     getDestinationTagline,
+    getDestinationBestSeason,
     getChatReply
 };

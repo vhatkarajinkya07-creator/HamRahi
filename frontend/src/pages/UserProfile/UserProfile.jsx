@@ -34,7 +34,7 @@ export default function UserProfile() {
   // Loading State
   if (loading) {
     return (
-      <section className="min-h-screen bg-[var(--bg-base)] px-5 pt-[140px] pb-20 flex justify-center items-center">
+      <section className="min-h-screen bg-transparent px-5 pt-[140px] pb-20 flex justify-center items-center">
         <div className="text-center space-y-4">
           <i className="pi pi-spin pi-spinner text-4xl text-[var(--theme-primary)]" />
           <p className="text-sm font-semibold text-[var(--text-secondary)]">
@@ -48,8 +48,8 @@ export default function UserProfile() {
   // Clean 404 State: Traveler Not Found
   if (error404 || !data || !data.user) {
     return (
-      <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pt-[140px] pb-20 flex items-center justify-center transition-colors duration-300">
-        <div className="mx-auto max-w-md text-center rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 shadow-xl">
+      <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pt-[140px] pb-20 flex items-center justify-center transition-colors duration-300">
+        <div className="mx-auto max-w-md text-center rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-10 shadow-xl">
           <div className="grid h-20 w-20 mx-auto place-items-center rounded-full bg-red-500/10 text-red-500 mb-6">
             <i className="pi pi-user-minus text-4xl" />
           </div>
@@ -89,7 +89,7 @@ export default function UserProfile() {
   const joinedYear = user.joinedDate ? new Date(user.joinedDate).getFullYear() : null;
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[110px] transition-colors duration-300">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[110px] transition-colors duration-300">
       <div className="mx-auto max-w-[1120px]">
         
         {/* Cover Photo Header */}
@@ -148,7 +148,7 @@ export default function UserProfile() {
                 href={user.socialLinks.instagram}
                 target="_blank"
                 rel="noreferrer"
-                className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
                 title="Instagram"
               >
                 <i className="pi pi-instagram text-base" />
@@ -159,7 +159,7 @@ export default function UserProfile() {
                 href={user.socialLinks.twitter}
                 target="_blank"
                 rel="noreferrer"
-                className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
                 title="Twitter"
               >
                 <i className="pi pi-twitter text-base" />
@@ -170,7 +170,7 @@ export default function UserProfile() {
                 href={user.socialLinks.website}
                 target="_blank"
                 rel="noreferrer"
-                className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
                 title="Website"
               >
                 <i className="pi pi-globe text-base" />
@@ -194,9 +194,9 @@ export default function UserProfile() {
           ].map((s) => (
             <div
               key={s.label}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex items-center gap-3 shadow-sm"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-4 flex items-center gap-3 shadow-sm"
             >
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--bg-base)]">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-transparent">
                 <i className={`pi ${s.icon} ${s.color} text-lg`} />
               </div>
               <div className="min-w-0">
@@ -236,7 +236,7 @@ export default function UserProfile() {
           {/* OVERVIEW TAB */}
           {activeTab === "overview" && (
             <div className="grid gap-6 md:grid-cols-3">
-              <div className="md:col-span-2 rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-sm">
+              <div className="md:col-span-2 rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 sm:p-8 shadow-sm">
                 <h3 className="text-xl font-bold tracking-tight mb-4">About Traveler</h3>
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
                   {user.bio || "This traveler hasn't added a bio yet, but they are actively building their travel journey on HUMRAHI!"}
@@ -251,7 +251,7 @@ export default function UserProfile() {
                       {user.languages.map((lang) => (
                         <span
                           key={lang}
-                          className="rounded-full bg-[var(--bg-base)] border border-[var(--border-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]"
+                          className="rounded-full bg-transparent border border-[var(--border-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]"
                         >
                           {lang}
                         </span>
@@ -261,7 +261,7 @@ export default function UserProfile() {
                 )}
               </div>
 
-              <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-sm space-y-4">
+              <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 sm:p-8 shadow-sm space-y-4">
                 <h3 className="text-lg font-bold tracking-tight border-b border-[var(--border-subtle)] pb-3">
                   Explorer Snapshot
                 </h3>
@@ -295,7 +295,7 @@ export default function UserProfile() {
           {activeTab === "trips" && (
             <div>
               {recentTrips.length === 0 ? (
-                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
+                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-12 text-center">
                   <i className="pi pi-map text-5xl text-[var(--text-secondary)] opacity-40 mb-3 block" />
                   <p className="text-sm font-semibold text-[var(--text-secondary)]">No public trips logged yet</p>
                 </div>
@@ -304,7 +304,7 @@ export default function UserProfile() {
                   {recentTrips.map((trip, idx) => (
                     <div
                       key={idx}
-                      className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                      className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
                     >
                       {trip.heroImage ? (
                         <img
@@ -324,7 +324,7 @@ export default function UserProfile() {
                             <span className="text-[11px] uppercase font-bold tracking-wider text-[var(--theme-primary)]">
                               {trip.country || trip.destination}
                             </span>
-                            <span className="rounded-full bg-[var(--bg-base)] px-2.5 py-0.5 text-[10px] font-extrabold capitalize text-[var(--text-secondary)]">
+                            <span className="rounded-full bg-transparent px-2.5 py-0.5 text-[10px] font-extrabold capitalize text-[var(--text-secondary)]">
                               {trip.status}
                             </span>
                           </div>
@@ -360,7 +360,7 @@ export default function UserProfile() {
                   className={`rounded-2xl border p-5 flex items-start gap-4 transition-all ${
                     badge.unlocked
                       ? `${badge.color} shadow-sm`
-                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/40 opacity-40 grayscale"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl/40 opacity-40 grayscale"
                   }`}
                 >
                   <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/10 text-xl">
@@ -385,7 +385,7 @@ export default function UserProfile() {
           {activeTab === "gallery" && (
             <div>
               {gallery.length === 0 ? (
-                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
+                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-12 text-center">
                   <i className="pi pi-images text-5xl text-[var(--text-secondary)] opacity-40 mb-3 block" />
                   <p className="text-sm font-semibold text-[var(--text-secondary)]">No public trip photos shared yet</p>
                 </div>
@@ -394,7 +394,7 @@ export default function UserProfile() {
                   {gallery.map((photo, i) => (
                     <div
                       key={i}
-                      className="group relative h-56 rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-sm bg-[var(--bg-surface)]"
+                      className="group relative h-56 rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-sm bg-[var(--bg-surface)]/60 backdrop-blur-xl"
                     >
                       <img
                         src={photo.url}
@@ -416,7 +416,7 @@ export default function UserProfile() {
           {activeTab === "reviews" && (
             <div>
               {recentReviews.length === 0 ? (
-                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
+                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-12 text-center">
                   <i className="pi pi-star text-5xl text-[var(--text-secondary)] opacity-40 mb-3 block" />
                   <p className="text-sm font-semibold text-[var(--text-secondary)]">No destination reviews written yet</p>
                 </div>
@@ -425,7 +425,7 @@ export default function UserProfile() {
                   {recentReviews.map((rev, i) => (
                     <div
                       key={i}
-                      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 flex flex-col sm:flex-row gap-4 items-start shadow-sm"
+                      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-5 flex flex-col sm:flex-row gap-4 items-start shadow-sm"
                     >
                       {rev.heroImage && (
                         <img
