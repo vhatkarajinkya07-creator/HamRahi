@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, X, Trash2 } from "lucide-react";
+import { X, Trash2 } from "lucide-react";
 import ChatBubble from "./ChatBubble";
 import ChatInput from "./ChatInput";
 import { sendChatMessage } from "../../services/chatApi";
@@ -12,10 +12,21 @@ const SUGGESTIONS = [
   "What's trending this month?",
 ];
 
+const TEASER_MESSAGES = [
+  { emoji: "🗺️", text: "Hey! Where are we heading next?" },
+  { emoji: "✈️", text: "I know the perfect getaway for you!" },
+  { emoji: "🏔️", text: "Mountains or beaches? Let's decide!" },
+  { emoji: "🌅", text: "Your dream trip is one chat away" },
+  { emoji: "🎒", text: "Pack your bags, I'll plan the rest!" },
+  { emoji: "🌍", text: "Psst… wanna explore something new?" },
+];
+
 export default function ChatWidget() {
   const { theme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
+  const [teaserIndex, setTeaserIndex] = useState(0);
+  const [teaserVisible, setTeaserVisible] = useState(false);
   const [messages, setMessages] = useState([
     { role: "assistant", content: "Hi, I'm DORA. I can help you find destinations or plan an itinerary." },
   ]);
@@ -23,14 +34,29 @@ export default function ChatWidget() {
   const [error, setError] = useState(null);
   const scrollRef = useRef(null);
 
+  // Teaser: show after 3s, then cycle messages every 5s
   useEffect(() => {
+    if (isOpen) return;
     const showTimer = setTimeout(() => setShowTeaser(true), 3000);
-    const hideTimer = setTimeout(() => setShowTeaser(false), 10000);
-    return () => {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
-    };
-  }, []);
+    return () => clearTimeout(showTimer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!showTeaser || isOpen) return;
+
+    // Animate in
+    setTeaserVisible(true);
+
+    const cycleInterval = setInterval(() => {
+      setTeaserVisible(false); // slide out
+      setTimeout(() => {
+        setTeaserIndex((prev) => (prev + 1) % TEASER_MESSAGES.length);
+        setTeaserVisible(true); // slide in new message
+      }, 400);
+    }, 5000);
+
+    return () => clearInterval(cycleInterval);
+  }, [showTeaser, isOpen]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -131,22 +157,26 @@ export default function ChatWidget() {
 
       <div className="chatwidget-wrapper">
         {!isOpen && showTeaser && (
-          <div className="chatwidget-teaser" onClick={openChat}>
-            <span>Need help planning your trip?</span>
-            <button
-              className="chatwidget-teaser-close"
-              onClick={(e) => { e.stopPropagation(); setShowTeaser(false); }}
-              aria-label="Dismiss"
-            >
-              <X size={12} />
-            </button>
+          <div
+            className={`chatwidget-comic ${teaserVisible ? "chatwidget-comic-in" : "chatwidget-comic-out"}`}
+            onClick={openChat}
+          >
+            <span className="chatwidget-comic-text">
+              {TEASER_MESSAGES[teaserIndex].emoji} {TEASER_MESSAGES[teaserIndex].text}
+            </span>
           </div>
         )}
 
         {!isOpen && (
-          <button className="chatwidget-fab" onClick={openChat} aria-label="Open chat">
-            <span className="chatwidget-fab-ring" />
-            <Send size={19} strokeWidth={2} className="chatwidget-fab-icon" />
+          <button className="chatwidget-fab chatwidget-fab-video" onClick={openChat} aria-label="Open chat">
+            <video
+              className="chatwidget-fab-sticker"
+              src="/dora-sticker.webm"
+              autoPlay
+              loop
+              muted
+              playsInline
+            />
           </button>
         )}
       </div>
