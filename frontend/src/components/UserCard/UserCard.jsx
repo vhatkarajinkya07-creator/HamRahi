@@ -12,14 +12,7 @@ export default function UserCard({ user }) {
   const initial = (user.name || user.username || "T").charAt(0).toUpperCase();
   const licenseNo = 'TTC' + (user._id || user.username || '6252021').slice(-8).toUpperCase();
 
-  // Create stars array for top and bottom border
-  const renderStars = () => (
-    <div className="flex justify-between w-full px-1 text-black/80 text-[7px] sm:text-[8px]">
-      {[...Array(14)].map((_, i) => (
-        <span key={i}>★</span>
-      ))}
-    </div>
-  );
+  // Stars arrays directly rendered absolutely
 
   const dateOfIssue = new Date().toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
   
@@ -74,20 +67,24 @@ export default function UserCard({ user }) {
     <div 
       ref={cardRef}
       onClick={handleCardClick}
-      className="group relative flex flex-col w-full max-w-md mx-auto overflow-hidden rounded-xl bg-[#EBE3C8] px-2 py-1.5 shadow-sm border-[3px] border-black text-black transition-transform hover:-translate-y-1 cursor-pointer"
+      className="group relative flex flex-col w-full max-w-md aspect-[1.45/1] mx-auto overflow-hidden rounded-xl bg-gradient-to-br from-[#F5F0DF] via-[#EBE3C8] to-[#D8CB9D] hover:from-[#EBE3C8] hover:via-[#D8CB9D] hover:to-[#F5F0DF] transition-all duration-700 ease-in-out px-2 py-1.5 shadow-md hover:shadow-xl border-[3px] border-black text-black hover-wiggle cursor-pointer"
     >
       
       {/* Container for capturing image */}
-      <div className="relative w-full h-full bg-[#EBE3C8] flex flex-col rounded-xl overflow-hidden p-0.5 z-10">
+      <div className="relative w-full h-full bg-transparent flex flex-col rounded-xl p-0.5 z-10">
         
         {/* Top Stars */}
-        {renderStars()}
+        <div className="absolute top-1 sm:top-1.5 left-2 right-2 flex justify-between text-black/80 text-[7px] sm:text-[8px] pointer-events-none z-0">
+           {[...Array(14)].map((_, i) => (
+             <span key={i}>★</span>
+           ))}
+        </div>
 
-        <div className="flex flex-row gap-2.5 px-2 py-1 relative z-10 font-['Courier_Prime',monospace] font-bold">
+        <div className="flex flex-row gap-2.5 px-4 sm:px-5 py-2 relative z-10 font-['Courier_Prime',monospace] font-bold flex-1">
            
-           {/* Left: Passport Photo */}
-           <div className="shrink-0 flex flex-col items-center justify-start mt-0.5 sm:mt-1 relative z-20">
-              <div className="p-0 border-2 border-black bg-white transform group-hover:rotate-1 transition-transform duration-300 w-[90px] h-[120px] sm:w-[110px] sm:h-[145px] shadow-sm relative overflow-hidden">
+           {/* Left: Passport Photo & Badges */}
+           <div className="shrink-0 flex flex-col items-center justify-start relative z-20 w-[30%] mt-6 sm:mt-8">
+              <div className="p-0 bg-white transform group-hover:rotate-1 transition-transform duration-300 w-full aspect-[3/4] shadow-sm relative overflow-hidden shrink-0">
                 {profilePicSrc ? (
                   <img
                     src={profilePicSrc}
@@ -101,13 +98,13 @@ export default function UserCard({ user }) {
                   </div>
                 )}
               </div>
-              <div className="mt-1 text-[5px] sm:text-[6px] uppercase tracking-tighter text-black/80 font-serif whitespace-nowrap">
+              <div className="mt-1.5 text-[4px] sm:text-[5px] uppercase tracking-tighter text-black/80 font-serif whitespace-nowrap text-center w-full">
                 Photograph of Authorized traveler
               </div>
               
               {/* Badges (Passport Stamp Style) */}
               {user.badgesCount > 0 && (
-                <div className="mt-3 flex -space-x-3 sm:-space-x-4 pointer-events-none">
+                <div className="absolute bottom-0 -left-1 sm:bottom-1 sm:-left-2 flex -space-x-3 sm:-space-x-4 pointer-events-none z-40 opacity-95 scale-90 sm:scale-100 origin-bottom-left">
                   {[...Array(Math.min(user.badgesCount, 3))].map((_, i) => {
                     const styles = [
                       'border-red-600/70 text-red-600/80 -rotate-[15deg] border-[1.5px]',
@@ -151,13 +148,13 @@ export default function UserCard({ user }) {
            </div>
 
            {/* Right: License Details */}
-           <div className="flex-1 flex flex-col min-w-0">
-              <div className="text-right w-full mb-1">
-                <div className="text-[7px] sm:text-[8px] tracking-widest uppercase mb-0">PERMANENT LICENSE OF TRAVEL</div>
-                <div className="text-[11px] sm:text-sm font-black mt-0">NO. {licenseNo}</div>
+           <div className="flex-1 flex flex-col min-w-0 pl-1 py-0 h-full">
+              <div className="text-right w-full mb-1 sm:mb-2 mt-3 sm:mt-5">
+                <div className="text-[7px] sm:text-[9px] tracking-widest uppercase mb-0 text-black/80">HUMRAHI EXPLORER PASS</div>
+                <div className="text-[11px] sm:text-[14px] font-black mt-0">NO. {licenseNo}</div>
               </div>
 
-              <div className="space-y-1 text-[7px] sm:text-[9px] mt-0.5 relative z-20 leading-none">
+              <div className="space-y-0 text-[8px] sm:text-[10px] relative z-20 leading-none">
                  {/* Background removed */}
 
                  <div className="flex items-end gap-2 relative z-10 w-full overflow-hidden">
@@ -180,27 +177,27 @@ export default function UserCard({ user }) {
                  </div>
                  <div className="flex items-end gap-2 relative z-10 w-full overflow-hidden">
                     <span className="shrink-0 whitespace-pre">Date of issue</span>
-                    <span className="font-['Caveat',cursive] text-sm sm:text-base leading-none pt-1 sm:pt-1.5 -mb-0.5 flex-1 truncate">
+                     <span className="font-['Caveat',cursive] text-sm sm:text-base leading-none pt-1 sm:pt-1.5 -mb-0.5 flex-1 truncate">
                       {dateOfIssue}
                     </span>
                  </div>
               </div>
 
-              <div className="mt-1.5 sm:mt-2 text-center z-10 relative">
-                 <div className="text-[6px] sm:text-[7px] tracking-widest uppercase mb-0.5 font-black">LICENSE OF TRAVEL</div>
-                 <p className="text-[6px] sm:text-[7px] leading-tight text-center font-medium">
-                   This is to Certify that the person named above is permitted to travel freely.
+              <div className="text-center z-10 relative mt-1 sm:mt-1.5">
+                 <div className="text-[7px] sm:text-[8px] tracking-widest uppercase mb-0.5 font-black">HUMRAHI EXPLORER PASS</div>
+                 <p className="text-[7px] sm:text-[8px] leading-tight text-center font-medium">
+                   This pass certifies the bearer as a verified explorer of the HumRahi network.
                  </p>
               </div>
               
-              <div className="mt-1 text-center z-10 relative">
-                 <div className="text-[5.5px] sm:text-[6px] tracking-widest uppercase font-bold mb-0.5">IMPORTANT</div>
-                 <p className="text-[5px] sm:text-[6px] leading-tight text-center font-medium">
+              <div className="text-center z-10 relative mt-0.5 sm:mt-1">
+                 <div className="text-[6.5px] sm:text-[7.5px] tracking-widest uppercase font-bold mb-0.5">IMPORTANT</div>
+                 <p className="text-[6px] sm:text-[7px] leading-tight text-center font-medium">
                    The holder composed all journeys within the attached record, unless stated otherwise.
                  </p>
               </div>
 
-              <div className="mt-auto pt-1 flex flex-col items-end z-10 relative">
+              <div className="flex flex-col items-end z-10 relative mt-auto pt-0">
                  <div className="font-['Caveat',cursive] text-base sm:text-lg leading-none">
                    {user.name || user.username || "Traveler"}
                  </div>
@@ -212,8 +209,10 @@ export default function UserCard({ user }) {
         </div>
         
         {/* Bottom Stars */}
-        <div className="mt-0 pb-0.5">
-          {renderStars()}
+        <div className="absolute bottom-1 sm:bottom-1.5 left-2 right-2 flex justify-between text-black/80 text-[7px] sm:text-[8px] pointer-events-none z-0">
+           {[...Array(14)].map((_, i) => (
+             <span key={i}>★</span>
+           ))}
         </div>
 
         {/* Side stars for full border effect */}
