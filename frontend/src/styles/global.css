@@ -468,3 +468,14 @@
     background-image: none !important;
   }
 }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1deg); }
+  50% { transform: rotate(1deg); }
+  75% { transform: rotate(-0.5deg); }
+}
+
+.hover-wiggle:hover {
+  animation: wiggle 0.3s ease-in-out 2;
+}
