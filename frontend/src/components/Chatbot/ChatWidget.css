@@ -344,11 +344,11 @@
 .chatwidget-send-btn:hover:not(:disabled) { transform: translateY(-1px); }
 .chatwidget-send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-/* ---- FAB: bigger, unmistakably a button ---- */
+/* ---- FAB: video sticker ---- */
 .chatwidget-wrapper {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
+  bottom: -10px;
+  right: -10px;
   z-index: 1000;
   display: flex;
   flex-direction: column;
@@ -357,70 +357,126 @@
 }
 
 .chatwidget-fab {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  border: none;
-  background: var(--cw-amber);
-  color: var(--cw-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  position: relative;
-  box-shadow: 0 16px 40px var(--cw-shadow);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.chatwidget-fab-icon {
-  position: relative;
-  z-index: 1;
-  transform: translateX(-1px);
-}
-
-.chatwidget-fab-ring { display: none; }
-
-.chatwidget-fab:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 48px var(--cw-shadow);
-}
-
-.chatwidget-fab:active { transform: translateY(-1px); }
-
-/* ---- Teaser ---- */
-.chatwidget-teaser {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 240px;
-  padding: 13px 16px;
-  border-radius: 13px;
-  background: var(--cw-panel);
-  border: 1px solid var(--cw-border);
-  box-shadow: 0 14px 36px var(--cw-shadow);
-  color: var(--cw-text);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  animation: cw-rise-in 0.25s ease;
-}
-
-.chatwidget-teaser-close {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  width: 250px;
+  height: 250px;
   border: none;
   background: transparent;
-  color: var(--cw-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  position: relative;
   padding: 0;
-  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: cw-sticker-breathe 3s ease-in-out infinite;
 }
 
-.chatwidget-teaser-close:hover { color: var(--cw-text); }
+.chatwidget-fab-sticker {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
+
+.chatwidget-fab:hover {
+  transform: scale(1.12) translateY(-4px);
+}
+
+.chatwidget-fab:active {
+  transform: scale(1.04) translateY(-1px);
+}
+
+@keyframes cw-sticker-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* ---- Comic speech bubble ---- */
+.chatwidget-comic {
+  position: absolute;
+  bottom: 209px;
+  right: 90px;
+  max-width: 180px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 2px solid #1a1a2e;
+  border-radius: 16px 16px 4px 16px;
+  cursor: pointer;
+  z-index: 1001;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(2px 3px 0px #1a1a2e);
+}
+
+/* Comic tail pointing toward Dora */
+.chatwidget-comic::after {
+  content: '';
+  position: absolute;
+  bottom: -16px;
+  right: 18px;
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 18px solid #ffffff;
+  filter: drop-shadow(2px 3px 0px #1a1a2e);
+}
+
+.chatwidget-comic::before {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  right: 17px;
+  width: 0;
+  height: 0;
+  border-left: 16px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 21px solid #1a1a2e;
+}
+
+.chatwidget-comic-text {
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1a1a2e;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.chatwidget-comic-in {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.chatwidget-comic-out {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.chatwidget-comic:hover {
+  transform: scale(1.05);
+  filter: drop-shadow(4px 5px 0px #1a1a2e);
+}
+
+/* Dark theme comic override */
+.chatwidget-dark .chatwidget-comic {
+  background: #F0EBDD;
+  border-color: #0E1120;
+  filter: drop-shadow(3px 4px 0px #0E1120);
+}
+
+.chatwidget-dark .chatwidget-comic::after {
+  border-top-color: #F0EBDD;
+  filter: drop-shadow(2px 3px 0px #0E1120);
+}
+
+.chatwidget-dark .chatwidget-comic::before {
+  border-top-color: #0E1120;
+}
+
+.chatwidget-dark .chatwidget-comic-text {
+  color: #0E1120;
+}
 
 /* ---- Responsive ---- */
 @media (max-width: 860px) {
@@ -442,8 +498,8 @@
   }
 
   .chatwidget-fab {
-    width: 64px;
-    height: 64px;
+    width: 150px;
+    height: 150px;
   }
 }
 
