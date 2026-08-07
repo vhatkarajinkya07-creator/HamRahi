@@ -395,8 +395,8 @@
 /* ---- Comic speech bubble ---- */
 .chatwidget-comic {
   position: absolute;
-  bottom: 210px;
-  right: 30px;
+  bottom: 209px;
+  right: 90px;
   max-width: 180px;
   padding: 10px 14px;
   background: #ffffff;
