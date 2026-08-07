@@ -95,6 +95,7 @@ export default function Register() {
         if (!data.isVerified) return;
 
         clearInterval(poll);
+        setRegistrationSession(null); // Prevent useEffect from restarting
 
         await finalizeRegistration(
           registrationSession
