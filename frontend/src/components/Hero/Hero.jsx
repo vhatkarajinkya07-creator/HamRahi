@@ -124,15 +124,7 @@ export default function Hero() {
         animate="visible"
       >
         <div className="max-w-[820px]">
-          <motion.div
-            className="inline-flex items-center gap-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 px-4 py-2 text-[var(--text-secondary)] backdrop-blur-2xl"
-            variants={fadeUp}
-          >
-            <span className="h-2 w-2 rounded-full bg-[var(--theme-primary)] shadow-[0_0_16px_rgba(20,200,200,0.65)]" />
-            <span className="text-xs font-semibold uppercase tracking-wider">
-              Live from 8 destinations across the globe
-            </span>
-          </motion.div>
+
 
           <motion.h1
             className="mt-8 max-w-[900px] text-6xl font-semibold leading-[0.96] text-[var(--text-primary)] md:text-7xl xl:text-8xl"
