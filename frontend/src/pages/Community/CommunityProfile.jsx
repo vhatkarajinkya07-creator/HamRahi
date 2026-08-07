@@ -60,14 +60,22 @@ export default function CommunityProfile() {
               </button>
             </div>
             
-            <div className="flex justify-center md:justify-start gap-6 mb-4 text-(--text-primary)">
+            <div className="flex flex-wrap justify-center md:justify-start gap-6 mb-4 text-(--text-primary)">
               <div className="flex flex-col md:flex-row md:gap-1 text-center md:text-left">
                 <span className="font-bold text-lg">{posts.length}</span>
-                <span className="text-(--text-secondary) text-sm md:mt-1">posts</span>
+                <span className="text-(--text-secondary) text-sm md:mt-1">Stories Shared</span>
+              </div>
+              <div className="flex flex-col md:flex-row md:gap-1 text-center md:text-left">
+                <span className="font-bold text-lg">{profile.countriesVisited || 0}</span>
+                <span className="text-(--text-secondary) text-sm md:mt-1">Countries Visited</span>
               </div>
               <div className="flex flex-col md:flex-row md:gap-1 text-center md:text-left">
                 <span className="font-bold text-lg">{profile.followers?.length || 0}</span>
-                <span className="text-(--text-secondary) text-sm md:mt-1">followers</span>
+                <span className="text-(--text-secondary) text-sm md:mt-1">Followers</span>
+              </div>
+              <div className="flex flex-col md:flex-row md:gap-1 text-center md:text-left">
+                <span className="font-bold text-lg">{profile.following?.length || 0}</span>
+                <span className="text-(--text-secondary) text-sm md:mt-1">Following</span>
               </div>
             </div>
 
