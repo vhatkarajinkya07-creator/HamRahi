@@ -55,9 +55,6 @@ export default function CommunityProfile() {
           <div className="flex-1 text-center md:text-left">
             <div className="flex flex-col md:flex-row items-center gap-4 mb-4">
               <h1 className="text-3xl font-extrabold text-(--text-primary)">{profile.username}</h1>
-              <button className="px-6 py-2 rounded-full bg-(--text-primary) text-(--bg-base) font-semibold text-sm hover:opacity-90 transition-opacity">
-                Follow
-              </button>
             </div>
             
             <div className="flex flex-wrap justify-center md:justify-start gap-6 mb-4 text-(--text-primary)">
