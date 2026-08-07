@@ -70,7 +70,7 @@ export default function CommunityFeed() {
 
   if (!user) {
     return (
-      <div className="min-h-screen pt-nav-h bg-(--bg-base) flex items-center justify-center p-6">
+      <div className="min-h-screen pt-nav-h bg-transparent flex items-center justify-center p-6">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -161,7 +161,7 @@ export default function CommunityFeed() {
 
           {/* Skeleton Loader for Horizontal Magazine Card */}
           {loading && (
-            <div className="flex flex-col md:flex-row gap-6 bg-(--bg-surface) rounded-3xl p-6 border border-(--border-subtle) shadow-sm animate-pulse">
+            <div className="flex flex-col md:flex-row gap-6 bg-(--bg-surface)/40 backdrop-blur-2xl border border-white/30 dark:border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] rounded-3xl p-6 animate-pulse mb-8">
               <div className="w-full md:w-[35%] h-52 md:h-auto rounded-2xl bg-gray-300 dark:bg-gray-700 shrink-0" />
               <div className="flex-1 flex flex-col justify-between py-1">
                 <div>
@@ -183,7 +183,7 @@ export default function CommunityFeed() {
             <motion.div 
               initial={{ opacity: 0 }} 
               animate={{ opacity: 1 }} 
-              className="text-center py-20 bg-(--bg-surface)/50 rounded-3xl border border-(--border-subtle)"
+              className="text-center py-20 bg-(--bg-surface)/40 backdrop-blur-2xl border border-white/30 dark:border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] rounded-3xl"
             >
               <div className="text-6xl mb-4">{viewMode === "saved" ? "🔖" : "🗺️"}</div>
               <h3 className="text-xl font-bold text-(--text-primary) mb-2">
