@@ -18,8 +18,7 @@ const generate = async (req, res) => {
             days < 1 ||
             !budget ||
             !travelStyle ||
-            !Array.isArray(interests) ||
-            interests.length === 0
+            (interests && !Array.isArray(interests))
         ) {
             return res.status(400).json({
                 message: "Invalid request body"
