@@ -6,12 +6,17 @@
   height: 100vh;
   z-index: -10;
   overflow: hidden;
-  background-color: #050505;
+  background-color: #FAFAFA;
   pointer-events: none;
   user-select: none;
+  transition: background-color 0.3s ease;
 }
 
-/* Overlay to darken the images and ensure foreground text is readable */
+.dark .travel-background-container {
+  background-color: #050505;
+}
+
+/* Overlay to ensure foreground text is readable — adapts to light/dark mode */
 .travel-background-overlay {
   position: absolute;
   top: 0;
@@ -20,11 +25,21 @@
   height: 100%;
   background: linear-gradient(
     to bottom,
+    rgba(250, 250, 250, 0.7) 0%,
+    rgba(250, 250, 250, 0.4) 50%,
+    rgba(250, 250, 250, 0.7) 100%
+  );
+  z-index: 2;
+  transition: background 0.3s ease;
+}
+
+.dark .travel-background-overlay {
+  background: linear-gradient(
+    to bottom,
     rgba(5, 5, 5, 0.7) 0%,
     rgba(5, 5, 5, 0.4) 50%,
     rgba(5, 5, 5, 0.7) 100%
   );
-  z-index: 2;
 }
 
 /* Film grain effect */
@@ -146,6 +161,15 @@
   }
   
   .travel-background-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(250, 250, 250, 0.85) 0%,
+      rgba(250, 250, 250, 0.65) 50%,
+      rgba(250, 250, 250, 0.85) 100%
+    );
+  }
+
+  .dark .travel-background-overlay {
     background: linear-gradient(
       to bottom,
       rgba(5, 5, 5, 0.8) 0%,
