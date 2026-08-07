@@ -1,0 +1,24 @@
+.aurora-background-container {
+  position: fixed; /* Keep it fixed behind everything */
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -5; /* Behind all content */
+  pointer-events: none; /* Never block interactions */
+  overflow: hidden;
+}
+
+.aurora-canvas-container {
+  width: 100%;
+  height: 100%;
+  opacity: 0.8; /* Slight opacity for soft premium feel */
+  transition: opacity 1s ease-in-out;
+}
+
+/* Fallback for prefers-reduced-motion: if enabled, we could handle it via JS, but we can also reduce opacity or handle pausing in JS */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-canvas-container {
+    opacity: 0.5;
+  }
+}

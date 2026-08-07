@@ -85,7 +85,7 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
   return (
     <article 
       ref={ref} 
-      className="group relative bg-(--bg-surface)/90 border border-(--border-subtle) rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 flex flex-col md:flex-row mb-8 backdrop-blur-md"
+      className="group relative bg-(--bg-surface)/40 backdrop-blur-2xl border border-white/30 dark:border-white/10 rounded-3xl overflow-hidden shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] hover:shadow-[0_8px_32px_0_rgba(0,0,0,0.15)] transition-all duration-500 hover:-translate-y-1 flex flex-col md:flex-row mb-8"
     >
       {/* Left Column: Image Section (35%) */}
       <div className="w-full md:w-[35%] lg:w-[35%] shrink-0 relative bg-black/5 dark:bg-white/5 overflow-hidden flex flex-col h-[260px] md:h-auto md:min-h-full">

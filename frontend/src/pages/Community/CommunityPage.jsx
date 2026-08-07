@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import CommunityFeed from "./CommunityFeed";
 import Travelers from "../Travelers/Travelers";
-import DataTunnelBackground from "../../components/DataTunnelBackground/DataTunnelBackground";
+import AuroraBackground from "../../components/AuroraBackground/AuroraBackground";
 
 export default function CommunityPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,9 +25,9 @@ export default function CommunityPage() {
   };
 
   return (
-    <div className="min-h-screen pt-nav-h bg-(--bg-base) transition-colors duration-300">
-      {/* Data Tunnel animated background — Community page only */}
-      <DataTunnelBackground />
+    <div className="min-h-screen pt-nav-h bg-transparent transition-colors duration-300">
+      {/* Aurora animated background — Community page only */}
+      <AuroraBackground speed={0.5} amplitude={1.2} />
       {/* Premium Segmented Toggle Container */}
       <div className="max-w-md mx-auto pt-8 px-4 relative z-10">
         <div className="flex relative p-1.5 bg-(--bg-surface)/60 backdrop-blur-xl border border-(--border-subtle) rounded-full shadow-inner shadow-black/5">

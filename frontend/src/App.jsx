@@ -32,7 +32,7 @@ function AppShell() {
     "/dashboard",
     "/profile"
   ];
-  const showBackground = allowedBackgroundPaths.includes(location.pathname) || (location.pathname === '/community' && location.search.includes('tab=travelers'));
+  const showBackground = allowedBackgroundPaths.includes(location.pathname);
 
   return (
     <AuthProvider>
