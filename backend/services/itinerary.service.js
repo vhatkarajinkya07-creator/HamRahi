@@ -150,6 +150,8 @@ Night
         parsed.destination = destination.basicInfo?.title || "Travel Destination";
     }
 
+    parsed.destinationCoordinates = destination.basicInfo?.coordinates || null;
+
     return parsed;
 };
 

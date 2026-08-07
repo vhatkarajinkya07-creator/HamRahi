@@ -102,13 +102,22 @@ export default function Itinerary() {
 
   // Derived Coordinates for Map
   const destinationCoords = React.useMemo(() => {
+    // 1. If we have coordinates from the generated itinerary, use those
+    if (itinerary?.destinationCoordinates) {
+      return {
+        lat: itinerary.destinationCoordinates.latitude || itinerary.destinationCoordinates.lat,
+        lng: itinerary.destinationCoordinates.longitude || itinerary.destinationCoordinates.lng,
+      };
+    }
+
+    // 2. Otherwise try local state / wishlist
     if (!form.placeId) return null;
     const fromWishlist = wishlistItems.find(
       (i) => i.placeId === form.placeId || i.id === form.placeId
     );
     if (fromWishlist && fromWishlist.coordinates) return fromWishlist.coordinates;
     
-    // Hardcoded static coords if missing
+    // 3. Hardcoded static coords if missing
     const staticMap = {
       "ChIJD7fiBh9u5kcRYJSMaMOCCwQ": { lat: 48.8566, lng: 2.3522 },
       "ChIJOwg_06VPwokRYv534QaPC8g": { lat: 40.7128, lng: -74.006 },
@@ -118,7 +127,7 @@ export default function Itinerary() {
       "ChIJiQNsRzD40A0RiB4z2tK1-W4": { lat: 69.6492, lng: 18.9553 },
     };
     return staticMap[form.placeId] || { lat: 20, lng: 0 };
-  }, [form.placeId, wishlistItems]);
+  }, [form.placeId, wishlistItems, itinerary]);
 
   const handleInterestKeyDown = (e) => {
     if (e.key === "Enter" && interestInput.trim()) {
@@ -469,7 +478,7 @@ export default function Itinerary() {
                 <button onClick={() => setStep(1)} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-4 flex items-center gap-2 text-sm font-bold transition-colors w-fit">
                   <i className="pi pi-refresh" /> Plan a new trip
                 </button>
-                <h1 className="text-5xl md:text-6xl font-black tracking-tighter leading-none mb-4">{itinerary.tripSummary}</h1>
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter leading-none mb-4 line-clamp-3">{itinerary.tripSummary}</h1>
                 <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-[var(--text-secondary)]">
                   <span className="flex items-center gap-1.5"><i className="pi pi-map-marker text-[var(--theme-primary)]" /> {startLocation?.name} to {itinerary.destination}</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--border-subtle)]" />
@@ -555,11 +564,11 @@ export default function Itinerary() {
               {/* Right Column: The Widget Map */}
               <div className="h-[600px] w-full rounded-[32px] overflow-hidden border border-white/20 shadow-2xl relative bg-black/20 xl:sticky xl:top-[120px]">
                 <TripMap start={startLocation} destination={destinationCoords} />
-                <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent pointer-events-none z-10 backdrop-blur-[2px]" />
+
                 
                 {/* Map Floating Header */}
-                <div className="absolute top-6 right-6 left-6 z-20 pointer-events-none flex justify-between items-start">
-                  <div className="bg-black/40 backdrop-blur-md border border-white/10 rounded-xl px-4 py-2 pointer-events-auto">
+                <div className="absolute bottom-6 left-6 z-20 pointer-events-none flex justify-start items-end">
+                  <div className="bg-black/60 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2 pointer-events-auto shadow-lg">
                     <span className="text-[10px] uppercase tracking-widest text-white/70 font-bold block mb-0.5">Exploring</span>
                     <span className="text-sm font-black text-white">{itinerary.destination}</span>
                   </div>

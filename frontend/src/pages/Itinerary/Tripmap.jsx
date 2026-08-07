@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap, ZoomControl } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap, ZoomControl, Tooltip } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 
@@ -52,13 +52,26 @@ function MapBounds({ start, destination, pois }) {
   return null;
 }
 
+function FocusPoi({ coords }) {
+  const map = useMap();
+  useEffect(() => {
+    if (coords) {
+      map.flyTo(coords, 16, { duration: 1.5 });
+    }
+  }, [coords, map]);
+  return null;
+}
+
 export default function TripMap({ start, destination }) {
   const defaultCenter = [20, 0];
   const [activeCategory, setActiveCategory] = useState(null);
   const [pois, setPois] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [focusedPoi, setFocusedPoi] = useState(null);
+  const [viewMode, setViewMode] = useState('map'); // 'map' or 'list'
 
   useEffect(() => {
+    setFocusedPoi(null);
     if (!destination || !activeCategory) {
       setPois([]);
       return;
@@ -92,7 +105,11 @@ export default function TripMap({ start, destination }) {
             lat: e.lat,
             lon: e.lon,
             name: e.tags.name,
-            type: activeCategory
+            type: activeCategory,
+            website: e.tags.website || e.tags['contact:website'] || null,
+            phone: e.tags.phone || e.tags['contact:phone'] || null,
+            address: e.tags['addr:street'] ? `${e.tags['addr:street']} ${e.tags['addr:housenumber'] || ''}` : null,
+            stars: e.tags.stars || null,
           }));
         setPois(results);
       } catch (err) {
@@ -110,37 +127,56 @@ export default function TripMap({ start, destination }) {
       
       {/* POI Overlay Controls */}
       {destination && (
-        <div className="absolute top-4 left-4 z-[400] flex flex-wrap gap-2 pointer-events-auto">
-          <button 
-            type="button"
-            onClick={() => setActiveCategory(activeCategory === 'hotel' ? null : 'hotel')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-full backdrop-blur-md transition-all shadow-sm flex items-center gap-1.5 border
-              ${activeCategory === 'hotel' 
-                ? 'bg-blue-500 text-white border-blue-500' 
-                : 'bg-[var(--bg-surface)]/80 text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-raised)]'}`}
-          >
-            <i className="pi pi-building text-[10px]" /> Hotels
-          </button>
-          <button 
-            type="button"
-            onClick={() => setActiveCategory(activeCategory === 'restaurant' ? null : 'restaurant')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-full backdrop-blur-md transition-all shadow-sm flex items-center gap-1.5 border
-              ${activeCategory === 'restaurant' 
-                ? 'bg-orange-500 text-white border-orange-500' 
-                : 'bg-[var(--bg-surface)]/80 text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-raised)]'}`}
-          >
-            <i className="pi pi-shop text-[10px]" /> Food
-          </button>
-          <button 
-            type="button"
-            onClick={() => setActiveCategory(activeCategory === 'attraction' ? null : 'attraction')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-full backdrop-blur-md transition-all shadow-sm flex items-center gap-1.5 border
-              ${activeCategory === 'attraction' 
-                ? 'bg-violet-500 text-white border-violet-500' 
-                : 'bg-[var(--bg-surface)]/80 text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-raised)]'}`}
-          >
-            <i className="pi pi-camera text-[10px]" /> Attractions
-          </button>
+        <div className="absolute top-4 left-4 right-4 z-[600] flex flex-wrap items-start justify-between pointer-events-none">
+          <div className="flex flex-wrap gap-2 pointer-events-auto">
+            <button 
+              type="button"
+              onClick={() => setActiveCategory(activeCategory === 'hotel' ? null : 'hotel')}
+              className={`px-3 py-1.5 text-xs font-bold rounded-full backdrop-blur-md transition-all shadow-sm flex items-center gap-1.5 border
+                ${activeCategory === 'hotel' 
+                  ? 'bg-blue-500 text-white border-blue-500' 
+                  : 'bg-[var(--bg-surface)]/80 text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-raised)]'}`}
+            >
+              <i className="pi pi-building text-[10px]" /> Hotels
+            </button>
+            <button 
+              type="button"
+              onClick={() => setActiveCategory(activeCategory === 'restaurant' ? null : 'restaurant')}
+              className={`px-3 py-1.5 text-xs font-bold rounded-full backdrop-blur-md transition-all shadow-sm flex items-center gap-1.5 border
+                ${activeCategory === 'restaurant' 
+                  ? 'bg-orange-500 text-white border-orange-500' 
+                  : 'bg-[var(--bg-surface)]/80 text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-raised)]'}`}
+            >
+              <i className="pi pi-shop text-[10px]" /> Food
+            </button>
+            <button 
+              type="button"
+              onClick={() => setActiveCategory(activeCategory === 'attraction' ? null : 'attraction')}
+              className={`px-3 py-1.5 text-xs font-bold rounded-full backdrop-blur-md transition-all shadow-sm flex items-center gap-1.5 border
+                ${activeCategory === 'attraction' 
+                  ? 'bg-violet-500 text-white border-violet-500' 
+                  : 'bg-[var(--bg-surface)]/80 text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-raised)]'}`}
+            >
+              <i className="pi pi-camera text-[10px]" /> Attractions
+            </button>
+          </div>
+
+          {activeCategory && pois.length > 0 && (
+            <div className="flex bg-black/60 backdrop-blur-md rounded-xl p-1 border border-white/20 pointer-events-auto shadow-sm ml-auto">
+              <button 
+                onClick={() => setViewMode('map')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 ${viewMode === 'map' ? 'bg-white text-black shadow-sm' : 'text-white/70 hover:text-white'}`}
+              >
+                <i className="pi pi-map" /> Map
+              </button>
+              <button 
+                onClick={() => setViewMode('list')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 ${viewMode === 'list' ? 'bg-white text-black shadow-sm' : 'text-white/70 hover:text-white'}`}
+              >
+                <i className="pi pi-list" /> List
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -209,6 +245,9 @@ export default function TripMap({ start, destination }) {
         {/* POI Markers */}
         {pois.map(poi => (
           <Marker key={poi.id} position={[poi.lat, poi.lon]} icon={icons[poi.type]}>
+            <Tooltip direction="top" offset={[0, -35]} opacity={1} permanent className="font-sans font-bold text-[10px] bg-white/90 backdrop-blur-md border-none shadow-md rounded-lg px-2 py-1 text-black">
+              {poi.name}
+            </Tooltip>
             <Popup className="font-sans font-bold text-xs">{poi.name}</Popup>
           </Marker>
         ))}
@@ -224,7 +263,79 @@ export default function TripMap({ start, destination }) {
         )}
         
         <MapBounds start={start} destination={destination} pois={pois} />
+        <FocusPoi coords={focusedPoi} />
       </MapContainer>
+
+      {/* Full Details List View Overlay */}
+      {viewMode === 'list' && activeCategory && pois.length > 0 && (
+        <div className="absolute inset-0 pt-20 pb-6 px-6 bg-[var(--bg-base)] z-[450] overflow-y-auto custom-scrollbar">
+          <h2 className="text-2xl font-black mb-6 capitalize text-[var(--text-primary)]">
+            <i className={`pi ${activeCategory === 'hotel' ? 'pi-building text-blue-500' : activeCategory === 'restaurant' ? 'pi-shop text-orange-500' : 'pi-camera text-violet-500'} mr-3`} />
+            {activeCategory}s nearby
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {pois.map(poi => (
+              <div key={poi.id} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 hover:border-[var(--theme-primary)] transition-all flex flex-col h-full shadow-sm">
+                <div className="flex-1">
+                  <h3 className="font-bold text-lg leading-tight mb-2 text-[var(--text-primary)]">{poi.name}</h3>
+                  
+                  {poi.stars && (
+                    <div className="flex items-center gap-1 mb-3">
+                      {Array.from({ length: Math.min(5, parseInt(poi.stars) || 0) }).map((_, i) => (
+                        <i key={i} className="pi pi-star-fill text-yellow-500 text-xs" />
+                      ))}
+                    </div>
+                  )}
+                  
+                  <div className="space-y-2.5 text-sm text-[var(--text-secondary)] mt-4">
+                    {poi.address && <p className="flex items-start gap-2.5"><i className="pi pi-map-marker mt-0.5 text-blue-500/70" /> <span>{poi.address}</span></p>}
+                    {poi.phone && <p className="flex items-center gap-2.5"><i className="pi pi-phone text-green-500/70" /> <span>{poi.phone}</span></p>}
+                    {poi.website && (
+                      <p className="flex items-center gap-2.5">
+                        <i className="pi pi-globe text-violet-500/70" /> 
+                        <a href={poi.website.startsWith('http') ? poi.website : `http://${poi.website}`} target="_blank" rel="noreferrer" className="text-[var(--theme-primary)] hover:underline truncate">Website</a>
+                      </p>
+                    )}
+                  </div>
+                </div>
+                
+                <button 
+                  onClick={() => {
+                    setFocusedPoi([poi.lat, poi.lon]);
+                    setViewMode('map');
+                  }}
+                  className="mt-6 w-full py-2.5 bg-[var(--bg-surface-raised)] hover:bg-[var(--theme-primary)] hover:text-white text-[var(--text-primary)] rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2"
+                >
+                  <i className="pi pi-map-marker" /> Show on Map
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* POI Side List Overlay (Only in Map View) */}
+      {viewMode === 'map' && activeCategory && pois.length > 0 && !loading && (
+        <div className="absolute top-20 right-4 bottom-24 w-64 bg-black/70 backdrop-blur-xl rounded-2xl border border-white/20 p-4 shadow-2xl z-[500] flex flex-col overflow-hidden pointer-events-auto">
+          <h3 className="text-white font-black mb-4 capitalize flex items-center gap-2">
+            <i className={`pi ${activeCategory === 'hotel' ? 'pi-building text-blue-400' : activeCategory === 'restaurant' ? 'pi-shop text-orange-400' : 'pi-camera text-violet-400'}`} />
+            {activeCategory}s
+          </h3>
+          <div className="flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-2">
+            {pois.map(poi => (
+              <div key={poi.id} className="bg-white/10 hover:bg-white/20 transition-all p-3 rounded-xl group border border-white/5">
+                <p className="text-white text-xs font-bold leading-snug mb-2">{poi.name}</p>
+                <button 
+                  onClick={() => setFocusedPoi([poi.lat, poi.lon])}
+                  className="text-[var(--theme-primary)] text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-all hover:text-white"
+                >
+                  <i className="pi pi-map-marker" /> View on map
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
