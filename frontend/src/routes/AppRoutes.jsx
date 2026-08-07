@@ -15,7 +15,11 @@ import TravelPulsePage from "../pages/TravelPulse/TravelPulsePage";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import GuestRoute from "../components/GuestRoute/GuestRoute";
 import Test1 from "../pages/test/test1";
-
+import CommunityFeed from "../pages/Community/CommunityFeed";
+import PostDetails from "../pages/Community/PostDetails";
+import CreatePost from "../pages/Community/CreatePost";
+import SavedPosts from "../pages/Community/SavedPosts";
+import CommunityProfile from "../pages/Community/CommunityProfile";
 export default function AppRoutes() {
   return (
     <Routes>
@@ -34,6 +38,11 @@ export default function AppRoutes() {
       <Route path="/itinerary" element={<ProtectedRoute><Itinerary /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/community" element={<CommunityFeed />} />
+      <Route path="/community/:id" element={<PostDetails />} />
+      <Route path="/community/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
+      <Route path="/community/saved" element={<ProtectedRoute><SavedPosts /></ProtectedRoute>} />
+      <Route path="/community/profile/:userId" element={<CommunityProfile />} />
     </Routes>
   );
 }
