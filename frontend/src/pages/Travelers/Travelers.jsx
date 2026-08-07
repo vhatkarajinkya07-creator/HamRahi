@@ -3,6 +3,7 @@ import api from "../../services/api";
 import UserCard from "../../components/UserCard/UserCard";
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
+import { motion } from "framer-motion";
 
 export default function Travelers() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,20 +62,19 @@ export default function Travelers() {
   const travelLevels = ["All", "Explorer", "Globetrotter", "Nomad", "Voyager", "Trailblazer"];
 
   return (
-    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
+    <section className="bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-6 transition-colors duration-300">
       <div className="mx-auto max-w-[1280px]">
         
         {/* Header Hero Section */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="inline-block rounded-full bg-[var(--theme-primary)]/10 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-[var(--theme-primary)] mb-3">
-            HUMRAHI Traveler Community
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-4">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <motion.h1 
+            initial={{ opacity: 0, y: 15, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="text-3xl md:text-4xl font-extrabold text-(--text-primary) tracking-tight"
+          >
             Discover Fellow Travelers
-          </h1>
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-            Search for travel companions, view public travel statistics, badges, public itineraries, and inspirational travel photos.
-          </p>
+          </motion.h1>
         </div>
 
         {/* Search Bar & Filters */}

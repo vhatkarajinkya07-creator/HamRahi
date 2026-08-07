@@ -28,12 +28,11 @@ function AppShell() {
   const location = useLocation();
   const allowedBackgroundPaths = [
     "/travel-pulse",
-    "/travelers",
     "/wishlist",
     "/dashboard",
     "/profile"
   ];
-  const showBackground = allowedBackgroundPaths.includes(location.pathname);
+  const showBackground = allowedBackgroundPaths.includes(location.pathname) || (location.pathname === '/community' && location.search.includes('tab=travelers'));
 
   return (
     <AuthProvider>
