@@ -1,0 +1,70 @@
+.data-tunnel-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -5;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.data-tunnel-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Readability overlay — light mode (default) */
+.data-tunnel-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 250, 243, 0.6) 0%,
+    rgba(255, 250, 243, 0.3) 40%,
+    rgba(255, 250, 243, 0.3) 60%,
+    rgba(255, 250, 243, 0.6) 100%
+  );
+  transition: background 0.4s ease;
+}
+
+/* Readability overlay — dark mode */
+.dark .data-tunnel-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(13, 15, 28, 0.5) 0%,
+    rgba(13, 15, 28, 0.2) 40%,
+    rgba(13, 15, 28, 0.2) 60%,
+    rgba(13, 15, 28, 0.5) 100%
+  );
+}
+
+/* Mobile: slightly stronger overlay for readability */
+@media (max-width: 640px) {
+  .data-tunnel-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 250, 243, 0.72) 0%,
+      rgba(255, 250, 243, 0.45) 40%,
+      rgba(255, 250, 243, 0.45) 60%,
+      rgba(255, 250, 243, 0.72) 100%
+    );
+  }
+
+  .dark .data-tunnel-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(13, 15, 28, 0.6) 0%,
+      rgba(13, 15, 28, 0.32) 40%,
+      rgba(13, 15, 28, 0.32) 60%,
+      rgba(13, 15, 28, 0.6) 100%
+    );
+  }
+}
