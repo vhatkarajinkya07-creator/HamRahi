@@ -87,12 +87,10 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
       ref={ref} 
       className="group relative bg-(--bg-surface)/90 border border-(--border-subtle) rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 flex flex-col md:flex-row mb-8 backdrop-blur-md"
     >
-      {/* Left Column: Image Section (30-35% on Desktop/Tablet, top on Mobile) */}
-      <div className="w-full md:w-[35%] lg:w-[32%] shrink-0 relative bg-black/5 dark:bg-white/5 overflow-hidden flex flex-col min-h-55 sm:min-h-65 md:min-h-full">
+      {/* Left Column: Image Section (35%) */}
+      <div className="w-full md:w-[35%] lg:w-[35%] shrink-0 relative bg-black/5 dark:bg-white/5 overflow-hidden flex flex-col h-[260px] md:h-auto md:min-h-full">
         {post.images && post.images.length > 0 ? (
-          <div 
-            className="relative w-full h-full min-h-55 sm:min-h-65 md:min-h-full overflow-hidden"
-          >
+          <div className="relative w-full h-full overflow-hidden">
             <div 
               ref={scrollRef}
               onScroll={handleScroll}
@@ -100,7 +98,7 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
               {post.images.map((img, i) => (
-                <div key={i} className="flex-none w-full h-full snap-center relative min-h-55 sm:min-h-65 md:min-h-full">
+                <div key={i} className="flex-none w-full h-full snap-center relative">
                   <img 
                     src={img.url} 
                     alt={`${post.title} - photo ${i + 1}`} 
@@ -111,7 +109,7 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
               ))}
             </div>
 
-            {/* Micro Indicator Dots (for multiple photos) */}
+            {/* Micro Indicator Dots */}
             {post.images.length > 1 && (
               <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10 pointer-events-none">
                 {post.images.map((_, i) => (
@@ -124,16 +122,16 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
             )}
           </div>
         ) : (
-          <div className="w-full h-full min-h-55 flex items-center justify-center bg-gray-200 dark:bg-gray-800 text-gray-400">
+          <div className="w-full h-full flex items-center justify-center bg-gray-200 dark:bg-gray-800 text-gray-400">
             <i className="pi pi-compass text-4xl" />
           </div>
         )}
       </div>
 
-      {/* Right Column: Magazine Story Details (65-70% on Desktop) */}
-      <div className="flex-1 p-6 md:p-7 flex flex-col justify-between">
+      {/* Right Column: Story Details (65%) */}
+      <div className="flex-1 p-6 flex flex-col justify-between">
         <div>
-          {/* Header Info: Author + Location + Bookmark */}
+          {/* Header: Author + Location */}
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <Link to={`/community/profile/${post.author?._id}`} className="shrink-0">
@@ -152,37 +150,21 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
                   </Link>
                   {post.author?.verified && <i className="pi pi-verified text-blue-500 text-xs" />}
                 </div>
-                <div className="text-xs text-(--text-secondary) flex items-center gap-2 mt-0.5">
-                  <span>{formattedDate}</span>
-                  {post.location?.name && (
-                    <>
-                      <span>•</span>
-                      <Link 
-                        to={`/destination/search?q=${post.location.name}`} 
-                        className="text-(--theme-primary) hover:underline font-medium inline-flex items-center gap-1"
-                      >
-                        <i className="pi pi-map-marker text-[10px]" />
-                        {post.location.name}
-                      </Link>
-                    </>
-                  )}
+                <div className="text-xs text-(--text-secondary) mt-0.5">
+                  {formattedDate}
                 </div>
               </div>
             </div>
 
-            {/* Bookmark Action Button */}
-            <motion.button 
-              whileTap={{ scale: 0.85 }}
-              onClick={toggleBookmark}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
-                isBookmarked 
-                  ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30' 
-                  : 'bg-black/5 dark:bg-white/5 text-(--text-secondary) hover:text-(--text-primary) hover:bg-black/10 dark:hover:bg-white/10'
-              }`}
-              title={isBookmarked ? "Saved" : "Save Story"}
-            >
-              <i className={`pi ${isBookmarked ? 'pi-bookmark-fill' : 'pi-bookmark'} text-sm`} />
-            </motion.button>
+            {post.location?.name && (
+              <Link 
+                to={`/destination/search?q=${post.location.name}`} 
+                className="hidden sm:flex items-center gap-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 px-3 py-1.5 rounded-full text-xs font-bold text-(--text-primary) transition-colors border border-(--border-subtle)"
+              >
+                <i className="pi pi-map-marker text-(--theme-primary)" />
+                {post.location.name}
+              </Link>
+            )}
           </div>
 
           {/* Story Title */}
@@ -192,73 +174,69 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
             </h2>
           </Link>
 
-          {/* 5-7 Line Preview Text */}
-          <p className="text-[15px] text-(--text-secondary) leading-relaxed mb-4 [display:-webkit-box] [-webkit-line-clamp:5] [-webkit-box-orient:vertical] overflow-hidden">
+          {/* Preview Text */}
+          <p className="text-[15px] text-(--text-secondary) leading-relaxed mb-4 [display:-webkit-box] [-webkit-line-clamp:3] [-webkit-box-orient:vertical] overflow-hidden">
             {cleanPreviewText}
           </p>
-
-          {/* Magazine "Continue Reading →" Link */}
-          <div className="mb-6">
-            <Link 
-              to={`/community/${post._id}`} 
-              className="inline-flex items-center gap-2 text-sm font-bold text-(--theme-primary) hover:gap-3 transition-all duration-300"
-            >
-              <span>Continue Reading</span>
-              <i className="pi pi-arrow-right text-xs" />
-            </Link>
-          </div>
         </div>
 
-        {/* Modern Action Bar */}
-        <div className="pt-4 border-t border-(--border-subtle)/60 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Like Button */}
+        {/* Action Bar (Pill Buttons) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm mt-4">
+          <div className="flex items-center gap-2">
             <motion.button 
-              whileTap={{ scale: 0.9 }}
+              whileTap={{ scale: 0.95 }}
               onClick={toggleLike} 
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-full font-semibold transition-all backdrop-blur-xs ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all ${
                 isLiked 
-                  ? 'bg-rose-500/10 text-rose-500 border border-rose-500/30' 
+                  ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20' 
                   : 'bg-black/5 dark:bg-white/5 text-(--text-primary) hover:bg-black/10 dark:hover:bg-white/10 border border-transparent'
               }`}
             >
               <motion.i 
                 animate={showHeartAnim ? { scale: [1, 1.4, 1] } : {}}
-                className={`pi ${isLiked ? 'pi-heart-fill text-rose-500' : 'pi-heart'} text-sm`} 
+                className={`pi ${isLiked ? 'pi-heart-fill' : 'pi-heart'} text-base`} 
               />
-              <span>{likesCount} {likesCount === 1 ? 'Like' : 'Likes'}</span>
+              <span>{likesCount} <span className="hidden sm:inline">Like</span></span>
             </motion.button>
 
-            {/* Comments Button */}
             <Link 
               to={`/community/${post._id}`} 
-              className="flex items-center gap-2 px-3.5 py-2 rounded-full font-semibold bg-black/5 dark:bg-white/5 text-(--text-primary) hover:bg-black/10 dark:hover:bg-white/10 transition-all border border-transparent"
+              className="flex items-center gap-2 px-4 py-2 rounded-full font-bold bg-black/5 dark:bg-white/5 text-(--text-primary) hover:bg-black/10 dark:hover:bg-white/10 transition-all border border-transparent"
             >
-              <i className="pi pi-comment text-sm text-(--text-secondary)" />
-              <span>{post.commentsCount || 0} {post.commentsCount === 1 ? 'Comment' : 'Comments'}</span>
+              <i className="pi pi-comment text-base text-(--text-secondary)" />
+              <span>{post.commentsCount || 0} <span className="hidden sm:inline">Comment</span></span>
             </Link>
 
-            {/* Share Button */}
-            <button 
-              onClick={handleShare} 
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full font-semibold bg-black/5 dark:bg-white/5 text-(--text-secondary) hover:text-(--text-primary) hover:bg-black/10 dark:hover:bg-white/10 transition-all border border-transparent"
-              title="Share Story"
+            <motion.button 
+              whileTap={{ scale: 0.95 }}
+              onClick={toggleBookmark}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all ${
+                isBookmarked 
+                  ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' 
+                  : 'bg-black/5 dark:bg-white/5 text-(--text-primary) hover:bg-black/10 dark:hover:bg-white/10 border border-transparent'
+              }`}
             >
-              <i className="pi pi-send text-xs" />
-              <span className="hidden sm:inline">Share</span>
-            </button>
-          </div>
+              <i className={`pi ${isBookmarked ? 'pi-bookmark-fill' : 'pi-bookmark'} text-base`} />
+              <span className="hidden sm:inline">Save</span>
+            </motion.button>
 
-          {/* Visited Places Badges */}
-          {post.visitedPlaces && post.visitedPlaces.length > 0 && (
-            <div className="hidden lg:flex items-center gap-1.5">
-              <span className="text-[11px] text-(--text-secondary) font-medium">Visited:</span>
-              <span className="bg-(--border-subtle)/40 text-(--text-primary) px-2.5 py-1 rounded-full text-[11px] font-semibold">
-                {post.visitedPlaces[0].name}
-                {post.visitedPlaces.length > 1 && ` +${post.visitedPlaces.length - 1}`}
-              </span>
-            </div>
-          )}
+            <motion.button 
+              whileTap={{ scale: 0.95 }}
+              onClick={handleShare} 
+              className="flex items-center gap-2 px-4 py-2 rounded-full font-bold bg-black/5 dark:bg-white/5 text-(--text-primary) hover:bg-black/10 dark:hover:bg-white/10 transition-all border border-transparent"
+            >
+              <i className="pi pi-share-alt text-base text-(--text-secondary)" />
+              <span className="hidden sm:inline">Share</span>
+            </motion.button>
+          </div>
+          
+          <Link 
+            to={`/community/${post._id}`} 
+            className="hidden lg:inline-flex items-center gap-2 text-sm font-bold text-(--theme-primary) hover:gap-3 transition-all duration-300"
+          >
+            <span>Read Story</span>
+            <i className="pi pi-arrow-right text-xs" />
+          </Link>
         </div>
       </div>
 

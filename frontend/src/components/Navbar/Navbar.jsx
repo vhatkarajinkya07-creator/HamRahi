@@ -10,7 +10,6 @@ import { useScrollPosition } from "../../hooks/useScrollPosition";
 const links = [
   { to: "/", label: "Home", icon: "pi-home" },
   { to: "/travel-pulse", label: "Travel Pulse", icon: "pi-bolt" },
-  { to: "/travelers", label: "Travelers", icon: "pi-users" },
   { to: "/dashboard", label: "My Trips", icon: "pi-calendar", protected: true },
   { to: "/wishlist", label: "Wishlist", icon: "pi-heart", protected: true },
   { to: "/community", label: "Community", icon: "pi-globe" },

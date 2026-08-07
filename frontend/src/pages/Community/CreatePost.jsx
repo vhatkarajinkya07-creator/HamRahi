@@ -185,8 +185,11 @@ export default function CreatePost() {
           </motion.div>
         )}
 
-        <div className="flex flex-col gap-8 bg-(--bg-surface) p-6 md:p-10 rounded-3xl border border-(--border-subtle) shadow-sm">
+        <div className="flex flex-col gap-6">
           
+          {/* Card 1: Story Details */}
+          <div className="bg-(--bg-surface) p-6 md:p-8 rounded-3xl border border-(--border-subtle) shadow-sm flex flex-col gap-6">
+            <h2 className="text-lg font-bold text-(--text-primary) border-b border-(--border-subtle) pb-3 mb-2">1. The Journey</h2>
           {/* Story Title */}
           <div>
             <label className="block text-xs font-bold text-(--text-secondary) mb-2 uppercase tracking-wider">
@@ -241,8 +244,12 @@ export default function CreatePost() {
             />
           </div>
 
-          {/* Photos Upload with Drag & Drop */}
-          <div>
+          </div>
+
+          {/* Card 2: Photos Upload with Drag & Drop */}
+          <div className="bg-(--bg-surface) p-6 md:p-8 rounded-3xl border border-(--border-subtle) shadow-sm flex flex-col gap-4">
+            <h2 className="text-lg font-bold text-(--text-primary) border-b border-(--border-subtle) pb-3 mb-2">2. Photo Memories</h2>
+            <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold text-(--text-secondary) uppercase tracking-wider">
                 Photo Memories ({images.length}/10)
@@ -298,8 +305,12 @@ export default function CreatePost() {
             />
           </div>
 
-          {/* Story Content & Helper Formatting Toolbar */}
-          <div>
+          </div>
+
+          {/* Card 3: Story Content */}
+          <div className="bg-(--bg-surface) p-6 md:p-8 rounded-3xl border border-(--border-subtle) shadow-sm flex flex-col gap-4">
+            <h2 className="text-lg font-bold text-(--text-primary) border-b border-(--border-subtle) pb-3 mb-2">3. The Experience</h2>
+            <div>
             <label className="block text-xs font-bold text-(--text-secondary) mb-2 uppercase tracking-wider">
               Travel Experience Story <span className="text-rose-500">*</span>
             </label>
@@ -338,8 +349,11 @@ export default function CreatePost() {
             />
           </div>
 
-          {/* Submit Button */}
-          <button 
+          </div>
+
+          {/* Card 4: Publish Action */}
+          <div className="bg-(--bg-surface) p-6 md:p-8 rounded-3xl border border-(--border-subtle) shadow-sm">
+            <button 
             type="button"
             onClick={handlePublish}
             disabled={isPublishing}
@@ -348,6 +362,7 @@ export default function CreatePost() {
             <i className="pi pi-send text-base" />
             <span>Publish Travel Story</span>
           </button>
+          </div>
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import TravelPulsePage from "../pages/TravelPulse/TravelPulsePage";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import GuestRoute from "../components/GuestRoute/GuestRoute";
 import Test1 from "../pages/test/test1";
+import CommunityPage from "../pages/Community/CommunityPage";
 import CommunityFeed from "../pages/Community/CommunityFeed";
 import PostDetails from "../pages/Community/PostDetails";
 import CreatePost from "../pages/Community/CreatePost";
@@ -26,7 +27,6 @@ export default function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/destination/:id" element={<Destination />} />
       <Route path="/about" element={<About />} />
-      <Route path="/travelers" element={<Travelers />} />
       <Route path="/travel-pulse" element={<TravelPulsePage />} />
       <Route path="/user/:username" element={<UserProfile />} />
       <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
@@ -38,7 +38,7 @@ export default function AppRoutes() {
       <Route path="/itinerary" element={<ProtectedRoute><Itinerary /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-      <Route path="/community" element={<CommunityFeed />} />
+      <Route path="/community" element={<CommunityPage />} />
       <Route path="/community/:id" element={<PostDetails />} />
       <Route path="/community/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
       <Route path="/community/saved" element={<ProtectedRoute><SavedPosts /></ProtectedRoute>} />

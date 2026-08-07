@@ -12,6 +12,7 @@ export default function CommunityFeed() {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [viewMode, setViewMode] = useState("all"); // "all" | "saved"
 
   const observer = useRef();
   
@@ -32,13 +33,21 @@ export default function CommunityFeed() {
     const fetchPosts = async () => {
       setLoading(true);
       try {
-        const res = await api.get(`/community/posts?page=${page}&limit=10`);
-        if (res.data.success) {
-          setPosts((prev) => {
-            const newPosts = res.data.data.filter(p => !prev.some(existing => existing._id === p._id));
-            return [...prev, ...newPosts];
-          });
-          setHasMore(res.data.data.length === 10);
+        if (viewMode === "all") {
+          const res = await api.get(`/community/posts?page=${page}&limit=10`);
+          if (res.data.success) {
+            setPosts((prev) => {
+              const newPosts = res.data.data.filter(p => !prev.some(existing => existing._id === p._id));
+              return [...prev, ...newPosts];
+            });
+            setHasMore(res.data.data.length === 10);
+          }
+        } else if (viewMode === "saved") {
+          const res = await api.get(`/community/saved`);
+          if (res.data.success) {
+            setPosts(res.data.data);
+            setHasMore(false); // API doesn't support pagination for saved yet
+          }
         }
       } catch (err) {
         setError("Failed to load community feed.");
@@ -48,7 +57,16 @@ export default function CommunityFeed() {
     };
 
     fetchPosts();
-  }, [page, user]);
+  }, [page, user, viewMode]);
+
+  const handleViewModeChange = (mode) => {
+    if (mode === viewMode) return;
+    setViewMode(mode);
+    setPosts([]);
+    setPage(1);
+    setHasMore(true);
+    setError(null);
+  };
 
   if (!user) {
     return (
@@ -79,19 +97,54 @@ export default function CommunityFeed() {
   }
 
   return (
-    <div className="min-h-screen pt-nav-h bg-(--bg-base)">
-      <div className="max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-8 relative">
-        {/* Magazine Journal Header */}
-        <div className="mb-10 text-center max-w-2xl mx-auto">
-          <span className="inline-block px-3 py-1 rounded-full bg-(--theme-primary)/10 text-(--theme-primary) text-xs font-bold uppercase tracking-wider mb-3">
-            Travel Community
-          </span>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-(--text-primary) tracking-tight">
-            Stories & Journeys
-          </h1>
-          <p className="text-(--text-secondary) mt-2 text-sm sm:text-base">
-            Inspiring travel tales, local insights, and adventure journals shared by explorers.
-          </p>
+    <div className="bg-transparent w-full pt-6">
+      <div className="max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 relative">
+        {/* Travel Community Header */}
+        <div className="mb-8 text-center max-w-2xl mx-auto flex flex-col items-center">
+          <motion.h1 
+            initial={{ opacity: 0, y: 15, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="text-3xl md:text-4xl font-extrabold text-(--text-primary) tracking-tight mb-6"
+          >
+            Inspiring Journeys & Stories
+          </motion.h1>
+
+          {/* Toggle All / Saved */}
+          <div className="flex bg-(--bg-surface) border border-(--border-subtle) rounded-full p-1 shadow-sm relative">
+            <button
+              onClick={() => handleViewModeChange("all")}
+              className={`relative flex-1 py-2 px-6 rounded-full text-sm font-bold transition-colors ${
+                viewMode === "all" ? "text-(--bg-base)" : "text-(--text-secondary) hover:text-(--text-primary)"
+              }`}
+            >
+              {viewMode === "all" && (
+                <motion.div
+                  layoutId="feedViewMode"
+                  className="absolute inset-0 bg-(--text-primary) rounded-full shadow-md"
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                />
+              )}
+              <span className="relative z-10">Discover</span>
+            </button>
+            <button
+              onClick={() => handleViewModeChange("saved")}
+              className={`relative flex-1 py-2 px-6 rounded-full text-sm font-bold transition-colors ${
+                viewMode === "saved" ? "text-(--bg-base)" : "text-(--text-secondary) hover:text-(--text-primary)"
+              }`}
+            >
+              {viewMode === "saved" && (
+                <motion.div
+                  layoutId="feedViewMode"
+                  className="absolute inset-0 bg-(--text-primary) rounded-full shadow-md"
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                />
+              )}
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                Saved <i className="pi pi-bookmark" />
+              </span>
+            </button>
+          </div>
         </div>
 
         {error && <p className="text-red-500 text-center my-4">{error}</p>}
@@ -132,15 +185,21 @@ export default function CommunityFeed() {
               animate={{ opacity: 1 }} 
               className="text-center py-20 bg-(--bg-surface)/50 rounded-3xl border border-(--border-subtle)"
             >
-              <div className="text-6xl mb-4">🗺️</div>
-              <h3 className="text-xl font-bold text-(--text-primary) mb-2">No travel stories published yet.</h3>
+              <div className="text-6xl mb-4">{viewMode === "saved" ? "🔖" : "🗺️"}</div>
+              <h3 className="text-xl font-bold text-(--text-primary) mb-2">
+                {viewMode === "saved" ? "No saved stories yet" : "No travel stories yet"}
+              </h3>
               <p className="text-(--text-secondary) mb-6 max-w-md mx-auto text-sm">
-                Be the first explorer to publish a journey and inspire travelers around the world.
+                {viewMode === "saved" 
+                  ? "When you discover stories you love, click the save button to keep them here." 
+                  : "Be the first explorer to inspire others."}
               </p>
-              <Link to="/community/create" className="px-6 py-3 rounded-full bg-(--text-primary) text-(--bg-base) font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-2 text-sm shadow-md">
-                <i className="pi pi-plus" />
-                <span>Share Your Story</span>
-              </Link>
+              {viewMode !== "saved" && (
+                <Link to="/community/create" className="px-6 py-3 rounded-full bg-(--text-primary) text-(--bg-base) font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-2 text-sm shadow-md">
+                  <i className="pi pi-plus" />
+                  <span>Share Your Journey</span>
+                </Link>
+              )}
             </motion.div>
           )}
         </div>
@@ -149,7 +208,7 @@ export default function CommunityFeed() {
       {/* Floating Create Button */}
       <Link 
         to="/community/create"
-        className="fixed bottom-8 right-8 px-5 py-3.5 bg-(--text-primary) text-(--bg-base) rounded-full flex items-center gap-2.5 shadow-2xl hover:scale-105 active:scale-95 transition-all z-40 font-bold text-sm border border-white/20"
+        className="fixed bottom-8 left-8 px-5 py-3.5 bg-(--text-primary) text-(--bg-base) rounded-full flex items-center gap-2.5 shadow-2xl hover:scale-105 active:scale-95 transition-all z-40 font-bold text-sm border border-white/20"
         title="Share your Travel Story"
       >
         <i className="pi pi-pencil text-base" />
