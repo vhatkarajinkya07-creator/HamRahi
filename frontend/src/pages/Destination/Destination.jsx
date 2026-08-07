@@ -357,7 +357,7 @@ export default function Destination({ destinationId, initialDestination }) {
               </motion.div>
 
               {/* Booking Logistics Section */}
-              <motion.div variants={fadeUp} className="mb-[40px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
+              <motion.div variants={fadeUp} className="mb-[40px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm">
                 <h3 className="mb-4 text-xl font-bold flex items-center gap-2">
                   <i className="pi pi-bookmark-fill text-[var(--theme-primary)]" />
                   Book Your Logistics
@@ -369,7 +369,7 @@ export default function Destination({ destinationId, initialDestination }) {
                   <button
                     type="button"
                     onClick={() => setShowFlightModal(true)}
-                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-5 text-center transition-all duration-300 hover:border-sky-400 hover:bg-sky-400/5 group shadow-sm pointer-events-auto cursor-pointer z-10"
+                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-5 text-center transition-all duration-300 hover:border-sky-400 hover:bg-sky-400/5 group shadow-sm pointer-events-auto cursor-pointer z-10"
                   >
                     <i className="pi pi-plane text-2xl text-sky-400 group-hover:scale-110 transition-transform" />
                     <span className="font-semibold text-sm">Find Flights</span>
@@ -379,7 +379,7 @@ export default function Destination({ destinationId, initialDestination }) {
                     href={`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(destination.name)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-5 text-center transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-400/5 group shadow-sm pointer-events-auto cursor-pointer z-10"
+                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-5 text-center transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-400/5 group shadow-sm pointer-events-auto cursor-pointer z-10"
                   >
                     <i className="pi pi-building text-2xl text-emerald-400 group-hover:scale-110 transition-transform" />
                     <span className="font-semibold text-sm">Secure Hotels</span>
@@ -389,7 +389,7 @@ export default function Destination({ destinationId, initialDestination }) {
                     href={`https://www.tripadvisor.com/Search?q=${encodeURIComponent(destination.name)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-5 text-center transition-all duration-300 hover:border-amber-400 hover:bg-amber-400/5 group shadow-sm pointer-events-auto cursor-pointer z-10"
+                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-5 text-center transition-all duration-300 hover:border-amber-400 hover:bg-amber-400/5 group shadow-sm pointer-events-auto cursor-pointer z-10"
                   >
                     <i className="pi pi-ticket text-2xl text-amber-400 group-hover:scale-110 transition-transform" />
                     <span className="font-semibold text-sm">Local Tours</span>
@@ -407,7 +407,7 @@ export default function Destination({ destinationId, initialDestination }) {
                       <Link
                         key={place.placeId}
                         to={`/destination/${place.placeId}`}
-                        className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm backdrop-blur-xl transition-all hover:border-[var(--theme-primary)] hover:bg-[var(--bg-surface-raised)] hover:shadow-md pointer-events-auto cursor-pointer z-10"
+                        className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-4 shadow-sm backdrop-blur-xl transition-all hover:border-[var(--theme-primary)] hover:bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl hover:shadow-md pointer-events-auto cursor-pointer z-10"
                       >
                         <strong className="block text-[var(--text-primary)]">{place.title}</strong>
                         <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
@@ -428,7 +428,7 @@ export default function Destination({ destinationId, initialDestination }) {
 
                 <div className="grid gap-6 md:grid-cols-[200px_1fr]">
                   {/* Rating Summary Card */}
-                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-5 text-center h-fit shadow-sm">
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-5 text-center h-fit shadow-sm">
                     <span className="text-5xl font-extrabold text-[var(--text-primary)] leading-none">
                       {destination.rating || "New"}
                     </span>
@@ -457,7 +457,7 @@ export default function Destination({ destinationId, initialDestination }) {
                   <div className="flex flex-col gap-5">
                     {/* Submission Form */}
                     {user ? (
-                      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm">
+                      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-5 shadow-sm">
                         <h4 className="font-bold text-sm mb-3.5 text-[var(--text-primary)]">
                           {reviewsList.some(r => r.user?._id === user.id) ? "Update your review" : "Add a review"}
                         </h4>
@@ -498,7 +498,7 @@ export default function Destination({ destinationId, initialDestination }) {
                           value={userComment}
                           onChange={(e) => setUserComment(e.target.value)}
                           placeholder="Tell us about your experience in this destination..."
-                          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] p-3.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:border-[var(--theme-primary)] focus:outline-none transition-colors duration-200"
+                          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-3.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:border-[var(--theme-primary)] focus:outline-none transition-colors duration-200"
                         />
 
                         <div className="flex justify-end gap-3 mt-4">
@@ -524,7 +524,7 @@ export default function Destination({ destinationId, initialDestination }) {
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/40 p-5 text-center backdrop-blur-md">
+                      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/40 p-5 text-center backdrop-blur-md">
                         <p className="text-sm text-[var(--text-secondary)] mb-3.5">
                           Have you traveled here? Sign in to rate and share your experience with other travelers.
                         </p>
@@ -548,7 +548,7 @@ export default function Destination({ destinationId, initialDestination }) {
                         reviewsList.map((rev) => (
                           <div
                             key={rev._id}
-                            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/20 p-4.5 flex flex-col gap-2.5 shadow-sm"
+                            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/20 p-4.5 flex flex-col gap-2.5 shadow-sm"
                           >
                             <div className="flex items-center justify-between">
                               <div>
@@ -595,7 +595,7 @@ export default function Destination({ destinationId, initialDestination }) {
 
             {/* Sidebar Sticky Panel */}
             <motion.aside
-              className="sticky top-[calc(84px+24px)] flex self-start flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 shadow-xl max-[900px]:static text-[var(--text-primary)]"
+              className="sticky top-[calc(84px+24px)] flex self-start flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-7 shadow-xl max-[900px]:static text-[var(--text-primary)]"
               variants={fadeUp}
               initial="hidden"
               animate="visible"
@@ -628,7 +628,7 @@ export default function Destination({ destinationId, initialDestination }) {
                 className={`w-full flex h-[52px] items-center justify-center gap-2.5 rounded-[18px] font-bold text-sm transition-all active:scale-95 shadow-sm border ${
                   isInWishlist
                     ? "border-red-500/30 bg-red-500/5 text-red-400 hover:bg-red-500/10"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5"
                 }`}
               >
                 {wishlistBusy ? (
@@ -662,7 +662,7 @@ export default function Destination({ destinationId, initialDestination }) {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="relative w-full max-w-[760px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl md:p-8 text-[var(--text-primary)] max-h-[85vh] overflow-y-auto"
+                className="relative w-full max-w-[760px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-2xl md:p-8 text-[var(--text-primary)] max-h-[85vh] overflow-y-auto"
               >
                 
                 {/* Header */}
@@ -676,7 +676,7 @@ export default function Destination({ destinationId, initialDestination }) {
                   <button
                     type="button"
                     onClick={() => setShowFlightModal(false)}
-                    className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] text-[var(--text-primary)] hover:bg-[var(--border-subtle)]/30 active:scale-95 transition-all shadow-sm"
+                    className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl text-[var(--text-primary)] hover:bg-[var(--border-subtle)]/30 active:scale-95 transition-all shadow-sm"
                   >
                     <i className="pi pi-times text-sm" />
                   </button>
@@ -690,7 +690,7 @@ export default function Destination({ destinationId, initialDestination }) {
                       href={opt.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-start gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/30 p-4 transition-all duration-300 hover:border-[var(--theme-primary)] hover:bg-[var(--bg-surface-raised)] shadow-sm hover:scale-[1.01] group"
+                      className="flex items-start gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl/30 p-4 transition-all duration-300 hover:border-[var(--theme-primary)] hover:bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl shadow-sm hover:scale-[1.01] group"
                     >
                       <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border text-lg transition-transform group-hover:scale-110 duration-300 ${opt.color}`}>
                         <i className={`pi ${opt.logo}`} />

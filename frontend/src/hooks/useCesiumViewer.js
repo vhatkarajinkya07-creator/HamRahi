@@ -10,7 +10,22 @@ export function useCesiumViewer(containerRef, options = {}) {
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const viewer = new Cesium.Viewer(containerRef.current, {
+    // Check for user-provided Cesium Ion Access Token
+    const userToken = (
+      options.accessToken ||
+      import.meta.env.VITE_CESIUM_ION_ACCESS_TOKEN ||
+      import.meta.env.VITE_CESIUM_ION_TOKEN ||
+      import.meta.env.VITE_CESIUM_TOKEN ||
+      ""
+    ).trim();
+
+    const hasUserToken = Boolean(userToken);
+
+    if (hasUserToken) {
+      Cesium.Ion.defaultAccessToken = userToken;
+    }
+
+    const baseOptions = {
       animation: false,
       timeline: false,
       baseLayerPicker: false,
@@ -21,20 +36,57 @@ export function useCesiumViewer(containerRef, options = {}) {
       fullscreenButton: false,
       infoBox: false,
       selectionIndicator: false,
-      terrain: Cesium.Terrain.fromWorldTerrain(),
       creditContainer: document.createElement("div"),
       contextOptions: { webgl: { alpha: true } },
-      ...options,
-    });
+    };
 
-    viewer.scene.globe.depthTestAgainstTerrain = true;
+    if (hasUserToken) {
+      if (!options.terrain && !options.terrainProvider) {
+        baseOptions.terrain = Cesium.Terrain.fromWorldTerrain();
+      }
+    } else {
+      // Avoid 401 Unauthorized errors from api.cesium.com when no valid user token is provided
+      if (!options.terrain && !options.terrainProvider) {
+        baseOptions.terrainProvider = new Cesium.EllipsoidTerrainProvider();
+      }
+      if (options.baseLayer === undefined && options.imageryProvider === undefined) {
+        baseOptions.baseLayer = new Cesium.ImageryLayer(
+          new Cesium.OpenStreetMapImageryProvider({
+            url: "https://tile.openstreetmap.org/",
+          })
+        );
+      }
+    }
+
+    const { onReady, accessToken, ...cesiumProps } = options;
+    const mergedOptions = { ...baseOptions, ...cesiumProps };
+
+    let viewer;
+    try {
+      viewer = new Cesium.Viewer(containerRef.current, mergedOptions);
+    } catch (err) {
+      console.warn("Failed to initialize Cesium Viewer with default options, falling back to open imagery:", err);
+      viewer = new Cesium.Viewer(containerRef.current, {
+        ...baseOptions,
+        terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+        baseLayer: new Cesium.ImageryLayer(
+          new Cesium.OpenStreetMapImageryProvider({
+            url: "https://tile.openstreetmap.org/",
+          })
+        ),
+        ...cesiumProps,
+      });
+    }
+
+    viewer.scene.globe.depthTestAgainstTerrain = hasUserToken;
     viewer.scene.globe.enableLighting = true;
     viewer.scene.globe.showGroundAtmosphere = true;
     viewer.scene.backgroundColor = Cesium.Color.fromCssColorString("#111");
+    viewer.scene.screenSpaceCameraController.minimumZoomDistance = 1000;
     viewer.clock.shouldAnimate = true;
 
     viewerRef.current = viewer;
-    if (options.onReady) options.onReady(viewer);
+    if (onReady) onReady(viewer);
 
     return () => {
       if (viewerRef.current && !viewerRef.current.isDestroyed()) {
@@ -47,3 +99,4 @@ export function useCesiumViewer(containerRef, options = {}) {
 
   return viewerRef;
 }
+

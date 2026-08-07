@@ -373,7 +373,7 @@ export default function Profile() {
   const initial = (user?.name || user?.username || "T").charAt(0).toUpperCase();
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[110px] transition-colors duration-300">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[110px] transition-colors duration-300">
       
       {/* Hidden File Inputs */}
       <input
@@ -446,14 +446,14 @@ export default function Profile() {
               </button>
 
               {coverMenuOpen && (
-                <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-2xl z-30 text-[var(--text-primary)] animate-in fade-in zoom-in-95">
+                <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-2 shadow-2xl z-30 text-[var(--text-primary)] animate-in fade-in zoom-in-95">
                   <button
                     type="button"
                     onClick={() => {
                       setCoverMenuOpen(false);
                       coverInputRef.current?.click();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all hover:bg-[var(--bg-base)]"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all hover:bg-transparent"
                   >
                     <i className="pi pi-image text-[var(--theme-primary)]" />
                     <span>Change Cover</span>
@@ -508,7 +508,7 @@ export default function Profile() {
 
               {/* Avatar Menu Popover */}
               {avatarMenuOpen && (
-                <div className="absolute left-0 mt-2 w-52 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-2xl z-40 text-[var(--text-primary)] animate-in fade-in zoom-in-95">
+                <div className="absolute left-0 mt-2 w-52 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-2 shadow-2xl z-40 text-[var(--text-primary)] animate-in fade-in zoom-in-95">
                   {avatarUrl && (
                     <button
                       type="button"
@@ -520,7 +520,7 @@ export default function Profile() {
                           title: user?.name || "Profile Photo"
                         });
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all hover:bg-[var(--bg-base)]"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all hover:bg-transparent"
                     >
                       <i className="pi pi-eye text-[var(--theme-primary)]" />
                       <span>View Full Size</span>
@@ -533,7 +533,7 @@ export default function Profile() {
                       setAvatarMenuOpen(false);
                       avatarInputRef.current?.click();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all hover:bg-[var(--bg-base)]"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all hover:bg-transparent"
                   >
                     <i className="pi pi-upload text-[var(--theme-primary)]" />
                     <span>Replace Photo</span>
@@ -599,7 +599,7 @@ export default function Profile() {
               { label: "Wishlist", value: wishlist.length, icon: "pi-heart" },
               { label: "Badges", value: `${unlockedCount}/${badges.length}`, icon: "pi-star" },
             ].map(({ label, value, icon }) => (
-              <div key={label} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex items-center gap-3 shadow-sm">
+              <div key={label} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-4 flex items-center gap-3 shadow-sm">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--theme-primary)]/10">
                   <i className={`pi ${icon} text-[var(--theme-primary)]`} />
                 </div>
@@ -639,7 +639,7 @@ export default function Profile() {
           {/* TRAVEL DNA TAB */}
           {activeTab === "dna" && (
             <div className="grid gap-6 md:grid-cols-[1fr_380px]">
-              <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8">
+              <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm md:p-8">
                 <h2 className="text-2xl font-bold tracking-tight mb-2">Your Travel DNA</h2>
                 <p className="text-sm text-[var(--text-secondary)] mb-8 leading-6">
                   Computed from the tags of your wishlist destinations. Save more spots to see your profile evolve.
@@ -668,7 +668,7 @@ export default function Profile() {
                           </div>
                           <span className="text-[var(--text-secondary)]">{tag.percentage}%</span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-[var(--bg-base)] overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-transparent overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-700"
                             style={{
@@ -685,7 +685,7 @@ export default function Profile() {
 
               {/* DNA Summary sidebar */}
               <div className="space-y-4">
-                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
+                <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm">
                   <i className="pi pi-chart-bar text-3xl text-[var(--color-teal)] mb-4 block" />
                   <h3 className="text-xl font-bold mb-3">DNA Summary</h3>
                   {dataLoading ? (
@@ -709,7 +709,7 @@ export default function Profile() {
 
           {/* TRAVEL PASSPORT TAB */}
           {activeTab === "badges" && (
-            <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8">
+            <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm md:p-8">
               <h2 className="text-2xl font-bold tracking-tight mb-4">Travel Achievements</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {badges.map((badge) => (
@@ -740,7 +740,7 @@ export default function Profile() {
             <div className="grid gap-8 md:grid-cols-2">
               
               {/* Settings Form */}
-              <form onSubmit={handleSettingsUpdate} className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8 space-y-5">
+              <form onSubmit={handleSettingsUpdate} className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm md:p-8 space-y-5">
                 <h3 className="text-xl font-bold tracking-tight mb-2">Public Profile Settings</h3>
                 <p className="text-sm text-[var(--text-secondary)] leading-6 mb-4">
                   Configure your unique @username and public details visible to fellow travelers.
@@ -770,7 +770,7 @@ export default function Profile() {
                   )}
 
                   {usernameCheck.suggestions?.length > 0 && (
-                    <div className="mt-1 p-3 rounded-xl bg-[var(--bg-base)] border border-[var(--border-subtle)]">
+                    <div className="mt-1 p-3 rounded-xl bg-transparent border border-[var(--border-subtle)]">
                       <p className="text-xs font-bold text-[var(--text-secondary)] mb-2">Suggested Usernames:</p>
                       <div className="flex flex-wrap gap-1.5">
                         {usernameCheck.suggestions.map((sug) => (
@@ -919,7 +919,7 @@ export default function Profile() {
 
               {/* Password & Security */}
               <div className="space-y-8">
-                <form onSubmit={handlePasswordUpdate} className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm md:p-8 space-y-5">
+                <form onSubmit={handlePasswordUpdate} className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-sm md:p-8 space-y-5">
                   <h3 className="text-xl font-bold tracking-tight mb-2">Change Password</h3>
                   <p className="text-sm text-[var(--text-secondary)] mb-4">
                     Choose a strong password of at least 6 characters.

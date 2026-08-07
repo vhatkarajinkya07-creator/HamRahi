@@ -61,7 +61,7 @@ export default function Travelers() {
   const travelLevels = ["All", "Explorer", "Globetrotter", "Nomad", "Voyager", "Trailblazer"];
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300">
       <div className="mx-auto max-w-[1280px]">
         
         {/* Header Hero Section */}
@@ -85,7 +85,7 @@ export default function Travelers() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search travelers by name, @username, country, or city..."
-              className="w-full pl-12 pr-10 py-4 text-base rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm focus:border-[var(--theme-primary)]"
+              className="w-full pl-12 pr-10 py-4 text-base rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl text-[var(--text-primary)] shadow-sm focus:border-[var(--theme-primary)]"
             />
             {searchTerm && (
               <button
@@ -110,7 +110,7 @@ export default function Travelers() {
                 className={`shrink-0 px-4 py-2 text-xs font-bold rounded-full transition-all duration-200 ${
                   selectedLevel === level
                     ? "bg-[var(--text-primary)] text-[var(--bg-base)] shadow-sm"
-                    : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
+                    : "bg-[var(--bg-surface)]/60 backdrop-blur-xl text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {level}
@@ -135,7 +135,7 @@ export default function Travelers() {
             {[...Array(6)].map((_, i) => (
               <div
                 key={i}
-                className="h-[220px] rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 animate-pulse flex flex-col justify-between"
+                className="h-[220px] rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 animate-pulse flex flex-col justify-between"
               >
                 <div className="flex items-center gap-4">
                   <div className="h-14 w-14 rounded-2xl bg-[var(--border-subtle)] shrink-0" />
@@ -156,7 +156,7 @@ export default function Travelers() {
           </div>
         ) : users.length === 0 ? (
           /* Empty State */
-          <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center max-w-md mx-auto my-12">
+          <div className="rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-12 text-center max-w-md mx-auto my-12">
             <i className="pi pi-users text-5xl text-[var(--text-secondary)] opacity-40 mb-4 block" />
             <h3 className="text-lg font-bold mb-2">No Travelers Found</h3>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-6">

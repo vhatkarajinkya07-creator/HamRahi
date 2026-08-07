@@ -1,3 +1,4 @@
+// About.jsx
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "primereact/button";
@@ -6,86 +7,89 @@ import { fadeUp, staggerContainer } from "../../animations/variants";
 const pillars = [
   {
     icon: "pi-globe",
-    title: "One browser, every place",
-    body: "A single cinematic globe and card feed pulls destinations, weather, and nearby attractions into one continuous view instead of a dozen separate tabs.",
+    title: "Cinematic Exploration",
+    body: "Explore destinations across the world through a 3D interactive globe and visual feeds that bring travel planning to life.",
   },
   {
     icon: "pi-sparkles",
-    title: "AI does the planning",
-    body: "Tell HamRahi your days, budget, travel style, and interests. Gemini turns that into a day-by-day itinerary with timed activities and local tips.",
+    title: "AI-Powered Itineraries",
+    body: "Tell Humrahi your travel days, budget, and style. Gemini AI crafts a complete day-by-day itinerary with activities and local tips.",
   },
   {
-    icon: "pi-heart",
-    title: "Save what matters",
-    body: "Wishlist any destination you find in Discover or Search, and pick up the plan later — your saved places and itineraries stay tied to your account.",
+    icon: "pi-users",
+    title: "Traveler Community",
+    body: "Discover public profiles, save dream destinations to your wishlist, and connect with fellow explorers around the globe.",
   },
 ];
 
 const steps = [
   {
     step: "01",
-    title: "Discover or search",
-    body: "Browse the AI-personalized Discover feed, or search directly for a city, region, or landmark you already have in mind.",
+    title: "Discover & Search",
+    body: "Browse curated category feeds or search directly for cities, regions, and landmarks you want to explore.",
   },
   {
     step: "02",
-    title: "Open a destination",
-    body: "See live weather, a photo gallery, ratings, and nearby attractions pulled together into one details page.",
+    title: "Destination Insights",
+    body: "Access live weather updates, photo galleries, ratings, and nearby points of interest in one clean detail view.",
   },
   {
     step: "03",
-    title: "Generate an itinerary",
-    body: "Set your trip length, budget, travel style, and interests — HamRahi's AI itinerary planner builds the day-by-day plan for you.",
+    title: "AI Trip Generation",
+    body: "Customize budget, duration, and interests to receive a structured, hour-by-hour itinerary tailored for you.",
   },
   {
     step: "04",
-    title: "Save and revisit",
-    body: "Add destinations to your wishlist so your shortlist and plans are exactly where you left them next time you log in.",
+    title: "Save & Revisit",
+    body: "Bookmark places to your personal wishlist and access your saved itineraries anytime from your dashboard.",
   },
 ];
 
 export default function About() {
   return (
-    <section className="min-h-screen bg-[#050505] px-5 pb-24 pt-[120px] text-white">
-      <div className="mx-auto max-w-[1120px]">
+    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] px-6 pb-24 pt-[130px] transition-colors duration-300">
+      <div className="mx-auto max-w-[1160px]">
+        {/* Hero Section */}
         <motion.div
           variants={staggerContainer(0.08, 0.05)}
           initial="hidden"
           animate="visible"
+          className="text-center md:text-left"
         >
           <motion.span
-            className="inline-flex rounded-full border border-white/12 bg-white/[0.08] px-4 py-2 text-xs font-semibold uppercase text-white/60 backdrop-blur-2xl"
+            className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-primary)] shadow-sm"
             variants={fadeUp}
           >
-            About HamRahi
+            About Humrahi
           </motion.span>
 
           <motion.h1
-            className="mt-6 max-w-[760px] text-5xl leading-[1.04] md:text-7xl"
+            className="mt-6 max-w-[820px] text-4xl leading-[1.08] font-black tracking-tight md:text-6xl text-[var(--text-primary)] font-display"
             variants={fadeUp}
           >
-            Travel planning, without the twenty open tabs.
+            Your cinematic travel companion for unforgettable journeys.
           </motion.h1>
 
           <motion.p
-            className="mt-6 max-w-[620px] text-base leading-8 text-white/62 md:text-lg"
+            className="mt-6 max-w-[680px] text-base leading-relaxed text-[var(--text-secondary)] md:text-lg"
             variants={fadeUp}
           >
-            HamRahi ("humrahi" — your travel companion) is a cinematic,
-            AI-powered way to explore the world and plan a trip in one place.
-            Discover destinations on a 3D globe, check the weather and nearby
-            attractions, and let AI turn your interests into a real day-by-day
-            itinerary.
+            <strong className="text-[var(--text-primary)]">Humrahi</strong> (meaning <em>"Fellow Traveler"</em>) is designed to make travel discovery seamless and inspiring. Instead of toggling between dozens of tabs, explore destinations on a 3D interactive globe, get real-time insights, and let AI generate complete day-by-day itineraries tailored to your style.
           </motion.p>
 
-          <motion.div className="mt-9 flex flex-wrap gap-4" variants={fadeUp}>
-            <Button as={Link} to="/#destinations" label="Explore destinations" icon="pi pi-compass" />
-            <Button as={Link} to="/itinerary" label="Plan a trip" icon="pi pi-sparkles" outlined />
+          <motion.div className="mt-8 flex flex-wrap justify-center md:justify-start gap-4" variants={fadeUp}>
+            <Link to="/">
+              <Button label="Explore Destinations" icon="pi pi-compass" />
+            </Link>
+            <Link to="/itinerary">
+              <Button label="Plan an AI Trip" icon="pi pi-sparkles" outlined />
+            </Link>
           </motion.div>
         </motion.div>
 
+        {/* Feature Pillars */}
         <motion.div
-          className="mt-20 grid gap-5 md:grid-cols-3"
+          className="mt-20 grid gap-6 md:grid-cols-3"
           variants={staggerContainer(0.08, 0.05)}
           initial="hidden"
           whileInView="visible"
@@ -95,60 +99,70 @@ export default function About() {
             <motion.article
               key={pillar.title}
               variants={fadeUp}
-              className="rounded-[28px] border border-white/14 bg-white/[0.08] p-7 backdrop-blur-3xl"
+              className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-sm transition-all duration-300 hover:border-[var(--theme-primary)]/40 hover:shadow-md"
             >
-              <span className="grid h-12 w-12 place-items-center rounded-full border border-white/14 bg-white/[0.08] text-white/80">
-                <i className={`pi ${pillar.icon}`} aria-hidden="true" />
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] text-[var(--theme-primary)] shadow-xs">
+                <i className={`pi ${pillar.icon} text-lg`} aria-hidden="true" />
               </span>
-              <h2 className="mt-6 text-xl font-semibold text-white">{pillar.title}</h2>
-              <p className="mt-3 text-sm leading-7 text-white/58">{pillar.body}</p>
+              <h2 className="mt-6 text-xl font-bold text-[var(--text-primary)]">{pillar.title}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{pillar.body}</p>
             </motion.article>
           ))}
         </motion.div>
 
+        {/* How It Works */}
         <motion.div
-          className="mt-20"
+          className="mt-24"
           variants={staggerContainer(0.08, 0.05)}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
         >
-          <motion.h2 className="text-3xl font-semibold md:text-4xl" variants={fadeUp}>
-            How a trip comes together
-          </motion.h2>
+          <div className="text-center md:text-left mb-12">
+            <motion.h2 className="text-3xl font-black md:text-4xl text-[var(--text-primary)] font-display" variants={fadeUp}>
+              How a trip comes together
+            </motion.h2>
+            <motion.p className="mt-2 text-sm text-[var(--text-secondary)]" variants={fadeUp}>
+              From discovery to itinerary planning in four simple steps.
+            </motion.p>
+          </div>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {steps.map((item) => (
               <motion.div
                 key={item.step}
                 variants={fadeUp}
-                className="rounded-[24px] border border-white/12 bg-white/[0.06] p-6 backdrop-blur-2xl"
+                className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 shadow-xs"
               >
-                <span className="font-mono text-xs text-white/40">{item.step}</span>
-                <h3 className="mt-2 text-lg font-semibold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-white/56">{item.body}</p>
+                <span className="font-mono text-xs font-bold text-[var(--theme-primary)]">{item.step}</span>
+                <h3 className="mt-2 text-lg font-bold text-[var(--text-primary)]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{item.body}</p>
               </motion.div>
             ))}
           </div>
         </motion.div>
 
+        {/* Bottom Banner */}
         <motion.div
-          className="mt-20 rounded-[28px] border border-white/14 bg-white/[0.08] p-8 text-center backdrop-blur-3xl md:p-12"
+          className="mt-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-sm md:p-14"
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
         >
-          <h2 className="text-3xl md:text-4xl">Built by a small team, for restless travelers.</h2>
-          <p className="mx-auto mt-4 max-w-[560px] text-sm leading-7 text-white/56">
-            HamRahi is a demo product built end-to-end — a Node/Express and
-            MongoDB backend, Gemini-powered itinerary generation, live weather
-            and nearby-place data, and a React frontend with both a 3D Cesium
-            globe and a lighter Three.js mode depending on your device.
+          <h2 className="text-3xl font-black md:text-4xl text-[var(--text-primary)] font-display">
+            Ready to embark on your next adventure?
+          </h2>
+          <p className="mx-auto mt-4 max-w-[580px] text-sm leading-relaxed text-[var(--text-secondary)]">
+            Humrahi combines full-stack web technologies — Node.js, Express, MongoDB, Gemini AI, Cesium 3D graphics, and React — to give you an effortless travel planning experience.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-4">
-            <Button as={Link} to="/register" label="Create an account" icon="pi pi-user-plus" />
-            <Button as={Link} to="/login" label="Login" icon="pi pi-sign-in" outlined />
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link to="/register">
+              <Button label="Create Account" icon="pi pi-user-plus" />
+            </Link>
+            <Link to="/login">
+              <Button label="Sign In" icon="pi pi-sign-in" outlined />
+            </Link>
           </div>
         </motion.div>
       </div>
