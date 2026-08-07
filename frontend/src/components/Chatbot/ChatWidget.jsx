@@ -6,10 +6,16 @@ import { sendChatMessage } from "../../services/chatApi";
 import { useTheme } from "../../context/ThemeContext";
 import "./ChatWidget.css";
 
-const SUGGESTIONS = [
+const NORMAL_SUGGESTIONS = [
   "Suggest a beach destination",
   "Plan a 5-day mountain trip",
   "What's trending this month?",
+];
+
+const FUN_SUGGESTIONS = [
+  "Take me on an adventure!",
+  "Where should we explore next?",
+  "Let's ask Map for directions!",
 ];
 
 const TEASER_MESSAGES = [
@@ -27,9 +33,16 @@ export default function ChatWidget() {
   const [showTeaser, setShowTeaser] = useState(false);
   const [teaserIndex, setTeaserIndex] = useState(0);
   const [teaserVisible, setTeaserVisible] = useState(false);
-  const [messages, setMessages] = useState([
+  const [funMode, setFunMode] = useState(false);
+  const [normalMessages, setNormalMessages] = useState([
     { role: "assistant", content: "Hi, I'm DORA. I can help you find destinations or plan an itinerary." },
   ]);
+  const [funMessages, setFunMessages] = useState([
+    { role: "assistant", content: "¡Hola! I'm Dora! 🎒 Do YOU want to go on an adventure? Say '¡Vámonos!' to start!" },
+  ]);
+
+  const messages = funMode ? funMessages : normalMessages;
+  const setMessages = funMode ? setFunMessages : setNormalMessages;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const scrollRef = useRef(null);
@@ -80,7 +93,7 @@ export default function ChatWidget() {
     setError(null);
 
     try {
-      const reply = await sendChatMessage(text, messages.slice(-10));
+      const reply = await sendChatMessage(text, messages.slice(-10), funMode);
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch (err) {
       setError("Couldn't reach the assistant. Please try again.");
@@ -90,29 +103,49 @@ export default function ChatWidget() {
   }
 
   function handleClear() {
-    setMessages([{ role: "assistant", content: "Chat cleared. How can I help?" }]);
+    setMessages([{ 
+      role: "assistant", 
+      content: funMode 
+        ? "¡Vámonos! Let's start a new adventure!"
+        : "Chat cleared. How can I help?" 
+    }]);
   }
 
   const showSuggestions = messages.length === 1 && !isLoading;
 
   return (
-    <div className={theme === "dark" ? "chatwidget-dark" : "chatwidget-light"}>
+    <div className={`${theme === "dark" ? "chatwidget-dark" : "chatwidget-light"} ${funMode ? "chatwidget-fun-mode" : ""}`}>
       {isOpen && (
         <div className="chatwidget-backdrop" onClick={() => setIsOpen(false)}>
           <div className="chatwidget-panel" onClick={(e) => e.stopPropagation()}>
             <div className="chatwidget-panel-texture" />
 
             <div className="chatwidget-header">
+              <div className="chatwidget-header-background"></div>
               <div className="chatwidget-header-identity">
-                <span className="chatwidget-node">
-                  <span className="chatwidget-node-core" />
-                </span>
+                <div className="chatwidget-avatar-container">
+                  <img src="/dora-avatar.jpg" alt="Dora" className="chatwidget-avatar" />
+                </div>
                 <div>
                   <div className="chatwidget-header-title">DORA</div>
                   <div className="chatwidget-header-subtitle">The Explorer</div>
                 </div>
               </div>
               <div className="chatwidget-header-actions">
+                <div className="chatwidget-mode-toggle-wrapper">
+                  <span className="chatwidget-mode-label">Mode:</span>
+                  <div className={`chatwidget-mode-toggle ${funMode ? 'is-fun' : 'is-normal'}`} onClick={() => setFunMode(!funMode)}>
+                    <div className="toggle-option normal">
+                      <span className="toggle-icon">🧭</span>
+                      <span className="toggle-text">Pro</span>
+                    </div>
+                    <div className="toggle-option fun">
+                      <span className="toggle-icon">🎒</span>
+                      <span className="toggle-text">Fun</span>
+                    </div>
+                    <div className="toggle-slider"></div>
+                  </div>
+                </div>
                 <button className="chatwidget-icon-btn" onClick={handleClear} aria-label="Clear chat">
                   <Trash2 size={15} />
                 </button>
@@ -124,13 +157,13 @@ export default function ChatWidget() {
 
             <div className="chatwidget-messages" ref={scrollRef}>
               {messages.map((m, i) => (
-                <ChatBubble key={i} role={m.role} content={m.content} />
+                <ChatBubble key={i} role={m.role} content={m.content} funMode={funMode} />
               ))}
 
               {showSuggestions && (
                 <div className="chatwidget-suggestions">
                   <div className="chatwidget-suggestions-label">Try asking</div>
-                  {SUGGESTIONS.map((s) => (
+                  {(funMode ? FUN_SUGGESTIONS : NORMAL_SUGGESTIONS).map((s) => (
                     <button key={s} className="chatwidget-chip" onClick={() => handleSend(s)}>
                       <span className="chatwidget-chip-dot" />
                       {s}
@@ -150,7 +183,7 @@ export default function ChatWidget() {
               {error && <div className="chatwidget-error">{error}</div>}
             </div>
 
-            <ChatInput onSend={handleSend} disabled={isLoading} />
+            <ChatInput onSend={handleSend} disabled={isLoading} funMode={funMode} />
           </div>
         </div>
       )}

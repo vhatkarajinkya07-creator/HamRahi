@@ -2,7 +2,7 @@ const { getChatReply } = require("../../services/ai.service");
 
 const sendMessage = async (req, res) => {
   try {
-    const { message, history } = req.body;
+    const { message, history, funMode } = req.body;
 
     if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ error: "Message is required." });
@@ -17,7 +17,7 @@ const sendMessage = async (req, res) => {
     role: h.role === "assistant" ? "model" : "user",
     parts: [{ text: h.content }],
     }));
-    const reply = await getChatReply(message.trim(), geminiHistory);
+    const reply = await getChatReply(message.trim(), geminiHistory, funMode);
 
     return res.json({ reply });
   } catch (err) {

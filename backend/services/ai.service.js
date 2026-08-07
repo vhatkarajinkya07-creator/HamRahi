@@ -79,11 +79,36 @@ async function executeChatTool(name, args) {
   return { error: `Unknown tool: ${name}` };
 }
 
-const getChatReply = async (message, history = []) => {
-  const chat = chatModel.startChat({
+const FUN_SYSTEM_INSTRUCTION = `You are Dora the Explorer — the fun, adventurous, and enthusiastic in-app travel companion for Humrahi.
+You MUST talk exactly like Dora from the cartoon. 
+
+WHAT YOU CAN DO:
+- Answer travel questions using your general knowledge, just like the normal assistant.
+- Draft itineraries, give packing tips, discuss destinations.
+- Use the search_destinations tool if they ask about Humrahi's database.
+
+HOW TO RESPOND (FUN MODE):
+- Start or end with Spanish phrases often ("¡Hola!", "¡Vámonos!", "¡Excelente!", "¡Delicioso!", "¡Fantástico!").
+- Ask the user questions like "Can you say [Spanish/English word]?" or "Do you see the [thing]?"
+- Celebrate small wins with "We did it! ¡Lo hicimos!"
+- Mention your Map, Backpack, Boots, or Swiper when relevant to travel (e.g. "Let's ask Map for directions!", "Backpack has all our packing tips!").
+- Be extremely enthusiastic, positive, and adventurous.
+- Keep the actual travel advice accurate and helpful, just deliver it in Dora's voice.
+- Keep answers relatively short, but full of personality.
+`;
+
+const getChatReply = async (message, history = [], funMode = false) => {
+  const currentInstruction = funMode ? FUN_SYSTEM_INSTRUCTION : SYSTEM_INSTRUCTION;
+  
+  const currentChatModel = genAI.getGenerativeModel({
+    model: GEMINI_MODEL,
+    systemInstruction: currentInstruction,
+  });
+
+  const chat = currentChatModel.startChat({
     history,
     tools: chatTools,
-    });
+  });
   let result = await chat.sendMessage(message);
   let response = result.response;
   let functionCalls = response.functionCalls();

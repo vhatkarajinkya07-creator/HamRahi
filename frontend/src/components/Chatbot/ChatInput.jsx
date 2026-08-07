@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 
-export default function ChatInput({ onSend, disabled }) {
+export default function ChatInput({ onSend, disabled, funMode }) {
   const [value, setValue] = useState("");
 
   function handleSubmit() {
@@ -25,7 +25,7 @@ export default function ChatInput({ onSend, disabled }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Ask about destinations, plan a trip..."
+        placeholder={funMode ? "Tell Dora where you wanna go! 🗺️" : "Ask about destinations, plan a trip..."}
         rows={1}
         disabled={disabled}
       />
