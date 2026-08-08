@@ -21,6 +21,11 @@ import PostDetails from "../pages/Community/PostDetails";
 import CreatePost from "../pages/Community/CreatePost";
 import SavedPosts from "../pages/Community/SavedPosts";
 import CommunityProfile from "../pages/Community/CommunityProfile";
+import GroupTrips from "../pages/GroupTrips/GroupTrips";
+import CreateGroupTrip from "../pages/GroupTrips/CreateGroupTrip";
+import JoinGroupTrip from "../pages/GroupTrips/JoinGroupTrip";
+import GroupTripDetail from "../pages/GroupTrips/GroupTripDetail";
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -43,6 +48,12 @@ export default function AppRoutes() {
       <Route path="/community/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
       <Route path="/community/saved" element={<ProtectedRoute><SavedPosts /></ProtectedRoute>} />
       <Route path="/community/profile/:userId" element={<CommunityProfile />} />
+      
+      {/* Group Trips Routes */}
+      <Route path="/group-trips" element={<ProtectedRoute><GroupTrips /></ProtectedRoute>} />
+      <Route path="/group-trips/create" element={<ProtectedRoute><CreateGroupTrip /></ProtectedRoute>} />
+      <Route path="/group-trips/join/:inviteCode?" element={<ProtectedRoute><JoinGroupTrip /></ProtectedRoute>} />
+      <Route path="/group-trips/:id" element={<ProtectedRoute><GroupTripDetail /></ProtectedRoute>} />
     </Routes>
   );
 }
