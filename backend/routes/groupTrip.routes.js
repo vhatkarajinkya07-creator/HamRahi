@@ -10,7 +10,9 @@ const {
   addPoll,
   votePoll,
   addItineraryActivity,
-  getInviteDetails
+  getInviteDetails,
+  updateGroupTrip,
+  updateMemberTags
 } = require('../controllers/groupTrip.controller');
 
 const router = express.Router();
@@ -19,10 +21,14 @@ const router = express.Router();
 router.post('/', auth, createGroupTrip);
 router.get('/', auth, getGroupTrips);
 router.get('/:id', auth, getGroupTripById);
+router.put('/:id', auth, updateGroupTrip);
 
 // Invite routes
 router.get('/invite/:inviteCode', auth, getInviteDetails);
 router.post('/join', auth, joinWithInviteCode);
+
+// Members
+router.put('/:id/members/:memberId/tags', auth, updateMemberTags);
 
 // Location
 router.post('/:id/location', auth, updateLocation);

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
 
-export default function GroupItinerary({ trip, onUpdate }) {
+export default function GroupItinerary({ trip, onUpdate, isOrganizer }) {
   const [selectedDay, setSelectedDay] = useState(0); // 0-indexed for the array
   const [addingActivity, setAddingActivity] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
   
   const [activityForm, setActivityForm] = useState({
     time: '',
@@ -33,6 +34,43 @@ export default function GroupItinerary({ trip, onUpdate }) {
     }
   };
 
+  const handleGenerateAI = async () => {
+    if (!confirm('This will overwrite the current itinerary with AI suggestions. Proceed?')) return;
+    
+    setGenerating(true);
+    try {
+      const payload = {
+        placeId: trip.placeId || 'dummy_place_id',
+        destinationName: trip.destination,
+        destinationCoordinates: trip.destinationCoordinates,
+        startingPoint: trip.startLocation?.name || '',
+        startingCoordinates: trip.startLocation,
+        days: trip.daysCount || trip.days?.length || 1,
+        budget: 'medium',
+        travelStyle: 'friends',
+        interests: trip.travelPreferences || [],
+      };
+      
+      const { data } = await api.post("/itinerary/generate", payload);
+      
+      if (data && data.days) {
+        const newDays = data.days.map((d, i) => ({
+          day: i + 1,
+          title: d.title || `Day ${i + 1}`,
+          activities: d.activities || []
+        }));
+        
+        await api.put(`/group-trips/${trip._id}`, { days: newDays });
+        onUpdate();
+      }
+    } catch (err) {
+      console.error('Failed to generate AI itinerary', err);
+      alert('Failed to generate itinerary. Please try again.');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const currentDay = trip.days?.[selectedDay];
 
   return (
@@ -49,6 +87,16 @@ export default function GroupItinerary({ trip, onUpdate }) {
             Day {day.day}
           </button>
         ))}
+        {isOrganizer && (
+          <button 
+            onClick={handleGenerateAI}
+            disabled={generating}
+            className="mt-2 px-6 py-4 rounded-2xl font-black text-sm border-2 border-dashed border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--theme-primary)] hover:text-[var(--theme-primary)] transition-all flex items-center justify-center gap-2"
+          >
+            {generating ? <i className="pi pi-spin pi-spinner" /> : <i className="pi pi-sparkles" />}
+            {generating ? 'Generating...' : 'AI Generate'}
+          </button>
+        )}
       </div>
 
       {/* Main Itinerary Content */}

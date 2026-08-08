@@ -79,7 +79,7 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Amount (₹)</label>
-                <input type="number" required min="1" value={expenseForm.amount} onChange={e => setExpenseForm({...expenseForm, amount: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-3 focus:outline-none" />
+                <input type="number" required min="1" value={expenseForm.amount} onChange={e => setExpenseForm({...expenseForm, amount: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-3 focus:outline-none" placeholder="0" />
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Category</label>

@@ -48,6 +48,12 @@ const groupMemberSchema = new mongoose.Schema({
   preferences: {
     type: [String],
     default: []
+  },
+
+  // Organizer assigned tags/roles (e.g., Driver, Photographer)
+  tags: {
+    type: [String],
+    default: []
   }
 }, { timestamps: true });
 

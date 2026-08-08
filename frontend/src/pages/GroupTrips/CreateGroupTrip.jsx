@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
+import LocationInput from '../Itinerary/Locationinput';
 
 export default function CreateGroupTrip() {
   const navigate = useNavigate();
@@ -9,20 +10,21 @@ export default function CreateGroupTrip() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const [startLocation, setStartLocation] = useState(null);
+  const [destinationLocation, setDestinationLocation] = useState(null);
+
   const [formData, setFormData] = useState({
     name: '',
-    destination: '',
-    placeId: 'dummy_place_id', // Would come from Google Places API ideally
     startDate: '',
     endDate: '',
     maxMembers: 10,
-    estimatedBudget: 0,
+    estimatedBudget: '',
     budgetBreakdown: {
-      accommodation: 0,
-      food: 0,
-      transport: 0,
-      activities: 0,
-      miscellaneous: 0
+      accommodation: '',
+      food: '',
+      transport: '',
+      activities: '',
+      miscellaneous: ''
     },
     travelPreferences: [],
     daysCount: 0
@@ -40,6 +42,10 @@ export default function CreateGroupTrip() {
     return Math.ceil((e - s) / (1000 * 60 * 60 * 24)) + 1;
   };
 
+  const calculateTotalBudget = (breakdown) => {
+    return Object.values(breakdown).reduce((a, b) => Number(a || 0) + Number(b || 0), 0);
+  };
+
   const handleCreate = async () => {
     setLoading(true);
     setError('');
@@ -47,6 +53,11 @@ export default function CreateGroupTrip() {
       const days = calculateDaysCount(formData.startDate, formData.endDate);
       const dataToSubmit = {
         ...formData,
+        estimatedBudget: calculateTotalBudget(formData.budgetBreakdown),
+        destination: destinationLocation?.name || 'Unknown',
+        placeId: destinationLocation?.placeId || 'dummy_place_id',
+        startLocation: startLocation ? { lat: startLocation.lat, lng: startLocation.lng, name: startLocation.name } : null,
+        destinationCoordinates: destinationLocation ? { lat: destinationLocation.lat, lng: destinationLocation.lng } : null,
         daysCount: days > 0 ? days : 1,
         heroImage: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
         days: Array.from({length: days > 0 ? days : 1}).map((_, i) => ({ day: i+1, title: `Day ${i+1}`, activities: [] }))
@@ -70,10 +81,6 @@ export default function CreateGroupTrip() {
     });
   };
 
-  const calculateTotalBudget = (breakdown) => {
-    return Object.values(breakdown).reduce((a, b) => Number(a) + Number(b), 0);
-  };
-
   return (
     <div className="min-h-screen pt-28 pb-32 px-4 max-w-3xl mx-auto bg-[var(--bg-base)] text-[var(--text-primary)] font-sans">
       <div className="mb-8">
@@ -93,17 +100,35 @@ export default function CreateGroupTrip() {
 
         <AnimatePresence mode="wait">
           {step === 1 && (
-            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
+            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6 relative">
               <h2 className="text-2xl font-black mb-6">The Basics</h2>
+              
               <div>
                 <label className="block text-sm font-bold mb-2">Trip Name</label>
-                <input type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-4 font-bold focus:border-[var(--theme-primary)] focus:outline-none" placeholder="e.g. Manali Escape" />
+                <input type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-4 font-bold focus:border-[var(--theme-primary)] focus:outline-none relative z-[5]" placeholder="e.g. Manali Escape" />
               </div>
-              <div>
-                <label className="block text-sm font-bold mb-2">Destination</label>
-                <input type="text" value={formData.destination} onChange={e => setFormData({...formData, destination: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-4 font-bold focus:border-[var(--theme-primary)] focus:outline-none" placeholder="e.g. Manali, India" />
+              
+              <div className="relative z-[4]">
+                <LocationInput
+                  value={startLocation}
+                  onChange={setStartLocation}
+                  label="Starting Point (Optional)"
+                  placeholder="Where are you starting from?"
+                  icon="pi-send"
+                />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+
+              <div className="relative z-[3]">
+                <LocationInput
+                  value={destinationLocation}
+                  onChange={setDestinationLocation}
+                  label="Destination"
+                  placeholder="Where is the group going?"
+                  icon="pi-map-marker"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 relative z-[2]">
                 <div>
                   <label className="block text-sm font-bold mb-2">Start Date</label>
                   <input type="date" value={formData.startDate} onChange={e => setFormData({...formData, startDate: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-4 font-bold focus:border-[var(--theme-primary)] focus:outline-none" />
@@ -113,7 +138,10 @@ export default function CreateGroupTrip() {
                   <input type="date" value={formData.endDate} onChange={e => setFormData({...formData, endDate: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-4 font-bold focus:border-[var(--theme-primary)] focus:outline-none" />
                 </div>
               </div>
-              <button onClick={handleNext} disabled={!formData.name || !formData.destination || !formData.startDate} className="w-full py-4 mt-4 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl font-black uppercase tracking-wider disabled:opacity-50">Next Step</button>
+              
+              <div className="relative z-[1] mt-4">
+                <button onClick={handleNext} disabled={!formData.name || !destinationLocation || !formData.startDate} className="w-full py-4 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl font-black uppercase tracking-wider disabled:opacity-50">Next Step</button>
+              </div>
             </motion.div>
           )}
 
@@ -129,9 +157,9 @@ export default function CreateGroupTrip() {
                   <div className="relative w-2/3">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-[var(--text-secondary)]">₹</span>
                     <input type="number" min="0" value={formData.budgetBreakdown[category]} onChange={e => {
-                      const newBreakdown = { ...formData.budgetBreakdown, [category]: Number(e.target.value) };
+                      const newBreakdown = { ...formData.budgetBreakdown, [category]: e.target.value };
                       setFormData({...formData, budgetBreakdown: newBreakdown, estimatedBudget: calculateTotalBudget(newBreakdown)});
-                    }} className="w-full pl-8 bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-3 font-bold focus:border-[var(--theme-primary)] focus:outline-none" />
+                    }} className="w-full pl-8 bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-3 font-bold focus:border-[var(--theme-primary)] focus:outline-none" placeholder="0" />
                   </div>
                 </div>
               ))}
@@ -172,8 +200,8 @@ export default function CreateGroupTrip() {
               <div className="bg-[var(--bg-base)] p-4 rounded-xl border border-[var(--border-subtle)] space-y-2">
                 <h4 className="font-bold">Summary</h4>
                 <p className="text-sm text-[var(--text-secondary)]">Trip: {formData.name}</p>
-                <p className="text-sm text-[var(--text-secondary)]">Destination: {formData.destination}</p>
-                <p className="text-sm text-[var(--text-secondary)]">Budget: ₹{formData.estimatedBudget.toLocaleString()}</p>
+                <p className="text-sm text-[var(--text-secondary)]">Destination: {destinationLocation?.name}</p>
+                <p className="text-sm text-[var(--text-secondary)]">Budget: ₹{calculateTotalBudget(formData.budgetBreakdown).toLocaleString()}</p>
                 <p className="text-sm text-[var(--text-secondary)]">Preferences: {formData.travelPreferences.join(', ') || 'None'}</p>
               </div>
 

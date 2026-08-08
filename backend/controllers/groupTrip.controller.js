@@ -50,6 +50,29 @@ exports.getGroupTrips = async (req, res) => {
     const memberships = await GroupMember.find({ user: userId }).populate('groupTrip');
     const trips = memberships.map(m => m.groupTrip).filter(t => t != null);
     
+    // Dynamically update status if dates have passed
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    
+    for (let trip of trips) {
+       const start = new Date(trip.startDate);
+       const end = new Date(trip.endDate);
+       let newStatus = trip.status;
+       
+       if (today >= start && today <= end) {
+          newStatus = 'active';
+       } else if (today < start) {
+          newStatus = 'upcoming';
+       } else if (today > end) {
+          newStatus = 'completed';
+       }
+       
+       if (newStatus !== trip.status) {
+          trip.status = newStatus;
+          await GroupTrip.findByIdAndUpdate(trip._id, { status: newStatus });
+       }
+    }
+    
     res.status(200).json({ success: true, trips });
   } catch (error) {
     console.error("Get Group Trips Error:", error);
@@ -71,7 +94,7 @@ exports.getGroupTripById = async (req, res) => {
     const trip = await GroupTrip.findById(tripId)
       .populate({
         path: 'members',
-        populate: { path: 'user', select: 'name username profilePicture' }
+        populate: { path: 'user', select: 'name username profilePicture badgesCount location country' }
       })
       .populate('organizer', 'name username profilePicture')
       .populate('checklist.assignedTo', 'name')
@@ -79,6 +102,26 @@ exports.getGroupTripById = async (req, res) => {
 
     if (!trip) {
       return res.status(404).json({ success: false, message: "Trip not found" });
+    }
+
+    // Dynamic status check
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const start = new Date(trip.startDate);
+    const end = new Date(trip.endDate);
+    
+    let computedStatus = trip.status;
+    if (today >= start && today <= end) {
+       computedStatus = 'active';
+    } else if (today < start) {
+       computedStatus = 'upcoming';
+    } else if (today > end) {
+       computedStatus = 'completed';
+    }
+
+    if (computedStatus !== trip.status) {
+       trip.status = computedStatus;
+       await trip.save();
     }
 
     // Get expenses and polls
@@ -280,5 +323,51 @@ exports.addItineraryActivity = async (req, res) => {
         res.status(200).json({ success: true, trip });
     } catch(err) {
         res.status(500).json({ success: false, message: "Error adding activity" });
+    }
+};
+exports.updateGroupTrip = async (req, res) => {
+    try {
+        const tripId = req.params.id;
+        const userId = req.user.id;
+        const updates = req.body;
+        
+        // Ensure user is the organizer
+        const member = await GroupMember.findOne({ groupTrip: tripId, user: userId });
+        if(!member || member.role !== 'Organizer') {
+            return res.status(403).json({ success: false, message: "Only the organizer can update the trip" });
+        }
+        
+        const trip = await GroupTrip.findByIdAndUpdate(tripId, { $set: updates }, { new: true });
+        res.status(200).json({ success: true, trip });
+    } catch(err) {
+        res.status(500).json({ success: false, message: "Error updating trip" });
+    }
+};
+
+exports.updateMemberTags = async (req, res) => {
+    try {
+        const { id, memberId } = req.params;
+        const { tags } = req.body;
+        const userId = req.user.id;
+        
+        // Ensure user is the organizer of the trip
+        const isOrganizer = await GroupMember.findOne({ groupTrip: id, user: userId, role: 'Organizer' });
+        if(!isOrganizer) {
+            return res.status(403).json({ success: false, message: "Only the organizer can add tags" });
+        }
+        
+        const member = await GroupMember.findByIdAndUpdate(
+            memberId,
+            { $set: { tags: tags || [] } },
+            { new: true }
+        ).populate('user', 'name username profilePicture');
+        
+        if (!member) {
+            return res.status(404).json({ success: false, message: "Member not found" });
+        }
+        
+        res.status(200).json({ success: true, member });
+    } catch(err) {
+        res.status(500).json({ success: false, message: "Error updating tags" });
     }
 };

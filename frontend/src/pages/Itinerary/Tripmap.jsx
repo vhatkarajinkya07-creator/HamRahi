@@ -30,24 +30,68 @@ const icons = {
   default: createIcon('red')
 };
 
-function MapBounds({ start, destination, pois }) {
+const createMemberIcon = (member) => {
+  const imgUrl = member.user?.profilePicture?.url;
+  const initial = member.user?.name?.charAt(0) || 'U';
+  const html = `
+    <div style="
+      width: 40px; height: 40px; border-radius: 50%; 
+      background-color: var(--theme-primary); color: white;
+      border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; overflow: hidden; font-family: sans-serif;
+    ">
+      ${imgUrl ? `<img src="${imgUrl}" style="width: 100%; height: 100%; object-fit: cover;" />` : initial}
+    </div>
+  `;
+  return L.divIcon({
+    html,
+    className: 'custom-member-icon',
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -40]
+  });
+};
+
+function MapBounds({ start, destination, pois, status, groupmates }) {
   const map = useMap();
+  const [animated, setAnimated] = useState(false);
   
   useEffect(() => {
+    // If we have both, it's upcoming, and we haven't animated yet
+    if (status === 'upcoming' && start && destination && !animated && (!pois || pois.length === 0)) {
+      map.setView([start.lat, start.lng], 13);
+      setAnimated(true);
+      const timer = setTimeout(() => {
+        map.flyTo([destination.lat, destination.lng], 12, { duration: 3.5 });
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+
     if (pois && pois.length > 0) {
-       // Fit bounds to POIs if they exist
        const bounds = L.latLngBounds(pois.map(p => [p.lat, p.lon]));
        if (destination) bounds.extend([destination.lat, destination.lng]);
        map.fitBounds(bounds, { padding: [50, 50] });
-    } else if (start && destination) {
+    } else if (status === 'active' && destination) {
+       // Fit bounds to destination and active groupmates
+       const bounds = L.latLngBounds([destination.lat, destination.lng], [destination.lat, destination.lng]);
+       if (groupmates && groupmates.length > 0) {
+         groupmates.forEach(m => {
+           if (m.lastLocation?.lat && m.lastLocation?.lng) {
+             bounds.extend([m.lastLocation.lat, m.lastLocation.lng]);
+           }
+         });
+       }
+       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+    } else if (start && destination && (status !== 'upcoming' || animated)) {
       const bounds = L.latLngBounds([start.lat, start.lng], [destination.lat, destination.lng]);
       map.fitBounds(bounds, { padding: [50, 50] });
-    } else if (start) {
+    } else if (start && (status !== 'upcoming' || animated)) {
       map.setView([start.lat, start.lng], 10);
-    } else if (destination) {
+    } else if (destination && (status !== 'upcoming' || animated)) {
       map.setView([destination.lat, destination.lng], 13);
     }
-  }, [map, start, destination, pois]);
+  }, [map, start, destination, pois, status, animated, groupmates]);
   
   return null;
 }
@@ -62,13 +106,38 @@ function FocusPoi({ coords }) {
   return null;
 }
 
-export default function TripMap({ start, destination }) {
+export default function TripMap({ start, destination, status, groupmates }) {
   const defaultCenter = [20, 0];
   const [activeCategory, setActiveCategory] = useState(null);
   const [pois, setPois] = useState([]);
   const [loading, setLoading] = useState(false);
   const [focusedPoi, setFocusedPoi] = useState(null);
   const [viewMode, setViewMode] = useState('map'); // 'map' or 'list'
+  const [routeCoords, setRouteCoords] = useState([]);
+
+  // Fetch real route from OSRM
+  useEffect(() => {
+    if (start && destination && start.lat && start.lng && destination.lat && destination.lng) {
+      const fetchRoute = async () => {
+        try {
+          const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson`);
+          const data = await res.json();
+          if (data.routes && data.routes.length > 0) {
+            const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+            setRouteCoords(coords);
+          } else {
+            setRouteCoords([[start.lat, start.lng], [destination.lat, destination.lng]]);
+          }
+        } catch (err) {
+          console.error("Failed to fetch route", err);
+          setRouteCoords([[start.lat, start.lng], [destination.lat, destination.lng]]);
+        }
+      };
+      fetchRoute();
+    } else {
+      setRouteCoords([]);
+    }
+  }, [start, destination]);
 
   useEffect(() => {
     setFocusedPoi(null);
@@ -78,6 +147,11 @@ export default function TripMap({ start, destination }) {
     }
 
     const fetchPOIs = async () => {
+      if (!destination.lat || !destination.lng) {
+        console.warn("Invalid destination coordinates for POI fetch");
+        return;
+      }
+      
       setLoading(true);
       try {
         let tagQuery = "";
@@ -97,8 +171,20 @@ export default function TripMap({ start, destination }) {
           method: "POST",
           body: query
         });
-        const data = await res.json();
-        const results = data.elements
+        
+        if (!res.ok) {
+          throw new Error(`Overpass API responded with status: ${res.status}`);
+        }
+        
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (err) {
+          throw new Error("Failed to parse Overpass response as JSON");
+        }
+        
+        const results = (data.elements || [])
           .filter(e => e.tags && e.tags.name)
           .map(e => ({
             id: e.id,
@@ -252,17 +338,31 @@ export default function TripMap({ start, destination }) {
           </Marker>
         ))}
 
-        {start && destination && (
+        {status !== 'active' && routeCoords.length > 0 && (
           <Polyline 
-            positions={[[start.lat, start.lng], [destination.lat, destination.lng]]}
+            positions={routeCoords}
             color="var(--theme-primary)"
-            weight={3}
-            dashArray="8, 8"
+            weight={4}
             opacity={0.8}
+            dashArray="10, 10" // Make it dashed just to be clear it's the full route
           />
         )}
+
+        {/* Render Groupmates if active */}
+        {status === 'active' && groupmates && groupmates.map(member => (
+          <Marker 
+            key={member.user?._id || Math.random()} 
+            position={[member.lastLocation.lat, member.lastLocation.lng]} 
+            icon={createMemberIcon(member)}
+            zIndexOffset={1000}
+          >
+            <Tooltip direction="top" offset={[0, -40]} opacity={1} permanent className="font-sans font-bold text-[10px] bg-black text-white border-none shadow-xl rounded-lg px-3 py-1.5 backdrop-blur-md">
+              {member.user?.name}
+            </Tooltip>
+          </Marker>
+        ))}
         
-        <MapBounds start={start} destination={destination} pois={pois} />
+        <MapBounds start={start} destination={destination} pois={pois} status={status} groupmates={groupmates} />
         <FocusPoi coords={focusedPoi} />
       </MapContainer>
 

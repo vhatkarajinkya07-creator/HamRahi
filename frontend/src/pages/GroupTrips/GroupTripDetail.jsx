@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 // Components
 import GroupOverview from '../../components/GroupTrip/GroupOverview';
@@ -14,6 +15,8 @@ import GroupMembers from '../../components/GroupTrip/GroupMembers';
 export default function GroupTripDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  
   const [trip, setTrip] = useState(null);
   const [expenses, setExpenses] = useState([]);
   const [polls, setPolls] = useState([]);
@@ -59,6 +62,8 @@ export default function GroupTripDetail() {
     );
   }
 
+  const isOrganizer = user && (trip.organizer._id === user._id || trip.organizer === user._id);
+
   const tabs = [
     { id: 'overview', icon: 'pi-home', label: 'Overview' },
     { id: 'itinerary', icon: 'pi-list', label: 'Itinerary' },
@@ -70,12 +75,12 @@ export default function GroupTripDetail() {
 
   const renderTabContent = () => {
     switch (activeTab) {
-      case 'overview': return <GroupOverview trip={trip} expenses={expenses} />;
-      case 'itinerary': return <GroupItinerary trip={trip} onUpdate={fetchTripDetails} />;
+      case 'overview': return <GroupOverview trip={trip} expenses={expenses} isOrganizer={isOrganizer} onUpdate={fetchTripDetails} />;
+      case 'itinerary': return <GroupItinerary trip={trip} onUpdate={fetchTripDetails} isOrganizer={isOrganizer} />;
       case 'map': return <GroupMap trip={trip} />;
       case 'expenses': return <GroupExpenses trip={trip} expenses={expenses} onUpdate={fetchTripDetails} />;
       case 'polls': return <GroupPolls trip={trip} polls={polls} onUpdate={fetchTripDetails} />;
-      case 'members': return <GroupMembers trip={trip} onUpdate={fetchTripDetails} />;
+      case 'members': return <GroupMembers trip={trip} onUpdate={fetchTripDetails} isOrganizer={isOrganizer} />;
       default: return null;
     }
   };

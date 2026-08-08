@@ -11,16 +11,37 @@ export default function GroupMap({ trip }) {
     );
   }
 
+  const activeMembers = trip.members?.filter(m => m.locationSharingEnabled && m.lastLocation?.lat && m.lastLocation?.lng) || [];
+
+  // Dynamically compute status as a fallback to ensure map logic is flawless
+  let computedStatus = trip.status;
+  if (trip.startDate && trip.endDate) {
+    // Get local YYYY-MM-DD string
+    const now = new Date();
+    const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    
+    if (todayStr >= trip.startDate && todayStr <= trip.endDate) {
+      computedStatus = 'active';
+    } else if (todayStr < trip.startDate) {
+      computedStatus = 'upcoming';
+    } else if (todayStr > trip.endDate) {
+      computedStatus = 'completed';
+    }
+  }
+
   return (
-    <div className="h-[600px] w-full relative z-0">
+    <div className="h-[600px] w-full relative z-0 flex flex-col">
+      {/* Remove me later: Debug indicator to verify hot-reload */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-black/80 text-white px-4 py-2 rounded-full font-bold text-xs pointer-events-none border border-white/20">
+        Status: {computedStatus} | {trip.startDate} to {trip.endDate}
+      </div>
+      
       <TripMap 
         start={trip.startLocation} 
         destination={{ ...trip.destinationCoordinates, name: trip.destination }} 
+        status={computedStatus}
+        groupmates={activeMembers}
       />
-      {/* 
-        Ideally, we would pass 'members' down to TripMap or render them here. 
-        For now, reusing the existing TripMap for hotels/restaurants works perfectly.
-      */}
     </div>
   );
 }

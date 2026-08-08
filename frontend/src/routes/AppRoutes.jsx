@@ -52,7 +52,7 @@ export default function AppRoutes() {
       {/* Group Trips Routes */}
       <Route path="/group-trips" element={<ProtectedRoute><GroupTrips /></ProtectedRoute>} />
       <Route path="/group-trips/create" element={<ProtectedRoute><CreateGroupTrip /></ProtectedRoute>} />
-      <Route path="/group-trips/join/:inviteCode" element={<ProtectedRoute><JoinGroupTrip /></ProtectedRoute>} />
+      <Route path="/group-trips/join/:inviteCode?" element={<ProtectedRoute><JoinGroupTrip /></ProtectedRoute>} />
       <Route path="/group-trips/:id" element={<ProtectedRoute><GroupTripDetail /></ProtectedRoute>} />
     </Routes>
   );
