@@ -248,14 +248,14 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] flex items-center justify-center">
+      <div className="min-h-screen bg-transparent text-[var(--text-primary)] flex items-center justify-center">
         <i className="pi pi-spin pi-compass text-6xl opacity-50" />
       </div>
     );
   }
 
   return (
-    <section className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] pt-28 pb-32 font-sans overflow-x-hidden">
+    <section className="min-h-screen bg-transparent text-[var(--text-primary)] pt-28 pb-32 font-sans overflow-x-hidden">
       <div className="max-w-[1200px] mx-auto px-4 md:px-8">
         
         {/* Header Section */}
@@ -300,7 +300,7 @@ export default function Dashboard() {
             {activeTab === "upcoming" && (
               <div className="grid gap-6 md:grid-cols-2">
                 {upcomingTrips.length === 0 ? (
-                  <div className="md:col-span-2 py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                  <div className="md:col-span-2 py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl shadow-sm">
                     <i className="pi pi-calendar-plus text-5xl opacity-30 mb-4 block" />
                     <h3 className="text-xl font-bold mb-2">No upcoming trips</h3>
                     <p className="text-[var(--text-secondary)] text-sm mb-6 max-w-sm mx-auto">Generate a personalized itinerary and save it to your dashboard.</p>
@@ -308,7 +308,7 @@ export default function Dashboard() {
                   </div>
                 ) : (
                   upcomingTrips.map((trip) => (
-                    <div key={trip._id} className="p-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-6 hover:shadow-lg transition-shadow">
+                    <div key={trip._id} className="p-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl flex flex-col gap-6 hover:shadow-lg transition-shadow">
                       <img src={trip.heroImage} alt={trip.destination} className="w-full h-48 object-cover rounded-2xl border border-[var(--border-subtle)]" />
                       <div>
                         <div className="flex justify-between items-start mb-2">
@@ -335,7 +335,7 @@ export default function Dashboard() {
             {activeTab === "active" && (
               <div className="space-y-12">
                 {activeTrips.length === 0 ? (
-                  <div className="py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                  <div className="py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl shadow-sm">
                     <i className="pi pi-compass text-5xl opacity-30 mb-4 block" />
                     <h3 className="text-xl font-bold mb-2">No active journeys</h3>
                     <p className="text-[var(--text-secondary)] text-sm">Start an upcoming trip to unlock the live travel journal.</p>
@@ -443,7 +443,7 @@ export default function Dashboard() {
                             const isEditing = editingDay === dayNumber;
 
                             return (
-                              <div key={dayNumber} className="bg-[var(--bg-surface)] p-6 md:p-8 rounded-[32px] border border-[var(--border-subtle)] shadow-sm">
+                              <div key={dayNumber} className="bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 md:p-8 rounded-[32px] border border-[var(--border-subtle)] shadow-sm">
                                 <div className="flex justify-between items-center mb-6">
                                   <div>
                                     <h4 className="text-2xl font-black">Day {dayNumber}</h4>
@@ -559,28 +559,19 @@ export default function Dashboard() {
 
             {/* ── COMPLETED ─────────────────────────────────────────────── */}
             {activeTab === "completed" && (
-              <div>
-                {selectedCompletedTrip ? (
-                  /* ═══ COMPLETED TRIP DIARY VIEWER (READ-ONLY) ═══ */
-                  <div className="flex flex-col gap-16">
-
-                    {/* Back Button */}
-                    <button
-                      onClick={() => { setSelectedCompletedTrip(null); setCompletedSelectedDay(1); }}
-                      className="self-start flex items-center gap-2 text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors group"
-                    >
-                      <i className="pi pi-arrow-left transition-transform group-hover:-translate-x-1" />
-                      Back to Completed Trips
-                    </button>
-
-                    {/* Hero Banner */}
-                    <div className="relative w-full h-[400px] md:h-[500px] rounded-[32px] overflow-hidden border border-[var(--border-subtle)] shadow-xl">
-                      <img src={selectedCompletedTrip.heroImage} className="absolute inset-0 w-full h-full object-cover" alt="Trip" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                      <div className="absolute top-6 right-6">
-                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-black uppercase tracking-widest backdrop-blur-md">
-                          <i className="pi pi-check-circle" /> Trip Completed
-                        </span>
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {completedTrips.length === 0 ? (
+                  <div className="md:col-span-2 lg:col-span-3 py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl shadow-sm">
+                    <i className="pi pi-check-circle text-5xl opacity-30 mb-4 block" />
+                    <h3 className="text-xl font-bold mb-2">No completed trips</h3>
+                    <p className="text-[var(--text-secondary)] text-sm">Mark an active trip as completed to view it here.</p>
+                  </div>
+                ) : (
+                  completedTrips.map((trip) => (
+                    <div key={trip._id} className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl overflow-hidden group shadow-sm">
+                      <div className="h-48 relative">
+                        <img src={trip.heroImage} className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" alt="Past Trip" />
+                        <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md px-3 py-1 rounded-lg border border-white/10 text-white text-[10px] font-black uppercase tracking-widest">Archived</div>
                       </div>
                       <div className="absolute bottom-8 left-8 right-8">
                         <h2 className="text-5xl md:text-7xl font-black text-white leading-none mb-3">{selectedCompletedTrip.name}</h2>
