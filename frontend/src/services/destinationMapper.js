@@ -111,8 +111,8 @@ export function mapDestinationSummary(destination) {
       destination.description ||
       fallback?.description ||
       `${title} brings culture, food, weather, nearby places, and trip planning into one simple view.`,
-    rating: destination.stats?.rating || fallback?.rating || 4.7,
-    reviews: destination.stats?.reviewCount || fallback?.reviews || 0,
+    rating: destination.stats?.reviewCount > 0 ? destination.stats.rating : "New",
+    reviews: destination.stats?.reviewCount || 0,
     lat: Number(coordinates.latitude ?? fallback?.lat ?? 0),
     lon: Number(coordinates.longitude ?? fallback?.lon ?? 0),
     themeCategory: fallback?.themeCategory || pickTheme(tags, title),
@@ -149,7 +149,7 @@ export function mapDestinationDetails(destination) {
     country: basic.location?.country || summary.country || basic.subtitle,
     tagline: basic.tagline || summary.tagline,
     description: hero.description || summary.description,
-    rating: stats.rating || summary.rating,
+    rating: stats.reviewCount > 0 ? stats.rating : summary.rating,
     reviews: stats.reviewCount || summary.reviews,
     tags: basic.tags?.length ? basic.tags : summary.tags,
     heroImage: hero.heroImage || summary.heroImage,
