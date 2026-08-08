@@ -1,0 +1,129 @@
+/* InfiniteTravelBackground.css */
+
+.infinite-travel-bg-container {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  /* Depth/Perspective setup */
+  perspective: 1200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Prevent interaction since it's just a background */
+  pointer-events: none; 
+}
+
+.infinite-travel-grid {
+  display: flex;
+  gap: 1.5rem;
+  /* Make the grid much larger than the screen to cover edges when rotated */
+  width: 150vw; 
+  height: 200vh;
+  /* The 3D rotation! Tilting it back along X, and slightly along Z */
+  transform: rotateX(25deg) rotateZ(-15deg) scale(1.1);
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  justify-content: center;
+  align-items: flex-start; /* Start from top so translateY(-50%) works properly */
+}
+
+/* 
+  We use GPU-accelerated transforms for smooth scrolling 
+  Will-change hints the browser to promote this to a separate layer
+*/
+.infinite-travel-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  /* Fixed width for columns */
+  width: min(300px, 20vw);
+  will-change: transform;
+}
+
+/* Keyframes for the infinite seamless scroll */
+@keyframes scrollUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); } 
+}
+
+@keyframes scrollDown {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+
+.infinite-travel-column[data-direction="up"] {
+  animation: scrollUp 40s linear infinite;
+}
+
+.infinite-travel-column[data-direction="down"] {
+  animation: scrollDown 40s linear infinite;
+}
+
+/* Speeds */
+.infinite-travel-column[data-speed="slow"] { animation-duration: 70s; }
+.infinite-travel-column[data-speed="medium"] { animation-duration: 50s; }
+.infinite-travel-column[data-speed="fast"] { animation-duration: 40s; }
+
+/* Image cards */
+.infinite-travel-card {
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  /* A nice box shadow that responds to themes via rgba */
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  background-color: var(--bg-surface);
+}
+
+.infinite-travel-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Staggered heights to create a dynamic masonry-like feel */
+.card-h-short { height: 250px; }
+.card-h-medium { height: 350px; }
+.card-h-tall { height: 480px; }
+
+/* The overlay smooths out the edges and makes sure the text on the page remains readable */
+.infinite-travel-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Radial gradient from transparent in center to the theme background color on edges */
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    var(--bg-body) 80%,
+    var(--bg-body) 100%
+  );
+  z-index: 1;
+}
+
+/* For dark mode, we might want a slightly stronger shadow or glow, but the current shadow is subtle enough.
+   In light mode, it might need to be lighter. This is handled gracefully by the opacity of black in box-shadow. */
+
+/* Reduced motion fallback: pause all animations */
+@media (prefers-reduced-motion: reduce) {
+  .infinite-travel-column {
+    animation-play-state: paused !important;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .infinite-travel-grid {
+    width: 200vw; /* Need more width coverage on mobile */
+    transform: rotateX(20deg) rotateZ(-10deg) scale(1.1);
+  }
+  .infinite-travel-column {
+    width: 150px;
+    gap: 1rem;
+  }
+  .card-h-short { height: 160px; }
+  .card-h-medium { height: 220px; }
+  .card-h-tall { height: 300px; }
+}
