@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import UserCard from '../UserCard/UserCard';
+import { useAuth } from '../../context/AuthContext';
 
 export default function GroupMembers({ trip, onUpdate, isOrganizer }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  
   const [sharingLocation, setSharingLocation] = useState(false);
   const [loading, setLoading] = useState(false);
   
@@ -12,6 +15,15 @@ export default function GroupMembers({ trip, onUpdate, isOrganizer }) {
   const [maxMembersInput, setMaxMembersInput] = useState(trip.maxMembers || 10);
   const [updating, setUpdating] = useState(false);
   const [tagInputs, setTagInputs] = useState({});
+
+  useEffect(() => {
+    if (trip && user) {
+      const myMemberDoc = trip.members?.find(m => (m.user?._id || m.user) === user._id);
+      if (myMemberDoc) {
+        setSharingLocation(myMemberDoc.locationSharingEnabled || false);
+      }
+    }
+  }, [trip, user]);
 
   const handleAddTag = async (memberId, currentTags, newTag) => {
     if (!newTag || !newTag.trim() || currentTags.includes(newTag.trim())) return;

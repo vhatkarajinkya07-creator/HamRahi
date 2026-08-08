@@ -239,12 +239,10 @@ exports.addExpense = async (req, res) => {
         if (expense.splitType === 'Equal') {
             const splitAmount = expense.amount / expense.participants.length;
             for (let pid of expense.participants) {
-                if (pid.toString() !== expense.paidBy.toString()) {
-                    await GroupMember.findOneAndUpdate(
-                        { groupTrip: tripId, user: pid },
-                        { $inc: { amountOwed: splitAmount } }
-                    );
-                }
+                await GroupMember.findOneAndUpdate(
+                    { groupTrip: tripId, user: pid },
+                    { $inc: { amountOwed: splitAmount } }
+                );
             }
             await GroupMember.findOneAndUpdate(
                 { groupTrip: tripId, user: expense.paidBy },
@@ -301,6 +299,35 @@ exports.votePoll = async (req, res) => {
         res.status(200).json({ success: true, poll });
     } catch(err) {
         res.status(500).json({ success: false, message: "Error voting" });
+    }
+};
+
+exports.settleExpenses = async (req, res) => {
+    try {
+        const tripId = req.params.id;
+        const userId = req.user.id;
+        
+        // Verify organizer
+        const member = await GroupMember.findOne({ groupTrip: tripId, user: userId });
+        if(!member || member.role !== 'Organizer') {
+            return res.status(403).json({ success: false, message: "Only the organizer can settle expenses" });
+        }
+        
+        // Reset balances for all members in the trip
+        await GroupMember.updateMany(
+            { groupTrip: tripId },
+            { $set: { amountPaid: 0, amountOwed: 0 } }
+        );
+        
+        // Mark all expenses as settled
+        await GroupExpense.updateMany(
+            { groupTrip: tripId },
+            { $set: { settledStatus: true } }
+        );
+        
+        res.status(200).json({ success: true, message: "Expenses settled successfully" });
+    } catch(err) {
+        res.status(500).json({ success: false, message: "Error settling expenses" });
     }
 };
 

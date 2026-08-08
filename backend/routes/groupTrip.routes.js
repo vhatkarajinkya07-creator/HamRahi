@@ -12,7 +12,8 @@ const {
   addItineraryActivity,
   getInviteDetails,
   updateGroupTrip,
-  updateMemberTags
+  updateMemberTags,
+  settleExpenses
 } = require('../controllers/groupTrip.controller');
 
 const router = express.Router();
@@ -35,6 +36,7 @@ router.post('/:id/location', auth, updateLocation);
 
 // Expenses
 router.post('/:id/expenses', auth, addExpense);
+router.post('/:id/settle', auth, settleExpenses);
 
 // Polls
 router.post('/:id/polls', auth, addPoll);
