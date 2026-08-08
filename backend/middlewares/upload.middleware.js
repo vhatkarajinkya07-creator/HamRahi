@@ -9,7 +9,7 @@ const storage = new CloudinaryStorage({
     const validFormat = ["jpg", "jpeg", "png", "webp", "gif"].includes(format) ? format : "png";
 
     return {
-      folder: "hamrahi/diary",
+      folder: "humrahi/diary",
       resource_type: "auto",
       format: validFormat,
     };

@@ -63,7 +63,7 @@ export default function Login() {
               transition={{ duration: 0.6 }}
             >
               <span className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl px-4 py-2 text-xs font-semibold uppercase text-[var(--text-secondary)] shadow-sm">
-                HamRahi account
+                HumRahi account
               </span>
               <h1 className="mt-6 max-w-[640px] text-5xl font-extrabold tracking-tight leading-[1.05] text-[var(--text-primary)] md:text-7xl">
                 Pick up your trip where you left it.
@@ -81,7 +81,7 @@ export default function Login() {
               transition={{ duration: 0.6, delay: 0.1 }}
             >
               <h2 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">Login</h2>
-              <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">Use the same email and password registered with HamRahi.</p>
+              <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">Use the same email and password registered with HumRahi.</p>
 
               <div className="mt-7 flex flex-col gap-5">
                 <label className="flex flex-col gap-2 text-sm font-semibold text-[var(--text-secondary)]">

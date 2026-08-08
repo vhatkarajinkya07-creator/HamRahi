@@ -104,7 +104,7 @@ export default function Globe3DLoader({ duration = 4500, onDone }) {
       </div>
 
       {/* Labels */}
-      <p className="loader-title">HamRahi</p>
+      <p className="loader-title">HumRahi</p>
       <p className="loader-subtitle">3D Experience</p>
       <p className="loader-hint">{hint}</p>
 

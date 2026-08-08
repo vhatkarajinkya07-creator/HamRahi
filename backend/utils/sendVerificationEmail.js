@@ -14,7 +14,7 @@ const sendVerificationEmail = async (email, token) => {
     await transporter.sendMail({
         from: process.env.EMAIL_USER,
         to: email,
-        subject: 'Verify your email for HamRahi',
+        subject: 'Verify your email for HumRahi',
         html: `
             <h2>Welcome!</h2>
             <p>Please verify your account.</p>

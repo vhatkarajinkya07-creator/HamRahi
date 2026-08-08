@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:2c5364,100:00c6ff&height=220&section=header&text=HamRahi&fontSize=70&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Explore%20the%20World.%20Plan%20Smarter.%20Travel%20Farther.&descAlignY=55&descSize=18" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:2c5364,100:00c6ff&height=220&section=header&text=HumRahi&fontSize=70&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Explore%20the%20World.%20Plan%20Smarter.%20Travel%20Farther.&descAlignY=55&descSize=18" width="100%"/>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2500&pause=800&color=00C6FF&center=true&vCenter=true&width=700&lines=AI-Powered+Travel+Planning+Platform;3D+Globe+Explorer+%E2%80%A2+Cesium+%2B+Three.js;Gemini-Generated+Itineraries+in+Seconds;Discover.+Plan.+Remember.+Repeat." alt="Typing SVG" />
 
@@ -59,7 +59,7 @@ personalised itineraries, and tracking journeys from planning to memory.
 
 ## Project Overview
 
-HamRahi is a full-stack travel planning application that combines an
+HumRahi is a full-stack travel planning application that combines an
 interactive 3D globe, AI-generated itineraries, and a personal travel
 dashboard into a single experience. Users can explore destinations,
 generate day-by-day travel plans with AI assistance, save trips to a
@@ -102,7 +102,7 @@ weather, imagery, and AI itinerary generation.
 
 ## Architecture Overview
 
-HamRahi follows a decoupled client-server architecture:
+HumRahi follows a decoupled client-server architecture:
 
 ```
 ┌──────────────────┐        REST API         ┌──────────────────┐
@@ -137,7 +137,7 @@ HamRahi follows a decoupled client-server architecture:
 ## Project Structure
 
 ```
-HamRahi/
+HumRahi/
 ├── frontend/                # React + Vite application
 │   ├── src/
 │   │   ├── components/      # Reusable UI components
@@ -236,7 +236,7 @@ HamRahi/
 
 ## Prerequisites
 
-Before setting up HamRahi locally, ensure you have the following:
+Before setting up HumRahi locally, ensure you have the following:
 
 - Node.js v18 or later
 - A MongoDB Atlas account and connection string
@@ -252,8 +252,8 @@ Before setting up HamRahi locally, ensure you have the following:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/vhatkarajinkya07-creator/HamRahi.git
-cd HamRahi
+git clone https://github.com/vhatkarajinkya07-creator/HumRahi.git
+cd HumRahi
 ```
 
 ### 2. Install backend dependencies
@@ -396,7 +396,7 @@ module for readability.
 
 ## Security
 
-HamRahi applies the following practices to protect user data and
+HumRahi applies the following practices to protect user data and
 application integrity:
 
 - **HttpOnly JWT cookies** — authentication tokens are never exposed to
@@ -588,7 +588,7 @@ be discussed before implementation.
 
 ## Credits
 
-HamRahi integrates the following external services:
+HumRahi integrates the following external services:
 
 - Google Gemini — AI-powered itinerary generation
 - Cloudinary — photo storage and delivery

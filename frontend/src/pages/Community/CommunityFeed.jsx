@@ -79,7 +79,7 @@ export default function CommunityFeed() {
           <div className="w-20 h-20 bg-linear-to-tr from-(--theme-primary) to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
             <i className="pi pi-compass text-3xl text-white" />
           </div>
-          <h2 className="text-2xl font-extrabold text-(--text-primary) mb-3">HAMRAHI Travel Journal</h2>
+          <h2 className="text-2xl font-extrabold text-(--text-primary) mb-3">HUMRAHI Travel Journal</h2>
           <p className="text-(--text-secondary) mb-8 leading-relaxed text-sm">
             Read real stories from explorers, discover unmapped places, and share your own travel experiences.
           </p>

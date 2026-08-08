@@ -209,9 +209,9 @@ export default function Itinerary() {
       setSavedTripStatus(statusType);
       
       try {
-        const clientSaved = JSON.parse(localStorage.getItem("hamrahi_client_itineraries") || "[]");
+        const clientSaved = JSON.parse(localStorage.getItem("humrahi_client_itineraries") || "[]");
         const updatedLocal = [data, ...clientSaved.filter((t) => t._id !== data._id)];
-        localStorage.setItem("hamrahi_client_itineraries", JSON.stringify(updatedLocal));
+        localStorage.setItem("humrahi_client_itineraries", JSON.stringify(updatedLocal));
       } catch (e) {
         console.warn("Could not save to localStorage", e);
       }
@@ -598,7 +598,7 @@ export default function Itinerary() {
               <p className="font-bold text-gray-400 uppercase tracking-[0.2em] text-[10px] mb-1">Prepared By</p>
               <div className="flex items-center justify-end gap-2 text-black">
                 <i className="pi pi-compass text-xl" />
-                <p className="font-extrabold text-2xl tracking-tighter">HamRahi</p>
+                <p className="font-extrabold text-2xl tracking-tighter">HumRahi</p>
               </div>
             </div>
           </div>

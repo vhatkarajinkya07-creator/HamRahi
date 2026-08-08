@@ -156,7 +156,7 @@ export default function CreatePost() {
         {/* Top Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-(--theme-primary)">HAMRAHI Community</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-(--theme-primary)">HUMRAHI Community</span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-(--text-primary)">Share your Travel Story</h1>
           </div>
           <button 

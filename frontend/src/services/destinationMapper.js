@@ -106,7 +106,7 @@ export function mapDestinationSummary(destination) {
     placeId,
     name: title,
     country: subtitle,
-    tagline: destination.tagline || fallback?.tagline || `Discover ${title} with HamRahi.`,
+    tagline: destination.tagline || fallback?.tagline || `Discover ${title} with HumRahi.`,
     description:
       destination.description ||
       fallback?.description ||

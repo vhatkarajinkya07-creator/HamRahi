@@ -6,7 +6,7 @@ const getWikipediaSummary = async (title) => {
             `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
             {
                 headers: {
-                    "User-Agent": "HamRahi/1.0 (Travel Application)"
+                    "User-Agent": "HumRahi/1.0 (Travel Application)"
                 }
             }
         );
