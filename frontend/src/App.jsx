@@ -35,6 +35,9 @@ function AppShell() {
   ];
   const showBackground = allowedBackgroundPaths.includes(location.pathname);
 
+  const hideDoraPaths = ["/login", "/register"];
+  const showDora = !hideDoraPaths.includes(location.pathname);
+
   return (
     <AuthProvider>
       <ThemeProvider>
@@ -58,7 +61,7 @@ function AppShell() {
 
         <main>
           <AppRoutes />
-          <ChatWidget/>
+          {showDora && <ChatWidget />}
         </main>
         <Footer isGlass={showBackground} />
       </ThemeProvider>
