@@ -52,7 +52,7 @@ export default function LocationInput({
       try {
         const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
           text
-        )}&limit=5&addressdetails=1`;
+        )}&limit=5&addressdetails=1&accept-language=en`;
         const res = await fetch(url, { headers: { Accept: "application/json" } });
         const data = await res.json();
         setResults(Array.isArray(data) ? data : []);
@@ -84,7 +84,8 @@ export default function LocationInput({
       name: shortName, 
       lat: parseFloat(place.lat), 
       lng: parseFloat(place.lon),
-      placeId: placeId
+      placeId: placeId,
+      country: place.address?.country
     };
     onChange(loc);
     setQuery(loc.name);
