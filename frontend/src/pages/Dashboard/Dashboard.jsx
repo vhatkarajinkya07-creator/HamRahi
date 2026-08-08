@@ -464,37 +464,55 @@ export default function Dashboard() {
                                       initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
                                       onSubmit={(e) => { e.preventDefault(); handleSaveDiaryEntry(dayNumber); }}
                                     >
-                                      <div className="flex flex-col gap-5 w-full">
-                                        <textarea
-                                          value={diaryText}
-                                          onChange={(e) => setDiaryText(e.target.value)}
-                                          placeholder="What happened today?..."
-                                          className="w-full h-full min-h-[160px] bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-2xl p-4 font-medium focus:border-[var(--theme-primary)] focus:outline-none resize-none"
-                                          required
-                                        />
+                                      <div className="grid md:grid-cols-2 gap-8 w-full">
                                         
-                                        <div className="bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] rounded-2xl p-5 w-full">
-                                          <div className="flex justify-between items-center mb-4">
-                                            <div>
-                                              <h5 className="font-bold text-sm">Add a Memory Photo</h5>
-                                              <p className="text-[10px] text-[var(--text-secondary)]">Attach a picture to this specific day.</p>
-                                            </div>
-                                            <GalleryPhotoUploader onUpload={(url) => setDiaryPhoto(url)} />
-                                          </div>
-                                          
-                                          {diaryPhoto && (
-                                            <div className="relative rounded-xl overflow-hidden border border-[var(--border-subtle)] inline-block mt-2 group">
-                                              <img src={diaryPhoto} alt="Uploaded preview" className="h-32 w-auto object-cover" />
-                                              <button
-                                                type="button"
-                                                onClick={() => setDiaryPhoto("")}
-                                                className="absolute top-2 right-2 h-7 w-7 bg-red-500/80 backdrop-blur-md rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500"
-                                              >
-                                                <i className="pi pi-times text-xs" />
-                                              </button>
+                                        {/* LEFT: PHOTO AREA */}
+                                        <div className="bg-[var(--bg-surface-raised)] border-2 border-dashed border-[var(--border-subtle)] rounded-[32px] p-8 w-full flex flex-col justify-center items-center relative overflow-hidden group min-h-[350px] transition-all hover:border-[var(--theme-primary)]/50">
+                                          {diaryPhoto ? (
+                                            <>
+                                              <img src={diaryPhoto} alt="Uploaded preview" className="absolute inset-0 w-full h-full object-cover" />
+                                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-4 backdrop-blur-sm">
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setDiaryPhoto("")}
+                                                  className="px-6 py-3 bg-red-500/90 rounded-xl text-white font-bold text-sm hover:bg-red-500 transition-colors shadow-xl"
+                                                >
+                                                  Remove Photo
+                                                </button>
+                                              </div>
+                                            </>
+                                          ) : (
+                                            <div className="flex flex-col items-center text-center">
+                                              <div className="h-16 w-16 bg-[var(--theme-primary)]/10 text-[var(--theme-primary)] rounded-full flex items-center justify-center mb-6">
+                                                <i className="pi pi-camera text-2xl" />
+                                              </div>
+                                              <h5 className="font-black text-2xl mb-2">Capture the Moment</h5>
+                                              <p className="text-sm text-[var(--text-secondary)] mb-8 max-w-[200px] leading-relaxed">Add a photo to remember this specific day of your journey.</p>
+                                              <GalleryPhotoUploader onUpload={(url) => setDiaryPhoto(url)} />
                                             </div>
                                           )}
                                         </div>
+
+                                        {/* RIGHT: WRITING AREA */}
+                                        <div className="flex flex-col h-full bg-[var(--bg-surface)] p-8 rounded-[32px] border border-[var(--border-subtle)] shadow-inner">
+                                          <div className="flex items-center gap-3 mb-6 pb-6 border-b border-[var(--border-subtle)]">
+                                            <div className="h-10 w-10 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl flex items-center justify-center">
+                                              <i className="pi pi-pen-to-square" />
+                                            </div>
+                                            <div>
+                                              <h5 className="font-black text-xl leading-none">Today's Story</h5>
+                                              <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-widest mt-1 block">Travel Journal</span>
+                                            </div>
+                                          </div>
+                                          <textarea
+                                            value={diaryText}
+                                            onChange={(e) => setDiaryText(e.target.value)}
+                                            placeholder="What made today memorable? Write about the places you explored, people you met, or moments you'll remember..."
+                                            className="w-full h-full min-h-[200px] bg-transparent border-0 text-[var(--text-primary)] rounded-none p-0 font-medium text-lg leading-loose focus:ring-0 focus:outline-none resize-none placeholder-[var(--text-secondary)]/40"
+                                            required
+                                          />
+                                        </div>
+
                                       </div>
                                       <div className="flex justify-end gap-3 mt-4">
                                         {existingEntry && (
@@ -561,163 +579,170 @@ export default function Dashboard() {
             {activeTab === "completed" && (
               <div>
                 {selectedCompletedTrip ? (
-                  /* ═══ COMPLETED TRIP DIARY VIEWER (READ-ONLY) ═══ */
-                  <div className="flex flex-col gap-16">
+                  /* ═══ COMPLETED TRIP DIARY VIEWER (TRAVEL BOOK) ═══ */
+                  <div className="flex flex-col bg-[var(--bg-base)]">
+                    {/* Floating Back Button */}
+                    <div className="sticky top-20 z-50 bg-[var(--bg-base)]/80 backdrop-blur-xl border-b border-[var(--border-subtle)] py-4 px-6 mb-8 -mx-6 md:-mx-0 md:rounded-b-3xl transition-all shadow-sm">
+                      <button
+                        onClick={() => { setSelectedCompletedTrip(null); setCompletedSelectedDay(1); }}
+                        className="flex items-center gap-2 text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors group"
+                      >
+                        <i className="pi pi-arrow-left transition-transform group-hover:-translate-x-1" />
+                        Back to Completed Trips
+                      </button>
+                    </div>
 
-                    {/* Back Button */}
-                    <button
-                      onClick={() => { setSelectedCompletedTrip(null); setCompletedSelectedDay(1); }}
-                      className="self-start flex items-center gap-2 text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors group"
-                    >
-                      <i className="pi pi-arrow-left transition-transform group-hover:-translate-x-1" />
-                      Back to Completed Trips
-                    </button>
-
-                    {/* Hero Banner */}
-                    <div className="relative w-full h-[400px] md:h-[500px] rounded-[32px] overflow-hidden border border-[var(--border-subtle)] shadow-xl">
-                      <img src={selectedCompletedTrip.heroImage} className="absolute inset-0 w-full h-full object-cover" alt="Trip" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                      <div className="absolute top-6 right-6">
-                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-black uppercase tracking-widest backdrop-blur-md">
-                          <i className="pi pi-check-circle" /> Trip Completed
-                        </span>
-                      </div>
-                      <div className="absolute bottom-8 left-8 right-8">
-                        <h2 className="text-5xl md:text-7xl font-black text-white leading-none mb-3">{selectedCompletedTrip.name}</h2>
-                        <div className="flex flex-wrap gap-4 text-white/70 font-bold text-sm">
-                          <span><i className="pi pi-map-marker" /> {selectedCompletedTrip.destination}</span>
-                          <span><i className="pi pi-calendar" /> {selectedCompletedTrip.startDate} — {selectedCompletedTrip.endDate}</span>
-                          <span><i className="pi pi-clock" /> {selectedCompletedTrip.daysCount} Days</span>
-                          {selectedCompletedTrip.diary?.length > 0 && <span>📖 {selectedCompletedTrip.diary.length} {selectedCompletedTrip.diary.length === 1 ? 'Entry' : 'Entries'}</span>}
-                          {selectedCompletedTrip.photos?.length > 0 && <span>📷 {selectedCompletedTrip.photos.length} Photos</span>}
-                        </div>
+                    {/* 1. BOOK COVER */}
+                    <div className="relative w-full h-[70vh] min-h-[600px] rounded-[40px] overflow-hidden shadow-2xl mb-24 group">
+                      <img src={selectedCompletedTrip.heroImage} className="absolute inset-0 w-full h-full object-cover transition-transform duration-[20s] group-hover:scale-110" alt="Trip Cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8">
+                        <motion.span initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-white/70 font-bold tracking-[0.4em] text-sm uppercase mb-8">My Journey</motion.span>
+                        <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }} className="text-7xl md:text-9xl font-black text-white leading-none mb-8 drop-shadow-2xl tracking-tight">{selectedCompletedTrip.name}</motion.h2>
+                        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="text-white/80 font-bold text-xl md:text-2xl tracking-widest uppercase">
+                          {selectedCompletedTrip.startDate} <span className="opacity-50 mx-2">—</span> {selectedCompletedTrip.endDate}
+                        </motion.div>
+                        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.6 }} className="mt-16">
+                          <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-black/40 border border-white/20 text-white text-xs font-black uppercase tracking-widest backdrop-blur-md shadow-2xl">
+                            <i className="pi pi-check-circle text-emerald-400" /> Journey Completed
+                          </span>
+                        </motion.div>
                       </div>
                     </div>
 
-                    {/* Day Selector */}
-                    <div className="flex gap-3 overflow-x-auto pb-4 hide-scrollbar">
-                      {Array.from({ length: selectedCompletedTrip.daysCount }).map((_, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setCompletedSelectedDay(idx + 1)}
-                          className={`px-6 py-3 rounded-2xl font-black text-sm whitespace-nowrap transition-all ${completedSelectedDay === idx + 1 ? 'bg-[var(--text-primary)] text-[var(--bg-base)] shadow-[0_4px_15px_rgba(0,0,0,0.3)] scale-105' : 'bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] hover:bg-[var(--theme-primary)] hover:border-[var(--theme-primary)] hover:text-white'}`}
-                        >
-                          Day {idx + 1}
-                        </button>
-                      ))}
+
+
+                    {/* 3. JOURNEY CHAPTER NAVIGATION */}
+                    <div className="sticky top-36 z-40 bg-[var(--bg-base)]/90 backdrop-blur-xl py-6 border-y border-[var(--border-subtle)] mb-24 -mx-6 px-6 md:mx-0 md:px-0 md:rounded-[32px] md:border shadow-sm">
+                      <div className="flex items-center gap-12 overflow-x-auto hide-scrollbar md:justify-center px-8">
+                        {Array.from({ length: selectedCompletedTrip.daysCount }).map((_, idx) => (
+                          <div key={idx} className="flex items-center gap-12 shrink-0">
+                            <button
+                              onClick={() => document.getElementById(`chapter-${idx + 1}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                              className="text-sm font-black text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors uppercase tracking-[0.2em] whitespace-nowrap"
+                            >
+                              Day {String(idx + 1).padStart(2, '0')}
+                            </button>
+                            {idx < selectedCompletedTrip.daysCount - 1 && <div className="w-8 h-px bg-[var(--text-primary)] opacity-20" />}
+                          </div>
+                        ))}
+                      </div>
                     </div>
 
-                    {/* Main Grid: Left (Itinerary/Map) & Right (Diary) */}
-                    <div className="grid lg:grid-cols-[1fr_1.5fr] gap-12 items-start">
+                    {/* 4. TRAVEL BOOK CHAPTERS */}
+                    <div className="space-y-40 mb-40 max-w-7xl mx-auto w-full px-4">
+                      {Array.from({ length: selectedCompletedTrip.daysCount }).map((_, idx) => {
+                        const dayNumber = idx + 1;
+                        const existingEntry = getDiaryEntryForDay(selectedCompletedTrip, dayNumber);
+                        const isEven = idx % 2 !== 0; // 0-indexed, so idx 1 (Day 2) is even visually if we alternate
 
-                      {/* Itinerary Timeline + Map (Read-Only) */}
-                      <div className="sticky top-28 space-y-6">
-                        {selectedCompletedTrip.destinationCoordinates && (
-                          <div className="h-[400px] w-full rounded-[32px] overflow-hidden border border-[var(--border-subtle)] shadow-lg relative z-0">
-                            <TripMap
-                              start={selectedCompletedTrip.startLocation}
-                              destination={{ ...selectedCompletedTrip.destinationCoordinates, name: selectedCompletedTrip.destination }}
-                            />
-                          </div>
-                        )}
-                        <div className="bg-[var(--bg-surface)]/40 p-6 rounded-[32px] border border-[var(--border-subtle)] backdrop-blur-md">
-                          <h3 className="text-3xl font-black mb-2">Itinerary</h3>
-                          <p className="text-[var(--text-secondary)] text-sm mb-8">Your day-by-day plan.</p>
-                          <div className="space-y-6">
-                            {(!selectedCompletedTrip.days || selectedCompletedTrip.days.length === 0) ? (
-                              <p className="text-sm opacity-50">No itinerary was generated for this trip.</p>
-                            ) : (
-                              selectedCompletedTrip.days.filter(d => d.day === completedSelectedDay).map((dayObj, index) => (
-                                <div key={index} className="relative pl-6 border-l-2 border-[var(--border-subtle)]">
-                                  <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-[var(--theme-primary)] shadow-[0_0_10px_var(--theme-primary)]" />
-                                  <h4 className="text-xl font-black mb-1">{dayObj.day === 0 ? "Travel Day" : `Day ${dayObj.day}`}</h4>
-                                  <h5 className="text-sm font-bold text-[var(--theme-primary)] mb-4">{dayObj.title}</h5>
-                                  <div className="space-y-4">
-                                    {dayObj.activities.map((act, i) => (
-                                      <div key={i} className="bg-[var(--bg-base)] p-3 rounded-xl border border-[var(--border-subtle)]">
-                                        <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-secondary)]">{act.time}</span>
-                                        <p className="font-bold text-sm mt-1">{act.activity}</p>
-                                        {act.description && <p className="text-[10px] text-[var(--text-secondary)] mt-1 opacity-80">{act.description}</p>}
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                        return (
+                          <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8 }} id={`chapter-${dayNumber}`} key={dayNumber} className="scroll-mt-64 relative">
+                            {/* Chapter Header */}
+                            <div className="text-center mb-16">
+                              <span className="text-sm font-bold text-[var(--theme-primary)] tracking-[0.4em] uppercase mb-4 block">Chapter {String(dayNumber).padStart(2, '0')}</span>
+                              <h3 className="text-5xl md:text-7xl font-black mb-8">Day {dayNumber}</h3>
+                              <div className="flex items-center justify-center gap-6 text-sm font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em]">
+                                <span>{new Date(new Date(selectedCompletedTrip.startDate).getTime() + (dayNumber - 1) * 24 * 60 * 60 * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] opacity-50" />
+                                <span>{selectedCompletedTrip.destination}</span>
+                              </div>
+                            </div>
 
-                      {/* Travel Diary (Read-Only) */}
-                      <div>
-                        <h3 className="text-4xl font-black mb-2">Travel Diary</h3>
-                        <p className="text-[var(--text-secondary)] text-sm mb-8">Your memories from this journey.</p>
-
-                        <div className="space-y-8">
-                          {Array.from({ length: selectedCompletedTrip.daysCount })
-                            .filter((_, idx) => (idx + 1) === completedSelectedDay)
-                            .map(() => {
-                              const dayNumber = completedSelectedDay;
-                              const existingEntry = getDiaryEntryForDay(selectedCompletedTrip, dayNumber);
-
-                              return (
-                                <div key={dayNumber} className="bg-[var(--bg-surface)] p-6 md:p-8 rounded-[32px] border border-[var(--border-subtle)] shadow-sm">
-                                  <div className="flex justify-between items-center mb-6">
-                                    <div>
-                                      <h4 className="text-2xl font-black">Day {dayNumber}</h4>
-                                      <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
-                                        {new Date(new Date(selectedCompletedTrip.startDate).getTime() + (dayNumber - 1) * 24 * 60 * 60 * 1000).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
-                                      </span>
-                                    </div>
-                                    {existingEntry && (
-                                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest">
-                                        <i className="pi pi-check" /> Memory Saved
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  {existingEntry ? (
-                                    <div className="flex flex-col gap-4">
-                                      {existingEntry.photo && (
-                                        <img src={existingEntry.photo} alt={`Day ${dayNumber}`} className="w-full max-h-[400px] object-cover rounded-2xl border border-[var(--border-subtle)]" />
-                                      )}
-                                      <p className="text-[var(--text-primary)]/90 font-medium whitespace-pre-wrap leading-relaxed">{existingEntry.text}</p>
+                            {/* Chapter Content */}
+                            {existingEntry ? (
+                              <div className={`grid md:grid-cols-2 gap-16 lg:gap-24 items-center ${isEven ? 'md:grid-flow-col-dense' : ''}`}>
+                                
+                                {/* Photo Side */}
+                                <div className={isEven ? 'md:order-2' : ''}>
+                                  {existingEntry.photo ? (
+                                    <div className="relative rounded-[40px] overflow-hidden shadow-2xl group aspect-[4/5] md:aspect-[3/4] bg-[var(--bg-surface)]">
+                                      <img src={existingEntry.photo} alt={`Day ${dayNumber}`} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+                                      <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-[40px]" />
                                     </div>
                                   ) : (
-                                    <div className="py-6 flex flex-col items-center justify-center border-2 border-dashed border-[var(--border-subtle)] rounded-2xl opacity-50">
-                                      <i className="pi pi-book text-3xl mb-2" />
-                                      <p className="text-sm font-bold">No memories written for this day.</p>
+                                    <div className="h-full min-h-[500px] rounded-[40px] border border-[var(--border-subtle)] flex flex-col items-center justify-center p-8 text-center bg-[var(--bg-surface)]/50 backdrop-blur-sm">
+                                      <div className="h-20 w-20 bg-[var(--text-primary)]/5 rounded-full flex items-center justify-center mb-6">
+                                        <i className="pi pi-camera text-3xl opacity-30" />
+                                      </div>
+                                      <p className="text-sm font-bold uppercase tracking-widest opacity-40">No photo for this chapter</p>
                                     </div>
                                   )}
                                 </div>
-                              );
-                            })}
-                        </div>
-                      </div>
+
+                                {/* Story Side */}
+                                <div className="flex flex-col justify-center py-8">
+                                  <div className="prose prose-xl dark:prose-invert max-w-none">
+                                    <h4 className="text-3xl font-black mb-8 leading-tight">The Story</h4>
+                                    <p className="text-[var(--text-primary)] font-medium whitespace-pre-wrap leading-[2.2] text-xl md:text-2xl md:leading-[2.4] opacity-90">
+                                      {existingEntry.text}
+                                    </p>
+                                  </div>
+                                </div>
+
+                              </div>
+                            ) : (
+                              <div className="py-32 flex flex-col items-center justify-center border border-[var(--border-subtle)] rounded-[40px] bg-[var(--bg-surface)] shadow-inner">
+                                <i className="pi pi-book text-5xl mb-6 opacity-20" />
+                                <p className="text-xl font-bold opacity-50 tracking-wide">No memories written for this chapter.</p>
+                              </div>
+                            )}
+                          </motion.div>
+                        );
+                      })}
                     </div>
 
-                    {/* Photo Gallery (Read-Only) */}
-                    <div className="mt-8 pt-12 border-t border-[var(--border-subtle)]">
-                      <div className="mb-8">
-                        <h3 className="text-4xl font-black mb-2">📷 Trip Memories</h3>
-                        <p className="text-[var(--text-secondary)] text-sm">All photos captured during this journey.</p>
+
+
+                    {/* 9. PHOTO GALLERY (Memory Wall) */}
+                    <div className="max-w-7xl mx-auto w-full mb-40 px-4">
+                      <div className="text-center mb-20">
+                        <span className="text-sm font-bold text-[var(--theme-primary)] tracking-[0.4em] uppercase mb-4 block">Gallery</span>
+                        <h3 className="text-5xl md:text-7xl font-black mb-6">Moments Captured</h3>
                       </div>
 
                       {(selectedCompletedTrip.photos?.length || 0) === 0 ? (
-                        <div className="py-20 text-center rounded-3xl border border-dashed border-[var(--border-subtle)]">
-                          <i className="pi pi-images text-4xl opacity-30 mb-2 block" />
-                          <p className="text-[var(--text-secondary)] text-sm font-bold">No photos were captured during this trip.</p>
+                        <div className="py-32 text-center rounded-[40px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                          <i className="pi pi-images text-6xl opacity-10 mb-6 block" />
+                          <p className="text-[var(--text-secondary)] text-xl font-medium tracking-wide">No photos were captured during this trip.</p>
                         </div>
                       ) : (
-                        <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+                        <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
                           {selectedCompletedTrip.photos.map((photoUrl, i) => (
-                            <div key={i} className="relative group rounded-2xl overflow-hidden border border-[var(--border-subtle)] break-inside-avoid">
-                              <img src={photoUrl} alt={`Memory ${i + 1}`} className="w-full h-auto transition-transform duration-500 group-hover:scale-105" />
+                            <div key={i} className="relative group rounded-[32px] overflow-hidden border border-[var(--border-subtle)] break-inside-avoid shadow-sm hover:shadow-2xl transition-all duration-500">
+                              <img src={photoUrl} alt={`Memory ${i + 1}`} className="w-full h-auto transition-transform duration-1000 group-hover:scale-105" />
+                              <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-[32px]" />
                             </div>
                           ))}
                         </div>
                       )}
                     </div>
+
+                    {/* 10. CLOSING / EPILOGUE */}
+                    <div className="max-w-4xl mx-auto w-full text-center py-40 border-t border-[var(--border-subtle)] px-4">
+                      <h3 className="text-4xl md:text-6xl font-black mb-8 tracking-[0.1em]">THE JOURNEY ENDS HERE.</h3>
+                      <p className="text-2xl text-[var(--text-secondary)] italic mb-20 font-serif">But the memories stay forever.</p>
+                      
+                      <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12 text-sm md:text-base font-black tracking-[0.3em] uppercase text-[var(--text-primary)] mb-20">
+                        <span>{String(selectedCompletedTrip.daysCount).padStart(2, '0')} Days</span>
+                        <span className="text-[var(--theme-primary)] opacity-50">✦</span>
+                        <span>{String(selectedCompletedTrip.photos?.length || 0).padStart(2, '0')} Photos</span>
+                        <span className="text-[var(--theme-primary)] opacity-50">✦</span>
+                        <span>{String(selectedCompletedTrip.diary?.length || 0).padStart(2, '0')} Memories</span>
+                      </div>
+
+                      <div className="text-xl md:text-3xl font-black tracking-[0.4em] uppercase mb-24 opacity-80">
+                        {selectedCompletedTrip.destination}
+                      </div>
+
+                      <button
+                        onClick={() => { setSelectedCompletedTrip(null); setCompletedSelectedDay(1); }}
+                        className="inline-flex items-center justify-center gap-4 px-10 py-5 bg-[var(--theme-primary)] text-[var(--bg-base)] rounded-full font-black text-sm md:text-base uppercase tracking-widest hover:shadow-2xl hover:shadow-[var(--theme-primary)]/40 transition-all hover:-translate-y-2"
+                      >
+                        <i className="pi pi-arrow-left" /> Back to Completed Trips
+                      </button>
+                    </div>
+
                   </div>
                 ) : (
                   /* ═══ COMPLETED TRIPS GRID ═══ */
