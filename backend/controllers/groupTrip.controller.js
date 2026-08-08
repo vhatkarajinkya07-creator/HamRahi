@@ -235,20 +235,8 @@ exports.addExpense = async (req, res) => {
         
         await expense.save();
         
-        // Split calculation
-        if (expense.splitType === 'Equal') {
-            const splitAmount = expense.amount / expense.participants.length;
-            for (let pid of expense.participants) {
-                await GroupMember.findOneAndUpdate(
-                    { groupTrip: tripId, user: pid },
-                    { $inc: { amountOwed: splitAmount } }
-                );
-            }
-            await GroupMember.findOneAndUpdate(
-                { groupTrip: tripId, user: expense.paidBy },
-                { $inc: { amountPaid: expense.amount } }
-            );
-        }
+        // We no longer update amountPaid and amountOwed in the DB.
+        // It's calculated dynamically on the frontend.
         
         res.status(201).json({ success: true, expense });
     } catch(err) {
@@ -313,11 +301,8 @@ exports.settleExpenses = async (req, res) => {
             return res.status(403).json({ success: false, message: "Only the organizer can settle expenses" });
         }
         
-        // Reset balances for all members in the trip
-        await GroupMember.updateMany(
-            { groupTrip: tripId },
-            { $set: { amountPaid: 0, amountOwed: 0 } }
-        );
+        // We no longer track amountPaid/amountOwed in the DB.
+        // Simply marking expenses as settled is enough.
         
         // Mark all expenses as settled
         await GroupExpense.updateMany(

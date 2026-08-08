@@ -17,34 +17,42 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
 
   const isOrganizer = trip.organizer?._id === user._id || trip.organizer === user._id;
 
-  const totalSpent = expenses.reduce((acc, curr) => acc + curr.amount, 0);
-  const perPersonBudget = trip.estimatedBudget ? (trip.estimatedBudget / (trip.members?.length || 1)) : 0;
+  const unsettledExpenses = expenses.filter(e => !e.settledStatus);
+  const totalUnsettledSpent = unsettledExpenses.reduce((acc, curr) => acc + curr.amount, 0);
+  
+  // Everyone shares equally
+  const memberCount = trip.members?.length || 1;
+  const perPersonShare = totalUnsettledSpent / memberCount;
 
-  // 1. Compute Individual Balances & Budget Tracking
+  // Compute Balances
   const memberBalances = useMemo(() => {
     return (trip.members || []).map(member => {
       const u = member.user;
-      const spent = member.amountOwed || 0; // What they owe to the group (their share of expenses)
-      const paid = member.amountPaid || 0;
-      const balance = paid - spent; // Positive means they get money back, negative means they owe
       
-      const budgetVariance = perPersonBudget - spent; // Positive = under budget, Negative = over budget
+      // How much they paid out of pocket for unsettled expenses
+      const contributed = unsettledExpenses
+        .filter(e => {
+            const payerId = e.paidBy?._id || e.paidBy;
+            return payerId === u._id;
+        })
+        .reduce((sum, e) => sum + e.amount, 0);
+
+      // Balance: Positive = gets money back. Negative = owes money.
+      const balance = contributed - perPersonShare;
 
       return {
         id: u._id,
         name: u.name,
         profilePicture: u.profilePicture,
-        spent,
-        paid,
-        balance,
-        budgetVariance
+        contributed,
+        balance
       };
     });
-  }, [trip.members, perPersonBudget]);
+  }, [trip.members, unsettledExpenses, perPersonShare]);
 
   const currentUserBalance = memberBalances.find(m => m.id === user._id);
 
-  // 2. Compute Settlement Transactions
+  // Compute Settlement Transactions
   const settlements = useMemo(() => {
     let debtors = memberBalances.filter(b => b.balance <= -1).map(b => ({ ...b })).sort((a,b) => a.balance - b.balance);
     let creditors = memberBalances.filter(b => b.balance >= 1).map(b => ({ ...b })).sort((a,b) => b.balance - a.balance);
@@ -93,7 +101,7 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
   };
 
   const handleSettleAll = async () => {
-    if (!window.confirm("Are you sure you want to approve and settle all current debts? This will reset everyone's balances.")) return;
+    if (!window.confirm("Are you sure you want to approve and settle all current debts?")) return;
     setSettling(true);
     try {
       await api.post(`/group-trips/${trip._id}/settle`);
@@ -111,15 +119,16 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-[var(--theme-primary)]/10 p-6 rounded-3xl border border-[var(--theme-primary)]/20 text-[var(--theme-primary)] flex flex-col justify-between">
           <div>
-             <h3 className="text-sm font-bold mb-2 uppercase tracking-wider">Total Group Spent</h3>
-             <p className="text-4xl font-black">₹{totalSpent.toLocaleString()}</p>
+             <h3 className="text-sm font-bold mb-2 uppercase tracking-wider">Unsettled Group Spending</h3>
+             <p className="text-4xl font-black">₹{totalUnsettledSpent.toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
           </div>
-          <p className="text-xs font-bold mt-4 opacity-80 bg-[var(--theme-primary)]/10 px-3 py-2 rounded-lg inline-block self-start">
-             Overall Budget: ₹{trip.estimatedBudget?.toLocaleString()}
-          </p>
+          <div className="mt-4 pt-4 border-t border-[var(--theme-primary)]/20 flex justify-between items-center">
+             <span className="text-xs font-bold uppercase tracking-wider">Per-Person Share</span>
+             <span className="text-xl font-black">₹{perPersonShare.toLocaleString(undefined, {maximumFractionDigits: 0})}</span>
+          </div>
         </div>
 
-        <div className={`p-6 rounded-3xl border border-[var(--border-subtle)] flex flex-col justify-between ${currentUserBalance?.balance < 0 ? 'bg-red-500/10' : 'bg-[var(--bg-surface)]'}`}>
+        <div className={`p-6 rounded-3xl border border-[var(--border-subtle)] flex flex-col justify-between ${currentUserBalance?.balance < -0.5 ? 'bg-red-500/10' : currentUserBalance?.balance > 0.5 ? 'bg-green-500/10' : 'bg-[var(--bg-surface)]'}`}>
           <div>
             <h3 className="text-sm font-bold mb-2 uppercase tracking-wider text-[var(--text-secondary)]">Your Balance</h3>
             {currentUserBalance?.balance < -0.5 ? (
@@ -135,38 +144,36 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
             ) : (
               <div>
                  <p className="text-4xl font-black text-green-500">₹0</p>
-                 <p className="text-xs font-bold mt-2 text-[var(--text-secondary)]">You are settled up.</p>
+                 <p className="text-xs font-bold mt-2 text-[var(--text-secondary)]">You are perfectly settled up.</p>
               </div>
             )}
           </div>
           
           <div className="mt-4 flex justify-between items-end border-t border-[var(--border-subtle)] pt-4">
              <div>
-                <p className="text-[10px] text-[var(--text-secondary)] uppercase font-bold tracking-wider">Individual Budget</p>
-                <p className="text-sm font-bold">₹{perPersonBudget.toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
-             </div>
-             <div className="text-right">
-                <p className="text-[10px] text-[var(--text-secondary)] uppercase font-bold tracking-wider">Your Spend</p>
-                <p className={`text-sm font-bold ${currentUserBalance?.budgetVariance < 0 ? 'text-red-500' : 'text-green-500'}`}>
-                   {currentUserBalance?.budgetVariance < 0 ? 'Over' : 'Under'} by ₹{Math.abs(currentUserBalance?.budgetVariance || 0).toLocaleString(undefined, {maximumFractionDigits: 0})}
-                </p>
+                <p className="text-[10px] text-[var(--text-secondary)] uppercase font-bold tracking-wider">You Contributed</p>
+                <p className="text-sm font-bold">₹{(currentUserBalance?.contributed || 0).toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
              </div>
           </div>
         </div>
       </div>
 
-      {/* Member Balances & Budgets Table */}
+      {/* Member Balances Table */}
       <div className="bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-subtle)] p-6">
-        <h3 className="text-xl font-black mb-4 flex items-center gap-2"><i className="pi pi-users text-[var(--theme-primary)]" /> Member Balances & Budget</h3>
+        <div className="flex justify-between items-center mb-4">
+           <h3 className="text-xl font-black flex items-center gap-2"><i className="pi pi-users text-[var(--theme-primary)]" /> Member Balances</h3>
+           <span className="text-xs font-bold bg-[var(--bg-surface-raised)] px-3 py-1 rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+             Share: ₹{perPersonShare.toLocaleString(undefined, {maximumFractionDigits: 0})} / person
+           </span>
+        </div>
+        
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm font-bold">
             <thead>
               <tr className="text-[var(--text-secondary)] border-b border-[var(--border-subtle)] uppercase tracking-wider text-[10px]">
                 <th className="pb-3 pl-2">Traveller</th>
-                <th className="pb-3 text-right">Spent</th>
-                <th className="pb-3 text-right">Paid</th>
-                <th className="pb-3 text-right">Balance</th>
-                <th className="pb-3 text-right pr-2">Budget Variance</th>
+                <th className="pb-3 text-right">Total Contributed</th>
+                <th className="pb-3 text-right pr-2">Balance</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -176,15 +183,11 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
                     <img src={m.profilePicture?.url || 'https://via.placeholder.com/40'} alt={m.name} className="w-8 h-8 rounded-full object-cover bg-gray-200" />
                     <span>{m.name} {m.id === user._id && '(You)'}</span>
                   </td>
-                  <td className="py-3 text-right">₹{m.spent.toLocaleString(undefined, {maximumFractionDigits: 0})}</td>
-                  <td className="py-3 text-right text-green-500/80">₹{m.paid.toLocaleString(undefined, {maximumFractionDigits: 0})}</td>
-                  <td className="py-3 text-right">
-                    {m.balance < -0.5 ? <span className="text-red-500">Owes ₹{Math.abs(m.balance).toLocaleString(undefined, {maximumFractionDigits: 0})}</span> : 
-                     m.balance > 0.5 ? <span className="text-green-500">Gets ₹{Math.abs(m.balance).toLocaleString(undefined, {maximumFractionDigits: 0})}</span> : 
+                  <td className="py-3 text-right">₹{m.contributed.toLocaleString(undefined, {maximumFractionDigits: 0})}</td>
+                  <td className="py-3 text-right pr-2">
+                    {m.balance < -0.5 ? <span className="text-red-500 font-black">Owes ₹{Math.abs(m.balance).toLocaleString(undefined, {maximumFractionDigits: 0})}</span> : 
+                     m.balance > 0.5 ? <span className="text-green-500 font-black">Gets ₹{Math.abs(m.balance).toLocaleString(undefined, {maximumFractionDigits: 0})}</span> : 
                      <span className="text-[var(--text-secondary)]">Settled</span>}
-                  </td>
-                  <td className={`py-3 text-right pr-2 ${m.budgetVariance < 0 ? 'text-red-500' : 'text-green-500'}`}>
-                    {m.budgetVariance < 0 ? '-' : '+'}₹{Math.abs(m.budgetVariance).toLocaleString(undefined, {maximumFractionDigits: 0})}
                   </td>
                 </tr>
               ))}
@@ -199,7 +202,7 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 relative z-10">
             <div>
               <h3 className="text-xl font-black text-orange-500 mb-1 flex items-center gap-2"><i className="pi pi-sync" /> Settlement Plan</h3>
-              <p className="text-xs font-bold text-[var(--text-secondary)]">The most efficient way to settle current debts.</p>
+              <p className="text-xs font-bold text-[var(--text-secondary)]">How to settle current debts easily.</p>
             </div>
             {isOrganizer && (
               <button 
@@ -230,12 +233,11 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
             ))}
           </div>
           
-          {/* Decorative background element */}
           <i className="pi pi-sync absolute -bottom-10 -right-10 text-[150px] text-orange-500/10 -rotate-45" />
         </div>
       )}
 
-      {/* Expenses List */}
+      {/* Expenses Log */}
       <div className="flex justify-between items-center pt-4">
         <h2 className="text-3xl font-black">Expenses Log</h2>
         <button 
@@ -265,7 +267,7 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
                 <input type="number" required min="1" value={expenseForm.amount} onChange={e => setExpenseForm({...expenseForm, amount: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-3 focus:outline-none focus:border-[var(--theme-primary)]" placeholder="0" />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Paid By</label>
+                <label className="block text-xs font-bold mb-1">Who Paid?</label>
                 <select value={expenseForm.paidBy} onChange={e => setExpenseForm({...expenseForm, paidBy: e.target.value})} className="w-full bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded-xl p-3 focus:outline-none focus:border-[var(--theme-primary)] font-bold">
                   {trip.members?.map(m => (
                     <option key={m.user._id} value={m.user._id}>{m.user._id === user._id ? 'Me' : m.user.name}</option>
@@ -297,7 +299,6 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
         ) : (
           <div className="divide-y divide-[var(--border-subtle)]">
             {expenses.map((expense) => {
-              // Find who paid it from members
               const payer = trip.members?.find(m => m.user._id === expense.paidBy?._id || m.user._id === expense.paidBy)?.user || expense.paidBy;
               const isSettled = expense.settledStatus;
               return (
