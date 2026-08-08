@@ -146,7 +146,7 @@ export function mapDestinationDetails(destination) {
 
   return {
     ...summary,
-    country: basic.subtitle || basic.location?.country || summary.country,
+    country: basic.location?.country || summary.country || basic.subtitle,
     tagline: basic.tagline || summary.tagline,
     description: hero.description || summary.description,
     rating: stats.rating || summary.rating,

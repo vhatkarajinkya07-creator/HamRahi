@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api";
 import LocationInput from "./LocationInput";
 import TripMap from "./TripMap";
+import BudgetCurrencyCard from "../../components/CurrencyWidget/BudgetCurrencyCard";
+import CurrencyWidget from "../../components/CurrencyWidget/CurrencyWidget";
 
 const staticDestinations = [
   { id: "ChIJD7fiBh9u5kcRYJSMaMOCCwQ", name: "Paris", country: "France" },
@@ -326,6 +328,18 @@ export default function Itinerary() {
               </div>
             </div>
 
+            <div className="mt-8">
+              <CurrencyWidget 
+                isCustomTrip={true}
+                startCountry={startLocation?.country || startLocation?.name || "India"}
+                destinationCountry={destinationLocation?.country || injectedDestination?.country || destinationLocation?.name || form.placeId}
+                startLat={startLocation?.lat}
+                startLon={startLocation?.lng}
+                destLat={destinationLocation?.lat}
+                destLon={destinationLocation?.lng}
+              />
+            </div>
+
             <div className="mt-12 flex justify-end">
               <button
                 onClick={() => setStep(3)}
@@ -517,6 +531,15 @@ export default function Itinerary() {
                   <i className="pi pi-print" />
                 </button>
               </div>
+            </div>
+            
+            {/* Currency & Budget Card */}
+            <div className="mb-8 flex justify-start">
+              <BudgetCurrencyCard 
+                budgetTier={form.budget} 
+                startCountry={startLocation?.country || startLocation?.name || "India"}
+                destinationCountry={destinationLocation?.country || wishlistItems.find(i => i.placeId === form.placeId)?.country || injectedDestination?.country || itinerary.destination} 
+              />
             </div>
 
             {/* Main Layout: Horizontal Scroll Timeline + Map */}

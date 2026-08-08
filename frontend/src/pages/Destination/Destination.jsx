@@ -10,6 +10,7 @@ import { isBackendPlaceId, mapDestinationDetails } from "../../services/destinat
 import { getDestinationById } from "../../data/destinations";
 import { useAuth } from "../../context/AuthContext";
 import { fadeUp, staggerContainer } from "../../animations/variants";
+import CurrencyWidget from "../../components/CurrencyWidget/CurrencyWidget";
 
 function getThemeClassFromTag(tag) {
   if (!tag) return "theme-urban";
@@ -620,6 +621,10 @@ export default function Destination({ destinationId, initialDestination }) {
               <Info label="Weather" value={destination.weather?.condition ? `${destination.weather.condition}, ${Math.round(destination.weather.temperature)} C` : "Live soon"} />
               <Info label="Best season" value={destination.bestSeason} />
               <Info label="Coordinates" value={`${destination.lat.toFixed(2)}, ${destination.lon.toFixed(2)}`} mono />
+              
+              <div className="my-2">
+                <CurrencyWidget destinationCountry={destination.country} destLat={destination.lat} destLon={destination.lon} isCustomTrip={false} />
+              </div>
               
               <button
                 type="button"
