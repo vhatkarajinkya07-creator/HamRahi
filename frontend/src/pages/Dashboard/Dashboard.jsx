@@ -257,9 +257,14 @@ export default function Dashboard() {
             <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-2">My Trips.</h1>
             <p className="text-[var(--text-secondary)] font-bold tracking-wide">Manage your itineraries and travel journals.</p>
           </div>
-          <button onClick={() => navigate('/itinerary')} className="group relative px-6 py-3.5 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl font-black tracking-wider uppercase hover:scale-105 transition-transform duration-300">
-            <span className="flex items-center gap-2"><i className="pi pi-sparkles" /> Plan Custom Trip</span>
-          </button>
+          <div className="flex gap-4 flex-wrap">
+            <button onClick={() => navigate('/group-trips')} className="group relative px-6 py-3.5 bg-[var(--theme-primary)] text-white rounded-xl font-black tracking-wider uppercase hover:scale-105 transition-transform duration-300 shadow-lg shadow-[var(--theme-primary)]/20">
+              <span className="flex items-center gap-2"><i className="pi pi-users" /> Group Trips</span>
+            </button>
+            <button onClick={() => navigate('/itinerary')} className="group relative px-6 py-3.5 bg-[var(--text-primary)] text-[var(--bg-base)] rounded-xl font-black tracking-wider uppercase hover:scale-105 transition-transform duration-300">
+              <span className="flex items-center gap-2"><i className="pi pi-sparkles" /> Plan Custom Trip</span>
+            </button>
+          </div>
         </motion.div>
 
         {error && (
