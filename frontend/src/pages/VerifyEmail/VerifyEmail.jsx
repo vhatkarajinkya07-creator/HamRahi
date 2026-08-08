@@ -58,7 +58,7 @@ export default function VerifyEmail() {
           {status === "verifying"
             ? "Please wait while we verify your email address..."
             : status === "success"
-            ? "Your email has been successfully verified. You can safely close this tab. HamRahi will automatically complete your registration in the original window."
+            ? "Your email has been successfully verified. You can safely close this tab. HumRahi will automatically complete your registration in the original window."
             : "The verification link is invalid or has expired. Please try registering again."}
         </p>
 

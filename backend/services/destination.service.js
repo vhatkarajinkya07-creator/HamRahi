@@ -93,7 +93,7 @@ const searchDestination = async (query) => {
                 limit: 20
             },
             headers: {
-                "User-Agent": "HamRahi/1.0"
+                "User-Agent": "HumRahi/1.0"
             }
         }
     );
@@ -248,7 +248,7 @@ const getDestinationDetails = async (placeId, preFetchedOsmData = null) => {
                     "accept-language": "en"
                 },
                 headers: {
-                    "User-Agent": "HamRahi/1.0"
+                    "User-Agent": "HumRahi/1.0"
                 }
             }
         );

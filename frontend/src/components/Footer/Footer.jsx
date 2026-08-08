@@ -60,7 +60,14 @@ export default function Footer({ isGlass = false }) {
           Cinematic travel discovery for places, moods, and stories around the world.
         </p>
 
-        <div className="mt-4 pt-4 border-t border-[var(--border-subtle)]/40 flex flex-col gap-2 text-xs text-[var(--text-secondary)]/70 sm:flex-row w-full items-center justify-center">
+        <div className="mt-4 pt-4 border-t border-[var(--border-subtle)]/40 flex flex-col gap-2 text-xs text-[var(--text-secondary)]/70 w-full items-center justify-center">
+          <span className="font-medium tracking-wide flex items-center">
+            Made with 
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="18" height="18" fill="none" stroke="#ef4444" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" className="mx-1">
+              <path d="M 35,85 C 70,50 90,45 90,25 C 90,10 70,10 60,20 C 50,30 50,40 50,40 C 50,40 50,30 40,20 C 30,10 10,10 10,25 C 10,45 30,50 65,85" />
+            </svg>
+            by Smooth Operators <span className="mx-1">•</span> Developers @ NIT SURAT
+          </span>
           <span>© {new Date().getFullYear()} HUMRAHI. All rights reserved.</span>
         </div>
       </div>

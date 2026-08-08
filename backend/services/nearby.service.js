@@ -50,7 +50,7 @@ const getNearbyPlaces = async (latitude, longitude) => {
             {
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded",
-                    "User-Agent": "HamRahi/1.0"
+                    "User-Agent": "HumRahi/1.0"
                 }
             }
         );

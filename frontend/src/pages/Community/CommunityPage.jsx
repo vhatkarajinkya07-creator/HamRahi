@@ -48,7 +48,7 @@ export default function CommunityPage() {
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
-                <span className="relative z-10">{tab === 'stories' ? 'Travel Stories' : 'Travellers'}</span>
+                <span className="relative z-10">{tab === 'stories' ? 'Travel Stories' : 'Travelers'}</span>
               </button>
             );
           })}

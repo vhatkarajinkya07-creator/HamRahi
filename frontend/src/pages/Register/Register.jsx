@@ -185,7 +185,7 @@ export default function Register() {
           </span>
 
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            Start with HamRahi
+            Start with HumRahi
           </h1>
 
           <div className="mt-7 flex flex-col gap-5">

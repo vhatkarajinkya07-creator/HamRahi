@@ -82,7 +82,7 @@ export default function Dashboard() {
     } finally {
       // Merge with local storage if not synced
       try {
-        const local = JSON.parse(localStorage.getItem("hamrahi_client_itineraries") || "[]");
+        const local = JSON.parse(localStorage.getItem("humrahi_client_itineraries") || "[]");
         if (Array.isArray(local) && local.length > 0) {
           const existingIds = new Set(fetched.map((t) => t._id || t.id));
           const missing = local.filter((l) => !existingIds.has(l._id || l.id));
@@ -141,9 +141,9 @@ export default function Dashboard() {
       
       // Remove from localStorage
       try {
-        const local = JSON.parse(localStorage.getItem("hamrahi_client_itineraries") || "[]");
+        const local = JSON.parse(localStorage.getItem("humrahi_client_itineraries") || "[]");
         const updatedLocal = local.filter((t) => t._id !== tripId && t.id !== tripId);
-        localStorage.setItem("hamrahi_client_itineraries", JSON.stringify(updatedLocal));
+        localStorage.setItem("humrahi_client_itineraries", JSON.stringify(updatedLocal));
       } catch (e) {}
     } catch (err) {
       setError("Failed to delete trip.");

@@ -1,4 +1,4 @@
-# HamRahi — Backend API Documentation
+# HumRahi — Backend API Documentation
 
 > Full reference for all backend REST APIs. All authenticated endpoints require a valid JWT stored in an HttpOnly cookie. Use `withCredentials: true` on every axios request.
 
@@ -519,7 +519,7 @@ const { data } = await api.post("/upload/photo", formData, {
 ```json
 {
   "url": "https://res.cloudinary.com/your_cloud/image/upload/...",
-  "publicId": "hamrahi/diary/abc123"
+  "publicId": "humrahi/diary/abc123"
 }
 ```
 
