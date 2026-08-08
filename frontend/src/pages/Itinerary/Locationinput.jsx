@@ -158,8 +158,8 @@ export default function LocationInput({
           <i className={`pi ${locating ? "pi-spin pi-spinner" : "pi-directions"} text-sm`} />
         </button>
 
-        {open && (searching || results.length > 0) && (
-          <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg">
+        {open && (searching || results.length > 0 || query.trim()) && (
+          <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg max-h-60 overflow-y-auto">
             {searching && (
               <div className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">
                 Searching...
@@ -177,6 +177,23 @@ export default function LocationInput({
                   <span className="leading-snug">{place.display_name}</span>
                 </button>
               ))}
+              
+            {!searching && query.trim() && !results.some(r => r.display_name?.toLowerCase().includes(query.trim().toLowerCase())) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const loc = { name: query.trim(), lat: 0, lng: 0, placeId: `CUSTOM_${Date.now()}` };
+                  onChange(loc);
+                  setQuery(loc.name);
+                  setResults([]);
+                  setOpen(false);
+                }}
+                className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-xs font-semibold text-[var(--theme-primary)] hover:bg-[var(--theme-primary)]/10 transition-colors border-b border-[var(--border-subtle)]/50 last:border-0"
+              >
+                <i className="pi pi-check-circle mt-0.5 text-[10px]" />
+                <span className="leading-snug">Use "{query.trim()}"</span>
+              </button>
+            )}
           </div>
         )}
       </div>

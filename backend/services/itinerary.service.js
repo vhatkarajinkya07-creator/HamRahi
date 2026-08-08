@@ -10,6 +10,7 @@ const model = genAI.getGenerativeModel({
 
 const generateItinerary = async ({
     placeId,
+    customDestinationName,
     days,
     budget,
     travelStyle,
@@ -17,14 +18,24 @@ const generateItinerary = async ({
     startingPoint
 }) => {
 
-    const destination = await getDestinationDetails(placeId);
+    let destinationTitle = customDestinationName || "Unknown Destination";
+    let description = "";
+    let tagsStr = "";
+    let weatherStr = "";
+    let dbCoordinates = null;
 
-    const description =
-        destination.gallery.heroImage.description
+    if (placeId) {
+        const destination = await getDestinationDetails(placeId);
+        destinationTitle = destination.basicInfo.title;
+        description = destination.gallery.heroImage.description
             ?.split(".")
             .slice(0, 2)
             .join(".")
             .trim() + ".";
+        tagsStr = destination.basicInfo.tags.join(", ");
+        weatherStr = `${destination.weather.temperature}°C, ${destination.weather.condition}`;
+        dbCoordinates = destination.basicInfo.coordinates;
+    }
 
     const prompt = `
 You are an expert travel planner.
@@ -32,23 +43,17 @@ You are an expert travel planner.
 Generate a personalized, practical and enjoyable travel itinerary.
 
 Destination:
-${destination.basicInfo.title}
+${destinationTitle}
 
-About Destination:
-${description}
-
-Destination Tags:
-${destination.basicInfo.tags.join(", ")}
-
-Current Weather:
-${destination.weather.temperature}°C
-${destination.weather.condition}
+${description ? `About Destination:\n${description}\n` : ""}
+${tagsStr ? `Destination Tags:\n${tagsStr}\n` : ""}
+${weatherStr ? `Current Weather:\n${weatherStr}\n` : ""}
 
 Trip Details:
 
 Starting Point: ${startingPoint || "Not specified (assume traveling from a major nearby hub)"}
 
-Destination: ${destination.basicInfo.title}
+Destination: ${destinationTitle}
 
 Days: ${days}
 
@@ -63,17 +68,12 @@ Return ONLY valid JSON in the following format.
 
 {
     "destination": "",
-
+    "destinationCoordinates": { "lat": 0.0, "lng": 0.0 },
     "tripSummary": "",
-
     "estimatedBudget": "",
-
     "bestTimeToVisit": "",
-
     "packingEssentials": [],
-
     "localTips": [],
-
     "days": [
         {
             "day": "Day 0 (Travel)",
@@ -147,10 +147,13 @@ Night
     );
 
     if (!parsed.destination || !parsed.destination.trim()) {
-        parsed.destination = destination.basicInfo?.title || "Travel Destination";
+        parsed.destination = destinationTitle;
     }
 
-    parsed.destinationCoordinates = destination.basicInfo?.coordinates || null;
+    // Prefer DB coordinates if available, otherwise rely on the AI generated ones
+    if (dbCoordinates) {
+        parsed.destinationCoordinates = dbCoordinates;
+    }
 
     return parsed;
 };

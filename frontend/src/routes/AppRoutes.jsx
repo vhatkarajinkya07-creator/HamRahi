@@ -21,6 +21,10 @@ import PostDetails from "../pages/Community/PostDetails";
 import CreatePost from "../pages/Community/CreatePost";
 import SavedPosts from "../pages/Community/SavedPosts";
 import CommunityProfile from "../pages/Community/CommunityProfile";
+import OrganizeTripWizard from "../pages/GroupTrips/OrganizeTripWizard";
+import OrganiseTripDetail from "../pages/GroupTrips/OrganiseTripDetail";
+import OrganizerDashboard from "../pages/GroupTrips/OrganizerDashboard";
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -43,6 +47,11 @@ export default function AppRoutes() {
       <Route path="/community/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
       <Route path="/community/saved" element={<ProtectedRoute><SavedPosts /></ProtectedRoute>} />
       <Route path="/community/profile/:userId" element={<CommunityProfile />} />
+      
+      {/* Group Trips Routes */}
+      <Route path="/organize-trip" element={<ProtectedRoute><OrganizeTripWizard /></ProtectedRoute>} />
+      <Route path="/group-trips/:id" element={<OrganiseTripDetail />} />
+      <Route path="/organizer/dashboard" element={<ProtectedRoute><OrganizerDashboard /></ProtectedRoute>} />
     </Routes>
   );
 }

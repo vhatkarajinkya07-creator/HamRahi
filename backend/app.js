@@ -44,5 +44,6 @@ app.use("/api/chat", require("./routes/chat.routes")) ;
 app.use("/api/users", require("./routes/user.routes"));
 app.use('/api/travel-news', require('./routes/travelNews.routes'));
 app.use('/api/community', require('./routes/community.routes'));
+app.use('/api/group-trips', require('./routes/organiseTrip.routes'));
 
 module.exports = app;

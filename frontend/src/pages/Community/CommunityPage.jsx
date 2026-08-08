@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import CommunityFeed from "./CommunityFeed";
 import Travelers from "../Travelers/Travelers";
+import GroupTripsFeed from "../../components/GroupTrips/GroupTripsFeed";
 import DataTunnelBackground from "../../components/DataTunnelBackground/DataTunnelBackground";
 
 export default function CommunityPage() {
@@ -31,7 +32,7 @@ export default function CommunityPage() {
       {/* Premium Segmented Toggle Container */}
       <div className="max-w-md mx-auto pt-8 px-4 relative z-10">
         <div className="flex relative p-1.5 bg-(--bg-surface)/60 backdrop-blur-xl border border-(--border-subtle) rounded-full shadow-inner shadow-black/5">
-          {["stories", "travelers"].map((tab) => {
+          {["stories", "travelers", "group-trips"].map((tab) => {
             const isActive = activeTab === tab;
             return (
               <button
@@ -48,7 +49,9 @@ export default function CommunityPage() {
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
-                <span className="relative z-10">{tab === 'stories' ? 'Travel Stories' : 'Travellers'}</span>
+                <span className="relative z-10">
+                  {tab === 'stories' ? 'Travel Stories' : tab === 'travelers' ? 'Travellers' : 'Group Trips'}
+                </span>
               </button>
             );
           })}
@@ -78,6 +81,17 @@ export default function CommunityPage() {
               transition={{ duration: 0.3 }}
             >
               <Travelers />
+            </motion.div>
+          )}
+          {activeTab === "group-trips" && (
+            <motion.div
+              key="group-trips"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+            >
+              <GroupTripsFeed />
             </motion.div>
           )}
         </AnimatePresence>

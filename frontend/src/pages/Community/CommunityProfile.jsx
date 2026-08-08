@@ -84,12 +84,20 @@ export default function CommunityProfile() {
           </div>
         </div>
 
+        {/* Tabs for Stories / Trips */}
+        <div className="flex justify-center border-t border-(--border-subtle) pt-8 mb-6">
+          <div className="flex bg-(--bg-surface)/60 backdrop-blur-md rounded-full p-1.5 shadow-sm border border-(--border-subtle)">
+            <button className="px-6 py-2 rounded-full bg-(--text-primary) text-(--bg-base) font-bold text-sm shadow-sm transition-all">
+              <i className="pi pi-images mr-2" /> Stories
+            </button>
+            <button className="px-6 py-2 rounded-full text-(--text-secondary) font-bold text-sm hover:text-(--text-primary) transition-all">
+              <i className="pi pi-compass mr-2" /> Group Trips
+            </button>
+          </div>
+        </div>
+
         {/* Posts Grid */}
-        <div className="border-t border-(--border-subtle) pt-8">
-          <h2 className="text-lg font-bold text-(--text-primary) mb-6 text-center uppercase tracking-widest flex items-center justify-center gap-2">
-            <i className="pi pi-images" /> Stories
-          </h2>
-          
+        <div>
           {posts.length === 0 ? (
             <div className="text-center py-16 text-(--text-secondary)">No stories shared yet.</div>
           ) : (

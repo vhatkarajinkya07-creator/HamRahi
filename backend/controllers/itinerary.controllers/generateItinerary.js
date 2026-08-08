@@ -5,6 +5,7 @@ const generate = async (req, res) => {
 
         const {
             placeId,
+            customDestinationName,
             days,
             budget,
             travelStyle,
@@ -13,7 +14,7 @@ const generate = async (req, res) => {
         } = req.body;
 
         if (
-            !placeId ||
+            (!placeId && !customDestinationName) ||
             !Number.isInteger(days) ||
             days < 1 ||
             !budget ||
@@ -27,6 +28,7 @@ const generate = async (req, res) => {
 
         const itinerary = await generateItinerary({
             placeId,
+            customDestinationName,
             days,
             budget,
             travelStyle,
