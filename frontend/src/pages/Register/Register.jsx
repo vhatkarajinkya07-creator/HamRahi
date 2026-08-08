@@ -9,6 +9,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { useAuth } from "../../context/AuthContext";
 import GoogleAuthButton from "../../components/GoogleAuthButton/GoogleAuthButton";
 import api from "../../services/api";
+import InfiniteRoomBackground from "../../components/auth/InfiniteRoomBackground";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -122,144 +123,154 @@ export default function Register() {
 
   if (waiting) {
     return (
-      <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
-        <div className="mx-auto w-full max-w-[520px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-8 shadow-xl backdrop-blur-md text-center">
+      <>
+        <InfiniteRoomBackground />
+        <section className="fixed inset-0 z-10 flex items-center justify-center overflow-y-auto pointer-events-none transition-colors duration-300">
+          <div className="w-full min-h-full flex items-center justify-center px-5 pb-20 pt-[120px]">
+            <div className="mx-auto w-full max-w-[520px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-8 shadow-xl backdrop-blur-md text-center pointer-events-auto">
 
-          <ProgressSpinner
-            strokeWidth="4"
-            className="mb-6"
-          />
+            <ProgressSpinner
+              strokeWidth="4"
+              className="mb-6"
+            />
 
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-            Email Verification
-          </span>
-
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight">
-            Check your inbox
-          </h1>
-
-          <p className="mt-6 text-[var(--text-secondary)] leading-7">
-            We've sent a verification link to
-            <br />
-
-            <span className="font-semibold text-[var(--text-primary)]">
-              {form.email}
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              Email Verification
             </span>
 
-            <br />
-            <br />
+            <h1 className="mt-3 text-4xl font-extrabold tracking-tight">
+              Check your inbox
+            </h1>
 
-            Verify your email and this page will
-            automatically continue.
-          </p>
+            <p className="mt-6 text-[var(--text-secondary)] leading-7">
+              We've sent a verification link to
+              <br />
+
+              <span className="font-semibold text-[var(--text-primary)]">
+                {form.email}
+              </span>
+
+              <br />
+              <br />
+
+              Verify your email and this page will
+              automatically continue.
+            </p>
+
+            {error && (
+              <Message
+                severity="error"
+                text={error}
+                className="mt-6 w-full"
+              />
+            )}
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <InfiniteRoomBackground />
+      <section className="fixed inset-0 z-10 flex items-center justify-center overflow-y-auto pointer-events-none transition-colors duration-300">
+        <div className="w-full min-h-full flex items-center justify-center px-5 pb-20 pt-[120px]">
+          <form
+            onSubmit={handleSubmit}
+            className="mx-auto max-w-[520px] w-full rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-xl backdrop-blur-md md:p-8 pointer-events-auto"
+          >
+          <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+            Create account
+          </span>
+
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
+            Start with HamRahi
+          </h1>
+
+          <div className="mt-7 flex flex-col gap-5">
+            <label className="flex flex-col gap-2 text-sm font-semibold text-[var(--text-secondary)]">
+              Name
+              <InputText
+                value={form.name}
+                onChange={(event) =>
+                  updateField("name", event.target.value)
+                }
+                required
+                placeholder="Your name"
+              />
+            </label>
+
+            <label className="flex flex-col gap-2 text-sm font-semibold text-[var(--text-secondary)]">
+              Email
+              <InputText
+                type="email"
+                value={form.email}
+                onChange={(event) =>
+                  updateField("email", event.target.value)
+                }
+                required
+                placeholder="you@example.com"
+              />
+            </label>
+
+            <label className="flex flex-col gap-2 text-sm font-semibold text-[var(--text-secondary)]">
+              Password
+              <Password
+                value={form.password}
+                onChange={(event) =>
+                  updateField("password", event.target.value)
+                }
+                required
+                toggleMask
+                feedback={false}
+                inputClassName="w-full"
+                className="w-full"
+                placeholder="Password"
+              />
+            </label>
+          </div>
 
           {error && (
             <Message
               severity="error"
               text={error}
-              className="mt-6 w-full"
+              className="mt-5 w-full"
             />
           )}
+
+          <Button
+            type="submit"
+            label="Create Account"
+            icon="pi pi-user-plus"
+            loading={submitting}
+            className="mt-7 w-full justify-center font-bold"
+          />
+
+          <div className="mt-6 flex items-center gap-4 text-xs uppercase text-[var(--text-secondary)]/50">
+            <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+            OR
+            <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+          </div>
+
+          <GoogleAuthButton
+            className="mt-6"
+            onSuccess={handleGoogleSuccess}
+            onError={setError}
+          />
+
+          <p className="mt-5 text-center text-sm text-[var(--text-secondary)]">
+            Already registered?{" "}
+            <Link
+              className="font-semibold text-[var(--text-primary)] hover:underline"
+              to="/login"
+            >
+              Login
+            </Link>
+          </p>
+          </form>
         </div>
       </section>
-    );
-  }
-
-    return (
-    <section className="min-h-screen bg-transparent text-[var(--text-primary)] px-5 pb-20 pt-[120px] transition-colors duration-300 flex items-center justify-center">
-      <form
-        onSubmit={handleSubmit}
-        className="mx-auto max-w-[520px] w-full rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 shadow-xl backdrop-blur-md md:p-8"
-      >
-        <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-          Create account
-        </span>
-
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-          Start with HamRahi
-        </h1>
-
-        <div className="mt-7 flex flex-col gap-5">
-          <label className="flex flex-col gap-2 text-sm font-semibold text-[var(--text-secondary)]">
-            Name
-            <InputText
-              value={form.name}
-              onChange={(event) =>
-                updateField("name", event.target.value)
-              }
-              required
-              placeholder="Your name"
-            />
-          </label>
-
-          <label className="flex flex-col gap-2 text-sm font-semibold text-[var(--text-secondary)]">
-            Email
-            <InputText
-              type="email"
-              value={form.email}
-              onChange={(event) =>
-                updateField("email", event.target.value)
-              }
-              required
-              placeholder="you@example.com"
-            />
-          </label>
-
-          <label className="flex flex-col gap-2 text-sm font-semibold text-[var(--text-secondary)]">
-            Password
-            <Password
-              value={form.password}
-              onChange={(event) =>
-                updateField("password", event.target.value)
-              }
-              required
-              toggleMask
-              feedback={false}
-              inputClassName="w-full"
-              className="w-full"
-              placeholder="Password"
-            />
-          </label>
-        </div>
-
-        {error && (
-          <Message
-            severity="error"
-            text={error}
-            className="mt-5 w-full"
-          />
-        )}
-
-        <Button
-          type="submit"
-          label="Create Account"
-          icon="pi pi-user-plus"
-          loading={submitting}
-          className="mt-7 w-full justify-center font-bold"
-        />
-
-        <div className="mt-6 flex items-center gap-4 text-xs uppercase text-[var(--text-secondary)]/50">
-          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-          OR
-          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-        </div>
-
-        <GoogleAuthButton
-          className="mt-6"
-          onSuccess={handleGoogleSuccess}
-          onError={setError}
-        />
-
-        <p className="mt-5 text-center text-sm text-[var(--text-secondary)]">
-          Already registered?{" "}
-          <Link
-            className="font-semibold text-[var(--text-primary)] hover:underline"
-            to="/login"
-          >
-            Login
-          </Link>
-        </p>
-      </form>
-    </section>
+    </>
   );
 }
