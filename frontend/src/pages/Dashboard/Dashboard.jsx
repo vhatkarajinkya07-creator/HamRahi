@@ -62,6 +62,7 @@ export default function Dashboard() {
   const [selectedDay, setSelectedDay] = useState(1);
   const [editingDay, setEditingDay] = useState(null);
   const [diaryText, setDiaryText] = useState("");
+  const [diaryPhoto, setDiaryPhoto] = useState("");
   const [diaryLoading, setDiaryLoading] = useState(false);
 
   // Completed trip diary viewer state
@@ -185,9 +186,9 @@ export default function Dashboard() {
     
     let updatedDiary = [...currentDiary];
     if (existingIndex >= 0) {
-      updatedDiary[existingIndex] = { ...updatedDiary[existingIndex], text: diaryText };
+      updatedDiary[existingIndex] = { ...updatedDiary[existingIndex], text: diaryText, photo: diaryPhoto };
     } else {
-      updatedDiary.push({ date: entryDate, text: diaryText });
+      updatedDiary.push({ date: entryDate, text: diaryText, photo: diaryPhoto });
     }
 
     try {
@@ -195,6 +196,7 @@ export default function Dashboard() {
       setTrips((prev) => prev.map((t) => (t._id === activeTrip._id ? data : t)));
       setEditingDay(null);
       setDiaryText("");
+      setDiaryPhoto("");
     } catch (err) {
       setError("Failed to save diary entry.");
     } finally {
@@ -205,6 +207,7 @@ export default function Dashboard() {
   const startEditingDay = (dayNumber, existingEntry) => {
     setEditingDay(dayNumber);
     setDiaryText(existingEntry ? existingEntry.text : "");
+    setDiaryPhoto(existingEntry ? (existingEntry.photo || "") : "");
   };
 
   const deleteDiaryEntry = async (dayNumber) => {
@@ -461,7 +464,7 @@ export default function Dashboard() {
                                       initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
                                       onSubmit={(e) => { e.preventDefault(); handleSaveDiaryEntry(dayNumber); }}
                                     >
-                                      <div className="flex flex-col gap-4 items-start">
+                                      <div className="flex flex-col gap-5 w-full">
                                         <textarea
                                           value={diaryText}
                                           onChange={(e) => setDiaryText(e.target.value)}
@@ -469,6 +472,29 @@ export default function Dashboard() {
                                           className="w-full h-full min-h-[160px] bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-2xl p-4 font-medium focus:border-[var(--theme-primary)] focus:outline-none resize-none"
                                           required
                                         />
+                                        
+                                        <div className="bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] rounded-2xl p-5 w-full">
+                                          <div className="flex justify-between items-center mb-4">
+                                            <div>
+                                              <h5 className="font-bold text-sm">Add a Memory Photo</h5>
+                                              <p className="text-[10px] text-[var(--text-secondary)]">Attach a picture to this specific day.</p>
+                                            </div>
+                                            <GalleryPhotoUploader onUpload={(url) => setDiaryPhoto(url)} />
+                                          </div>
+                                          
+                                          {diaryPhoto && (
+                                            <div className="relative rounded-xl overflow-hidden border border-[var(--border-subtle)] inline-block mt-2 group">
+                                              <img src={diaryPhoto} alt="Uploaded preview" className="h-32 w-auto object-cover" />
+                                              <button
+                                                type="button"
+                                                onClick={() => setDiaryPhoto("")}
+                                                className="absolute top-2 right-2 h-7 w-7 bg-red-500/80 backdrop-blur-md rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500"
+                                              >
+                                                <i className="pi pi-times text-xs" />
+                                              </button>
+                                            </div>
+                                          )}
+                                        </div>
                                       </div>
                                       <div className="flex justify-end gap-3 mt-4">
                                         {existingEntry && (
@@ -482,6 +508,9 @@ export default function Dashboard() {
                                     </motion.form>
                                   ) : existingEntry ? (
                                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-4">
+                                      {existingEntry.photo && (
+                                        <img src={existingEntry.photo} alt={`Day ${dayNumber}`} className="w-full max-h-[400px] object-cover rounded-2xl border border-[var(--border-subtle)]" />
+                                      )}
                                       <p className="text-[var(--text-primary)]/90 font-medium whitespace-pre-wrap leading-relaxed">{existingEntry.text}</p>
                                     </motion.div>
                                   ) : (
