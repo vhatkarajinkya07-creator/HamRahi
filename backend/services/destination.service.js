@@ -421,13 +421,12 @@ const getDestinationDetails = async (placeId, preFetchedOsmData = null) => {
         nearby: {
             attractions: nearbyAttractions
         },
-        discover
+        discover: {
+            featured: false,
+            categories: [],
+            priority: 0
+        }
     };
-
-    destinationDetailsCache.set(`destination:${placeId}`, {
-        data: destination,
-        createdAt: Date.now()
-    });
 
     return destination;
 };

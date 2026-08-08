@@ -5,6 +5,8 @@ const generate = async (req, res) => {
 
         const {
             placeId,
+            destinationName,
+            destinationCoordinates,
             days,
             budget,
             travelStyle,
@@ -27,6 +29,8 @@ const generate = async (req, res) => {
 
         const itinerary = await generateItinerary({
             placeId,
+            destinationName,
+            destinationCoordinates,
             days,
             budget,
             travelStyle,

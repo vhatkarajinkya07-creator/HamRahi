@@ -171,6 +171,8 @@ export default function Itinerary() {
       const { data } = await api.post("/itinerary/generate", {
         ...form,
         placeId: destinationLocation?.placeId || form.placeId,
+        destinationName: destinationLocation?.name || "",
+        destinationCoordinates: destinationLocation ? { lat: destinationLocation.lat, lng: destinationLocation.lng } : null,
         startingPoint: startLocation?.name || "",
         startingCoordinates: { lat: startLocation.lat, lng: startLocation.lng },
       });

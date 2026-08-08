@@ -10,6 +10,8 @@ const model = genAI.getGenerativeModel({
 
 const generateItinerary = async ({
     placeId,
+    destinationName,
+    destinationCoordinates,
     days,
     budget,
     travelStyle,
@@ -17,14 +19,7 @@ const generateItinerary = async ({
     startingPoint
 }) => {
 
-    const destination = await getDestinationDetails(placeId);
-
-    const description =
-        destination.gallery.heroImage.description
-            ?.split(".")
-            .slice(0, 2)
-            .join(".")
-            .trim() + ".";
+    const destTitle = destinationName || placeId || "Your Destination";
 
     const prompt = `
 You are an expert travel planner.
@@ -32,23 +27,13 @@ You are an expert travel planner.
 Generate a personalized, practical and enjoyable travel itinerary.
 
 Destination:
-${destination.basicInfo.title}
-
-About Destination:
-${description}
-
-Destination Tags:
-${destination.basicInfo.tags.join(", ")}
-
-Current Weather:
-${destination.weather.temperature}°C
-${destination.weather.condition}
+${destTitle}
 
 Trip Details:
 
 Starting Point: ${startingPoint || "Not specified (assume traveling from a major nearby hub)"}
 
-Destination: ${destination.basicInfo.title}
+Destination: ${destTitle}
 
 Days: ${days}
 
@@ -112,29 +97,23 @@ Night
 
 6. Suggest transportation whenever helpful.
 
-7. Consider the current weather.
+7. Consider the specified budget, travel style, and interests.
 
-8. Match the specified budget.
+8. Avoid repeating attractions.
 
-9. Match the travel style.
+9. Keep activity descriptions under 30 words.
 
-10. Match the listed interests.
+10. tripSummary should be one exciting paragraph (40-60 words).
 
-11. Avoid repeating attractions.
+11. packingEssentials should contain 6-10 useful items.
 
-12. Keep activity descriptions under 30 words.
+12. localTips should contain 4-6 practical travel tips specific to the destination.
 
-13. tripSummary should be one exciting paragraph (40-60 words).
+13. Return ONLY valid JSON.
 
-14. packingEssentials should contain 6-10 useful items.
+14. Do NOT use markdown.
 
-15. localTips should contain 4-6 practical travel tips specific to the destination.
-
-16. Return ONLY valid JSON.
-
-17. Do NOT use markdown.
-
-18. Do NOT include explanations.
+15. Do NOT include explanations.
 `;
 
     const result = await model.generateContent(prompt);
@@ -147,10 +126,10 @@ Night
     );
 
     if (!parsed.destination || !parsed.destination.trim()) {
-        parsed.destination = destination.basicInfo?.title || "Travel Destination";
+        parsed.destination = destTitle;
     }
 
-    parsed.destinationCoordinates = destination.basicInfo?.coordinates || null;
+    parsed.destinationCoordinates = destinationCoordinates || null;
 
     return parsed;
 };
