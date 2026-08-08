@@ -559,19 +559,28 @@ export default function Dashboard() {
 
             {/* ── COMPLETED ─────────────────────────────────────────────── */}
             {activeTab === "completed" && (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {completedTrips.length === 0 ? (
-                  <div className="md:col-span-2 lg:col-span-3 py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl shadow-sm">
-                    <i className="pi pi-check-circle text-5xl opacity-30 mb-4 block" />
-                    <h3 className="text-xl font-bold mb-2">No completed trips</h3>
-                    <p className="text-[var(--text-secondary)] text-sm">Mark an active trip as completed to view it here.</p>
-                  </div>
-                ) : (
-                  completedTrips.map((trip) => (
-                    <div key={trip._id} className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl overflow-hidden group shadow-sm">
-                      <div className="h-48 relative">
-                        <img src={trip.heroImage} className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" alt="Past Trip" />
-                        <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md px-3 py-1 rounded-lg border border-white/10 text-white text-[10px] font-black uppercase tracking-widest">Archived</div>
+              <div>
+                {selectedCompletedTrip ? (
+                  /* ═══ COMPLETED TRIP DIARY VIEWER (READ-ONLY) ═══ */
+                  <div className="flex flex-col gap-16">
+
+                    {/* Back Button */}
+                    <button
+                      onClick={() => { setSelectedCompletedTrip(null); setCompletedSelectedDay(1); }}
+                      className="self-start flex items-center gap-2 text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors group"
+                    >
+                      <i className="pi pi-arrow-left transition-transform group-hover:-translate-x-1" />
+                      Back to Completed Trips
+                    </button>
+
+                    {/* Hero Banner */}
+                    <div className="relative w-full h-[400px] md:h-[500px] rounded-[32px] overflow-hidden border border-[var(--border-subtle)] shadow-xl">
+                      <img src={selectedCompletedTrip.heroImage} className="absolute inset-0 w-full h-full object-cover" alt="Trip" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                      <div className="absolute top-6 right-6">
+                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-black uppercase tracking-widest backdrop-blur-md">
+                          <i className="pi pi-check-circle" /> Trip Completed
+                        </span>
                       </div>
                       <div className="absolute bottom-8 left-8 right-8">
                         <h2 className="text-5xl md:text-7xl font-black text-white leading-none mb-3">{selectedCompletedTrip.name}</h2>
