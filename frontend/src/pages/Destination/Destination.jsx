@@ -284,6 +284,11 @@ export default function Destination({ destinationId, initialDestination }) {
     }
   };
 
+  const actualReviewsCount = reviewsList.length;
+  const actualRatingSum = reviewsList.reduce((sum, rev) => sum + (rev.rating || 0), 0);
+  const actualAverageRating = actualReviewsCount > 0 ? (actualRatingSum / actualReviewsCount).toFixed(1) : 0;
+  const displayRating = actualReviewsCount > 0 ? actualAverageRating : "New";
+
   return (
     <div className={`min-h-screen pt-[84px] bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-300 ${themeClass}`}>
       {loading && (
@@ -438,11 +443,8 @@ export default function Destination({ destinationId, initialDestination }) {
                     }}
                     className="hover:text-[var(--theme-primary)] hover:underline flex items-center gap-1 font-bold text-right cursor-pointer border-0 bg-transparent p-0 text-sm text-[var(--text-primary)] transition-colors duration-200 focus:outline-none"
                   >
-                    <span>{destination.rating || "New"}</span>
-                    <span className="text-[var(--text-secondary)] font-normal text-xs">
-                      ({Number(destination.reviews || 0).toLocaleString()})
-                    </span>
-                    <i className="pi pi-arrow-down text-[9px] text-[var(--text-secondary)]/70" />
+                    <span>{displayRating}</span>
+                    <i className="pi pi-arrow-down text-[9px] text-[var(--text-secondary)]/70 ml-1" />
                   </button>
                 }
               />
@@ -503,12 +505,12 @@ export default function Destination({ destinationId, initialDestination }) {
                 {/* Rating Summary Card */}
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)]/60 backdrop-blur-xl p-5 text-center h-fit shadow-sm">
                   <span className="text-5xl font-extrabold text-[var(--text-primary)] leading-none">
-                    {destination.rating || "New"}
+                    {displayRating}
                   </span>
                   <div className="flex justify-center gap-1.5 my-3 text-amber-500">
                     {Array.from({ length: 5 }).map((_, i) => {
                       const starVal = i + 1;
-                      const ratingVal = destination.rating || 0;
+                      const ratingVal = actualReviewsCount > 0 ? actualAverageRating : 0;
                       const isFilled = ratingVal >= starVal;
                       const isHalf = !isFilled && ratingVal >= starVal - 0.7;
                       return (
@@ -522,7 +524,7 @@ export default function Destination({ destinationId, initialDestination }) {
                     })}
                   </div>
                   <span className="block text-[11px] text-[var(--text-secondary)]/70 font-bold uppercase tracking-wider">
-                    {Number(destination.reviews || 0).toLocaleString()} reviews
+                    {actualReviewsCount.toLocaleString()} reviews
                   </span>
                 </div>
 
