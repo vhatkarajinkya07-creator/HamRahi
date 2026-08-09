@@ -6,7 +6,7 @@
     }
   ],
   "env": {
-    "VITE_API_URL": "http://localhost:3000/api",
+    "VITE_API_URL": "https://hamrahi-backend.onrender.com/api",
     "VITE_GOOGLE_CLIENT_ID": "338234213019-f6btk03hov2fltsnjvl8ij9i7enenrd5.apps.googleusercontent.com",
     "VITE_CESIUM_ION_ACCESS_TOKEN": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkNGZmMjcwZC03ZTgyLTRkZTgtYjhkNC1iZjE4YzBhMDljZjIiLCJpZCI6NDUxMDk1LCJzdWIiOiJBamlua3lhMjAwNyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJBamlua3lhMjAwN19kZWZhdWx0IiwiaWF0IjoxNzgyODg4MTMxfQ.HW4BjB15vWIALYZre2_ru5F8Fdhllwg6YOAaZSHcJOI"
   }

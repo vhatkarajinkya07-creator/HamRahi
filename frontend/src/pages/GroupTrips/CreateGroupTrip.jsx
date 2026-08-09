@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
-import LocationInput from '../Itinerary/Locationinput';
+import LocationInput from '../Itinerary/LocationInput';
 
 export default function CreateGroupTrip() {
   const navigate = useNavigate();
