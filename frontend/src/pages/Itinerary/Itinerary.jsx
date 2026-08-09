@@ -29,6 +29,21 @@ const BUDGETS = [
   { id: "high", label: "Luxury", icon: "pi-crown" },
 ];
 
+// V2 UI Components
+const WizardCard = ({ children }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 30, scale: 0.95 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    exit={{ opacity: 0, y: -30, scale: 0.95 }}
+    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    className="w-full max-w-2xl mx-auto rounded-[32px] border border-white/20 bg-white/10 dark:bg-black/40 backdrop-blur-3xl p-8 md:p-12 shadow-[0_32px_64px_rgba(0,0,0,0.2)] relative overflow-hidden mt-12"
+  >
+    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--color-violet)] opacity-50" />
+    <div className="absolute -top-32 -right-32 w-64 h-64 bg-[var(--theme-primary)]/20 blur-[100px] rounded-full pointer-events-none" />
+    {children}
+  </motion.div>
+);
+
 export default function Itinerary() {
   const { search, state } = useLocation();
   const navigate = useNavigate();
@@ -226,20 +241,7 @@ export default function Itinerary() {
     }
   };
 
-  // V2 UI Components
-  const WizardCard = ({ children }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 30, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -30, scale: 0.95 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full max-w-2xl mx-auto rounded-[32px] border border-white/20 bg-white/10 dark:bg-black/40 backdrop-blur-3xl p-8 md:p-12 shadow-[0_32px_64px_rgba(0,0,0,0.2)] relative overflow-hidden mt-12"
-    >
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--color-violet)] opacity-50" />
-      <div className="absolute -top-32 -right-32 w-64 h-64 bg-[var(--theme-primary)]/20 blur-[100px] rounded-full pointer-events-none" />
-      {children}
-    </motion.div>
-  );
+
 
   return (
     <div className="min-h-screen pt-[120px] pb-20 px-4 md:px-8 bg-transparent text-[var(--text-primary)]">

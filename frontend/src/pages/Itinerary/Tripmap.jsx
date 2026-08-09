@@ -59,7 +59,7 @@ function MapBounds({ start, destination, pois, status, groupmates }) {
   
   useEffect(() => {
     // If we have both, it's upcoming, and we haven't animated yet
-    if (status === 'upcoming' && start && destination && !animated && (!pois || pois.length === 0)) {
+    if (status === 'upcoming' && start?.lat && start?.lng && destination?.lat && destination?.lng && !animated && (!pois || pois.length === 0)) {
       map.setView([start.lat, start.lng], 13);
       setAnimated(true);
       const timer = setTimeout(() => {
@@ -70,9 +70,9 @@ function MapBounds({ start, destination, pois, status, groupmates }) {
 
     if (pois && pois.length > 0) {
        const bounds = L.latLngBounds(pois.map(p => [p.lat, p.lon]));
-       if (destination) bounds.extend([destination.lat, destination.lng]);
+       if (destination?.lat && destination?.lng) bounds.extend([destination.lat, destination.lng]);
        map.fitBounds(bounds, { padding: [50, 50] });
-    } else if (status === 'active' && destination) {
+    } else if (status === 'active' && destination?.lat && destination?.lng) {
        // Fit bounds to destination and active groupmates
        const bounds = L.latLngBounds([destination.lat, destination.lng], [destination.lat, destination.lng]);
        if (groupmates && groupmates.length > 0) {
@@ -83,12 +83,12 @@ function MapBounds({ start, destination, pois, status, groupmates }) {
          });
        }
        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
-    } else if (start && destination && (status !== 'upcoming' || animated)) {
+    } else if (start?.lat && start?.lng && destination?.lat && destination?.lng && (status !== 'upcoming' || animated)) {
       const bounds = L.latLngBounds([start.lat, start.lng], [destination.lat, destination.lng]);
       map.fitBounds(bounds, { padding: [50, 50] });
-    } else if (start && (status !== 'upcoming' || animated)) {
+    } else if (start?.lat && start?.lng && (status !== 'upcoming' || animated)) {
       map.setView([start.lat, start.lng], 10);
-    } else if (destination && (status !== 'upcoming' || animated)) {
+    } else if (destination?.lat && destination?.lng && (status !== 'upcoming' || animated)) {
       map.setView([destination.lat, destination.lng], 13);
     }
   }, [map, start, destination, pois, status, animated, groupmates]);
@@ -316,13 +316,13 @@ export default function TripMap({ start, destination, status, groupmates }) {
         <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
         <ZoomControl position="bottomright" />
 
-        {start && (
+        {start && start.lat && start.lng && (
           <Marker position={[start.lat, start.lng]} icon={icons.default}>
             <Popup className="font-sans font-bold text-sm">Origin: {start.name}</Popup>
           </Marker>
         )}
         
-        {destination && (
+        {destination && destination.lat && destination.lng && (
           <Marker position={[destination.lat, destination.lng]} icon={icons.default}>
             <Popup className="font-sans font-bold text-sm text-[var(--theme-primary)]">Destination: {destination.name}</Popup>
           </Marker>

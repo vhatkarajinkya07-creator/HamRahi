@@ -286,10 +286,11 @@ const getDestinationDetails = async (placeId, preFetchedOsmData = null) => {
     .filter(Boolean)
     .join(", ");
 
-    const [images, heroImage, nearbyAttractions] = await Promise.all([
+    const [images, heroImage, nearbyAttractions, weather] = await Promise.all([
         getDestinationImages(imageQuery),
         getWikipediaSummary(title),
-        getNearbyPlaces(Number(place.lat), Number(place.lon))
+        getNearbyPlaces(Number(place.lat), Number(place.lon)),
+        getWeather(Number(place.lat), Number(place.lon))
     ]);
 
     let tags = ["Explore", "Nature", "Culture"];
