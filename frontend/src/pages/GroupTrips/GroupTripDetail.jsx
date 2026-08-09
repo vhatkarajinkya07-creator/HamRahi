@@ -44,7 +44,7 @@ export default function GroupTripDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--bg-base)] flex justify-center items-center">
+      <div className="min-h-screen bg-transparent flex justify-center items-center">
         <i className="pi pi-spin pi-compass text-6xl opacity-50" />
       </div>
     );
@@ -52,7 +52,7 @@ export default function GroupTripDetail() {
 
   if (error || !trip) {
     return (
-      <div className="min-h-screen pt-28 px-4 flex justify-center bg-[var(--bg-base)]">
+      <div className="min-h-screen pt-28 px-4 flex justify-center bg-transparent">
          <div className="bg-red-500/10 text-red-500 p-6 rounded-2xl max-w-lg w-full text-center font-bold">
            <i className="pi pi-exclamation-triangle text-3xl mb-4" />
            <p>{error || 'Trip not found'}</p>
@@ -86,7 +86,7 @@ export default function GroupTripDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] font-sans flex flex-col">
+    <div className="min-h-screen bg-transparent text-[var(--text-primary)] font-sans flex flex-col">
       {/* Header */}
       <div className="relative w-full h-[300px] md:h-[400px]">
         <img src={trip.heroImage || 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1'} alt={trip.destination} className="w-full h-full object-cover" />

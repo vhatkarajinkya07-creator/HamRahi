@@ -107,7 +107,7 @@ export default function GroupPolls({ trip, polls, onUpdate }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {polls.length === 0 ? (
-          <div className="md:col-span-2 py-12 text-center text-[var(--text-secondary)] bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-subtle)]">
+          <div className="md:col-span-2 py-12 text-center text-[var(--text-secondary)] bg-white/10 dark:bg-black/20 backdrop-blur-xl rounded-3xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
             <i className="pi pi-chart-bar opacity-30 text-5xl mb-4 block" />
             <p className="font-bold">No polls created yet.</p>
           </div>
@@ -115,7 +115,7 @@ export default function GroupPolls({ trip, polls, onUpdate }) {
           polls.map(poll => {
             const totalVotes = calculateTotalVotes(poll);
             return (
-              <div key={poll._id} className="bg-[var(--bg-surface)] p-6 rounded-[32px] border border-[var(--border-subtle)] shadow-sm">
+              <div key={poll._id} className="bg-white/10 dark:bg-black/20 backdrop-blur-xl p-6 rounded-[32px] border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
                 <h3 className="text-xl font-black leading-tight mb-2">{poll.question}</h3>
                 <p className="text-xs font-bold text-[var(--text-secondary)] mb-6">Asked by {poll.createdBy?.name || 'Someone'} • {totalVotes} votes</p>
                 

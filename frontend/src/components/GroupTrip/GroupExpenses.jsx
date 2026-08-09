@@ -128,7 +128,7 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
           </div>
         </div>
 
-        <div className={`p-6 rounded-3xl border border-[var(--border-subtle)] flex flex-col justify-between ${currentUserBalance?.balance < -0.5 ? 'bg-red-500/10' : currentUserBalance?.balance > 0.5 ? 'bg-green-500/10' : 'bg-[var(--bg-surface)]'}`}>
+        <div className={`p-6 rounded-3xl bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] flex flex-col justify-between ${currentUserBalance?.balance < -0.5 ? 'bg-red-500/10' : currentUserBalance?.balance > 0.5 ? 'bg-green-500/10' : ''}`}>
           <div>
             <h3 className="text-sm font-bold mb-2 uppercase tracking-wider text-[var(--text-secondary)]">Your Balance</h3>
             {currentUserBalance?.balance < -0.5 ? (
@@ -159,7 +159,7 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
       </div>
 
       {/* Member Balances Table */}
-      <div className="bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-subtle)] p-6">
+      <div className="bg-white/10 dark:bg-black/20 backdrop-blur-xl rounded-3xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] p-6">
         <div className="flex justify-between items-center mb-4">
            <h3 className="text-xl font-black flex items-center gap-2"><i className="pi pi-users text-[var(--theme-primary)]" /> Member Balances</h3>
            <span className="text-xs font-bold bg-[var(--bg-surface-raised)] px-3 py-1 rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)]">
@@ -290,7 +290,7 @@ export default function GroupExpenses({ trip, expenses, onUpdate }) {
         )}
       </AnimatePresence>
 
-      <div className="bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-subtle)] overflow-hidden shadow-sm">
+      <div className="bg-white/10 dark:bg-black/20 backdrop-blur-xl rounded-3xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden">
         {expenses.length === 0 ? (
           <div className="py-12 text-center text-[var(--text-secondary)]">
             <i className="pi pi-receipt opacity-30 text-5xl mb-4 block" />
