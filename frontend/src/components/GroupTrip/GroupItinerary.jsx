@@ -100,7 +100,7 @@ export default function GroupItinerary({ trip, onUpdate, isOrganizer }) {
       </div>
 
       {/* Main Itinerary Content */}
-      <div className="flex-1 bg-[var(--bg-surface)] p-6 md:p-8 rounded-[32px] border border-[var(--border-subtle)]">
+      <div className="flex-1 bg-white/10 dark:bg-black/20 backdrop-blur-xl p-6 md:p-8 rounded-[32px] border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-3xl font-black">Day {currentDay?.day}</h2>
           <button 

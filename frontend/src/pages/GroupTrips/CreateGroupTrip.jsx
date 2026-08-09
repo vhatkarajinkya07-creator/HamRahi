@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
-import LocationInput from '../Itinerary/Locationinput';
+import LocationInput from '../Itinerary/LocationInput';
 
 export default function CreateGroupTrip() {
   const navigate = useNavigate();
@@ -82,7 +82,7 @@ export default function CreateGroupTrip() {
   };
 
   return (
-    <div className="min-h-screen pt-28 pb-32 px-4 max-w-3xl mx-auto bg-[var(--bg-base)] text-[var(--text-primary)] font-sans">
+    <div className="min-h-screen pt-28 pb-32 px-4 max-w-3xl mx-auto bg-transparent text-[var(--text-primary)] font-sans">
       <div className="mb-8">
         <button onClick={() => step > 1 ? handleBack() : navigate('/group-trips')} className="text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 flex items-center gap-2">
           <i className="pi pi-arrow-left" /> Back
@@ -95,7 +95,7 @@ export default function CreateGroupTrip() {
         </div>
       </div>
 
-      <div className="bg-[var(--bg-surface)] p-6 md:p-10 rounded-[32px] shadow-sm border border-[var(--border-subtle)]">
+      <div className="bg-white/10 dark:bg-black/20 backdrop-blur-xl p-6 md:p-10 rounded-[32px] border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
         {error && <div className="bg-red-500/10 text-red-500 p-4 rounded-xl font-bold mb-6">{error}</div>}
 
         <AnimatePresence mode="wait">

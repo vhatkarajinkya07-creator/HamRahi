@@ -4,7 +4,7 @@ import TripMap from '../../pages/Itinerary/TripMap';
 export default function GroupMap({ trip }) {
   if (!trip.destinationCoordinates) {
     return (
-      <div className="py-20 text-center bg-[var(--bg-surface)] rounded-[32px] border border-[var(--border-subtle)]">
+      <div className="py-20 text-center rounded-[32px] bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
         <i className="pi pi-map opacity-30 text-5xl mb-4 block" />
         <p className="font-bold">Map data is not available for this destination.</p>
       </div>

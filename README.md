@@ -23,7 +23,7 @@ personalised itineraries, and tracking journeys from planning to memory.
 
 ```
                       ╭──────────────────────────╮
-                  ╭───┤   🌍  H A M R A H I  🌍   ├───╮
+                  ╭───┤   🌍  H U M R A H I  🌍   ├───╮
                   │   ╰──────────────────────────╯   │
               ────┼───────────────────────────────────┼────
                   │     plan → explore → remember      │

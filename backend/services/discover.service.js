@@ -2,7 +2,7 @@ const Destination = require("../models/Destination.model");
 
 const getTrendingDestinations = async (page = 1, limit = 10) => {
 
-    const places = await Destination.find({
+    let places = await Destination.find({
         "discover.featured": true
     })
         .sort({
@@ -10,6 +10,17 @@ const getTrendingDestinations = async (page = 1, limit = 10) => {
         })
         .select("-_id -__v")
         .lean();
+
+    // If no featured places found in database, fetch all available destinations
+    if (!places.length) {
+        places = await Destination.find({})
+            .sort({
+                "discover.priority": -1,
+                _id: -1
+            })
+            .select("-_id -__v")
+            .lean();
+    }
 
     // Group by category (tags[0])
     const buckets = {};
@@ -155,6 +166,7 @@ const getRecommendedDestinations = async (wishlist = [], page = 1, limit = 10) =
 
     const scoredCategories = Object.keys(scoredBuckets);
 
+    const recommended = [];
     const maxRecommended = 100;
     let sIndex = 0;
 
@@ -201,6 +213,7 @@ const getRecommendedDestinations = async (wishlist = [], page = 1, limit = 10) =
 
     const trendingCategories = Object.keys(trendingBuckets);
 
+    const trending = [];
     const maxTrendingFill = 100;
     let tIndex = 0;
 

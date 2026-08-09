@@ -24,6 +24,7 @@ const seedDestinations = async (req, res) => {
 
         let success = 0;
         let backfilled = 0;
+        let skipped = 0;
 
         for (const destination of destinations) {
 

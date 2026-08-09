@@ -133,6 +133,30 @@ exports.createPost = async (req, res) => {
   }
 };
 
+exports.deletePost = async (req, res) => {
+  try {
+    const post = await CommunityPost.findById(req.params.id);
+    
+    if (!post) {
+      return res.status(404).json({ success: false, message: 'Post not found' });
+    }
+
+    if (post.author.toString() !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'Not authorized to delete this post' });
+    }
+
+    await CommunityPost.findByIdAndDelete(req.params.id);
+    await CommunityComment.deleteMany({ post: req.params.id });
+    await CommunityLike.deleteMany({ post: req.params.id });
+    await CommunityBookmark.deleteMany({ post: req.params.id });
+
+    res.status(200).json({ success: true, message: 'Post deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting community post:', error);
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+};
+
 exports.toggleLike = async (req, res) => {
   try {
     const { postId } = req.body;

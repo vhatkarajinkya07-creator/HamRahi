@@ -5,7 +5,7 @@
 // and GlobeSectionNormal based on Client.modeOfView. Nothing in this file's
 // logic, markup, or animations has changed.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import * as Cesium from "cesium";
 import { CATEGORY_THEME } from "../../data/destinations";
@@ -16,13 +16,26 @@ import { useIsMobile } from "../../hooks/useIsMobile";
 import DestinationCard from "../DestinationCard/DestinationCard";
 import DestinationDetailsPanel from "../DestinationDetailsPanel/DestinationDetailsPanel";
 
-export default function GlobeSection3D() {
+export default function GlobeSection3D({ selectedCategory }) {
   const cesiumContainer = useRef(null);
   const glowEntityRef = useRef(null);
   const markerEntitiesRef = useRef([]);
   const panelRevealTimeoutRef = useRef(null);
   const { destinations } = useDiscoverDestinations();
-  const { activeIndex, registerRef } = useActiveSection(destinations.length);
+  
+  const sortedDestinations = useMemo(() => {
+    return selectedCategory
+      ? [...destinations].sort((a, b) => {
+          const aTag = a.tags?.[0]?.toLowerCase() || "";
+          const bTag = b.tags?.[0]?.toLowerCase() || "";
+          const aMatch = aTag.includes(selectedCategory.toLowerCase()) ? 1 : 0;
+          const bMatch = bTag.includes(selectedCategory.toLowerCase()) ? 1 : 0;
+          return bMatch - aMatch;
+        })
+      : destinations;
+  }, [destinations, selectedCategory]);
+
+  const { activeIndex, registerRef } = useActiveSection(sortedDestinations.length);
   const isMobile = useIsMobile(900);
   const navigate = useNavigate();
 
@@ -37,7 +50,7 @@ export default function GlobeSection3D() {
 
       // Performance settings are handled by useCesiumViewer — do NOT override them here
 
-      markerEntitiesRef.current = destinations.map((dest, index) => {
+      markerEntitiesRef.current = sortedDestinations.map((dest, index) => {
         const isActive = index === 0;
 
         return viewer.entities.add({
@@ -78,8 +91,8 @@ export default function GlobeSection3D() {
 
       glowEntityRef.current = viewer.entities.add({
         position: Cesium.Cartesian3.fromDegrees(
-          destinations[0].lon,
-          destinations[0].lat,
+          sortedDestinations[0].lon,
+          sortedDestinations[0].lat,
         ),
         point: {
           pixelSize: 28,
@@ -89,6 +102,60 @@ export default function GlobeSection3D() {
       });
     },
   });
+
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || viewer.isDestroyed() || !markerEntitiesRef.current) return;
+
+    markerEntitiesRef.current.forEach(entity => viewer.entities.remove(entity));
+    
+    markerEntitiesRef.current = sortedDestinations.map((dest, index) => {
+      const isActive = index === activeIndex;
+
+      return viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(dest.lon, dest.lat),
+        point: {
+          pixelSize: isActive ? 12 : 8,
+          color: isActive
+            ? Cesium.Color.WHITE
+            : Cesium.Color.WHITE.withAlpha(0.78),
+          outlineColor: Cesium.Color.BLACK.withAlpha(0.5),
+          outlineWidth: 1.5,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+        },
+        label: {
+          text: dest.name,
+          font: isActive
+            ? "600 15px 'Plus Jakarta Sans', sans-serif"
+            : "500 12px 'Inter', sans-serif",
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK.withAlpha(0.72),
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          pixelOffset: new Cesium.Cartesian2(0, -16),
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          showBackground: true,
+          backgroundColor: Cesium.Color.fromCssColorString("#07111f").withAlpha(
+            isActive ? 0.62 : 0.42,
+          ),
+          backgroundPadding: new Cesium.Cartesian2(7, 4),
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(
+            0,
+            9000000,
+          ),
+        },
+      });
+    });
+
+    if (glowEntityRef.current && sortedDestinations.length > 0) {
+        const dest = sortedDestinations[activeIndex] || sortedDestinations[0];
+        glowEntityRef.current.position = new Cesium.ConstantPositionProperty(
+          Cesium.Cartesian3.fromDegrees(dest.lon, dest.lat),
+        );
+    }
+  }, [sortedDestinations, viewerRef]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -104,7 +171,7 @@ export default function GlobeSection3D() {
     if (isMobile || !viewer || viewer.isDestroyed()) return;
 
     let cancelled = false;
-    const dest = destinations[activeIndex];
+    const dest = sortedDestinations[activeIndex];
 
     if (glowEntityRef.current) {
       glowEntityRef.current.position = new Cesium.ConstantPositionProperty(
@@ -176,8 +243,8 @@ export default function GlobeSection3D() {
     navigate(`/destination/${id}`);
   };
 
-  const activeTheme = CATEGORY_THEME[destinations[activeIndex].themeCategory];
-  const activeDestination = destinations[activeIndex];
+  const activeTheme = CATEGORY_THEME[sortedDestinations[activeIndex].themeCategory];
+  const activeDestination = sortedDestinations[activeIndex];
 
   return (
     <section
@@ -222,7 +289,7 @@ export default function GlobeSection3D() {
 
       {isMobile ? (
         <div className="relative z-[2]">
-          {destinations.map((dest, index) => (
+          {sortedDestinations.map((dest, index) => (
             <div
               key={dest.id}
               data-index={index}
@@ -241,7 +308,7 @@ export default function GlobeSection3D() {
       ) : (
         <div className="relative z-[2] flex">
           <div className="flex w-[42%] flex-col">
-            {destinations.map((dest, index) => (
+            {sortedDestinations.map((dest, index) => (
               <div
                 key={dest.id}
                 data-index={index}

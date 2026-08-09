@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
-const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
+const FeedCard = forwardRef(({ post, onLikeUpdate, onDelete }, ref) => {
   const { user } = useAuth();
   const [isLiked, setIsLiked] = useState(post.isLiked || false);
   const [likesCount, setLikesCount] = useState(post.likesCount || 0);
@@ -228,6 +228,17 @@ const FeedCard = forwardRef(({ post, onLikeUpdate }, ref) => {
               <i className="pi pi-share-alt text-base text-(--text-secondary)" />
               <span className="hidden sm:inline">Share</span>
             </motion.button>
+            
+            {(user?.id === post.author?._id || user?._id === post.author?._id) && onDelete && (
+              <motion.button 
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(); }}
+                className="flex items-center gap-2 px-4 py-2 rounded-full font-bold bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition-all border border-transparent"
+              >
+                <i className="pi pi-trash text-base" />
+                <span className="hidden sm:inline">Delete</span>
+              </motion.button>
+            )}
           </div>
           
           <Link 

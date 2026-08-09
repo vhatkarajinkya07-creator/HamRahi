@@ -30,6 +30,7 @@ router.post('/posts', (req, res, next) => {
     next();
   });
 }, communityController.createPost);
+router.delete('/posts/:id', communityController.deletePost);
 router.post('/likes', communityController.toggleLike);
 router.post('/bookmarks', communityController.toggleBookmark);
 router.get('/saved', communityController.getSavedPosts);

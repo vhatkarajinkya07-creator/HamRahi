@@ -35,7 +35,7 @@ export default function GroupOverview({ trip, expenses, isOrganizer, onUpdate })
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
-        <motion.div whileHover={{ y: -5 }} className="bg-[var(--bg-surface)] p-6 rounded-3xl border border-[var(--border-subtle)]">
+        <motion.div whileHover={{ y: -5 }} className="p-6 rounded-3xl bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
           <h3 className="text-lg font-bold text-[var(--text-secondary)] mb-4 uppercase tracking-wider">Group Readiness</h3>
           <div className="flex items-end gap-4 mb-4">
             <span className="text-5xl font-black">{score}%</span>
@@ -45,7 +45,7 @@ export default function GroupOverview({ trip, expenses, isOrganizer, onUpdate })
           </div>
         </motion.div>
 
-        <motion.div whileHover={{ y: -5 }} className="bg-[var(--bg-surface)] p-6 rounded-3xl border border-[var(--border-subtle)] relative">
+        <motion.div whileHover={{ y: -5 }} className="p-6 rounded-3xl bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] relative">
           <div className="flex justify-between items-start mb-4">
             <h3 className="text-lg font-bold text-[var(--text-secondary)] uppercase tracking-wider">Budget Status</h3>
             {isOrganizer && (
@@ -92,7 +92,7 @@ export default function GroupOverview({ trip, expenses, isOrganizer, onUpdate })
           )}
         </motion.div>
 
-        <motion.div whileHover={{ y: -5 }} className="bg-[var(--bg-surface)] p-6 rounded-3xl border border-[var(--border-subtle)]">
+        <motion.div whileHover={{ y: -5 }} className="p-6 rounded-3xl bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
           <h3 className="text-lg font-bold text-[var(--text-secondary)] mb-4 uppercase tracking-wider">Group Vibe</h3>
           {trip.travelPreferences && trip.travelPreferences.length > 0 ? (
             <div className="flex flex-wrap gap-2">

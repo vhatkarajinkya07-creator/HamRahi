@@ -33,7 +33,7 @@ function AppShell() {
     "/profile",
     "/itinerary"
   ];
-  const showBackground = allowedBackgroundPaths.includes(location.pathname);
+  const showBackground = allowedBackgroundPaths.includes(location.pathname) || location.pathname.startsWith("/group-trips");
 
   const hideDoraPaths = ["/login", "/register"];
   const showDora = !hideDoraPaths.includes(location.pathname);

@@ -11,30 +11,34 @@ require('dotenv').config();
 
 const app = express();
 
-const allowedOrigins = new Set(
-  [
-    process.env.CLIENT_URL,
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:5174',
-    'http://127.0.0.1:5174',
-  ].filter(Boolean),
-);
+const rawClientUrl = process.env.CLIENT_URL || '';
+const clientUrl = rawClientUrl.replace(/\/+$/, '');
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
+      // Allow any requesting origin (reflect origin) so Vercel preview & prod domains work seamlessly
+      return callback(null, true);
     },
     credentials: true,
   }),
 );
 
+const mongoose = require('mongoose');
+
+app.get('/', (req, res) => {
+  const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+  const dbStatus = dbStates[mongoose.connection.readyState] || 'unknown';
+  res.json({
+    status: 'ok',
+    message: 'HamRahi Backend API is running',
+    database: dbStatus,
+  });
+});
+
 app.use(express.json());
 app.use(cookieParser());
+<<<<<<< HEAD
 app.use(helmet({ crossOriginOpenerPolicy: false }));
 // Disabled mongoSanitize due to Express 5 compatibility issue with req.query getter
 // app.use(mongoSanitize());
@@ -47,6 +51,9 @@ const limiter = rateLimit({
   message: 'Too many requests from this IP, please try again after 15 minutes'
 });
 app.use('/api', limiter);
+=======
+app.use(helmet({ crossOriginOpenerPolicy: false, crossOriginResourcePolicy: false }));
+>>>>>>> 1f469eb8ebc19e35fc6eca6066f34c66871f4918
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/destination', require('./routes/destination.routes'));
