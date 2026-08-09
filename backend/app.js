@@ -7,31 +7,26 @@ require('dotenv').config();
 
 const app = express();
 
-const allowedOrigins = new Set(
-  [
-    process.env.CLIENT_URL,
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:5174',
-    'http://127.0.0.1:5174',
-  ].filter(Boolean),
-);
+const rawClientUrl = process.env.CLIENT_URL || '';
+const clientUrl = rawClientUrl.replace(/\/+$/, '');
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
+      // Allow any requesting origin (reflect origin) so Vercel preview & prod domains work seamlessly
+      return callback(null, true);
     },
     credentials: true,
   }),
 );
 
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'HamRahi Backend API is running' });
+});
+
 app.use(express.json());
 app.use(cookieParser());
-app.use(helmet({ crossOriginOpenerPolicy: false }));
+app.use(helmet({ crossOriginOpenerPolicy: false, crossOriginResourcePolicy: false }));
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/destination', require('./routes/destination.routes'));
