@@ -305,7 +305,7 @@ export default function Dashboard() {
             {activeTab === "upcoming" && (
               <div className="grid gap-6 md:grid-cols-2">
                 {upcomingTrips.length === 0 ? (
-                  <div className="md:col-span-2 py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl shadow-sm">
+                  <div className="md:col-span-2 py-24 text-center rounded-3xl bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
                     <i className="pi pi-calendar-plus text-5xl opacity-30 mb-4 block" />
                     <h3 className="text-xl font-bold mb-2">No upcoming trips</h3>
                     <p className="text-[var(--text-secondary)] text-sm mb-6 max-w-sm mx-auto">Generate a personalized itinerary and save it to your dashboard.</p>
@@ -313,7 +313,7 @@ export default function Dashboard() {
                   </div>
                 ) : (
                   upcomingTrips.map((trip) => (
-                    <div key={trip._id} className="p-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl flex flex-col gap-6 hover:shadow-lg transition-shadow">
+                    <div key={trip._id} className="p-6 rounded-3xl bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] flex flex-col gap-6 hover:shadow-2xl transition-shadow">
                       <img src={trip.heroImage} alt={trip.destination} className="w-full h-48 object-cover rounded-2xl border border-[var(--border-subtle)]" />
                       <div>
                         <div className="flex justify-between items-start mb-2">
@@ -340,7 +340,7 @@ export default function Dashboard() {
             {activeTab === "active" && (
               <div className="space-y-12">
                 {activeTrips.length === 0 ? (
-                  <div className="py-24 text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-xl shadow-sm">
+                  <div className="py-24 text-center rounded-3xl bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
                     <i className="pi pi-compass text-5xl opacity-30 mb-4 block" />
                     <h3 className="text-xl font-bold mb-2">No active journeys</h3>
                     <p className="text-[var(--text-secondary)] text-sm">Start an upcoming trip to unlock the live travel journal.</p>
@@ -405,7 +405,7 @@ export default function Dashboard() {
                             />
                           </div>
                         )}
-                        <div className="bg-[var(--bg-surface)]/40 p-6 rounded-[32px] border border-[var(--border-subtle)] backdrop-blur-md">
+                        <div className="bg-white/10 dark:bg-black/20 backdrop-blur-xl p-6 rounded-[32px] border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
                           <h3 className="text-3xl font-black mb-2">Itinerary</h3>
                           <p className="text-[var(--text-secondary)] text-sm mb-8">Your day-by-day plan.</p>
                         
@@ -448,7 +448,7 @@ export default function Dashboard() {
                             const isEditing = editingDay === dayNumber;
 
                             return (
-                              <div key={dayNumber} className="bg-[var(--bg-surface)]/60 backdrop-blur-xl p-6 md:p-8 rounded-[32px] border border-[var(--border-subtle)] shadow-sm">
+                              <div key={dayNumber} className="bg-white/10 dark:bg-black/20 backdrop-blur-xl p-6 md:p-8 rounded-[32px] border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
                                 <div className="flex justify-between items-center mb-6">
                                   <div>
                                     <h4 className="text-2xl font-black">Day {dayNumber}</h4>
@@ -666,7 +666,7 @@ export default function Dashboard() {
                                       <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-[40px]" />
                                     </div>
                                   ) : (
-                                    <div className="h-full min-h-[500px] rounded-[40px] border border-[var(--border-subtle)] flex flex-col items-center justify-center p-8 text-center bg-[var(--bg-surface)]/50 backdrop-blur-sm">
+                                    <div className="h-full min-h-[500px] rounded-[40px] border border-white/20 dark:border-white/10 flex flex-col items-center justify-center p-8 text-center bg-white/10 dark:bg-black/20 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
                                       <div className="h-20 w-20 bg-[var(--text-primary)]/5 rounded-full flex items-center justify-center mb-6">
                                         <i className="pi pi-camera text-3xl opacity-30" />
                                       </div>

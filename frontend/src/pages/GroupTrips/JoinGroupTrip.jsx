@@ -61,13 +61,13 @@ export default function JoinGroupTrip() {
   };
 
   return (
-    <div className="min-h-screen pt-28 pb-32 px-4 bg-[var(--bg-base)] text-[var(--text-primary)] flex items-center justify-center font-sans">
+    <div className="min-h-screen pt-28 pb-32 px-4 bg-transparent text-[var(--text-primary)] flex items-center justify-center font-sans">
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md"
       >
-        <div className="bg-[var(--bg-surface)] p-8 rounded-[32px] border border-[var(--border-subtle)] shadow-xl relative overflow-hidden">
+        <div className="bg-white/10 dark:bg-black/20 backdrop-blur-xl p-8 rounded-[32px] border border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] relative overflow-hidden">
           
           <h1 className="text-3xl font-black text-center mb-2">Join a Trip</h1>
           <p className="text-[var(--text-secondary)] text-center text-sm font-bold mb-8">Enter an invite code to travel together</p>
