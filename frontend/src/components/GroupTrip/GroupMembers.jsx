@@ -173,7 +173,7 @@ export default function GroupMembers({ trip, onUpdate, isOrganizer }) {
               </div>
 
               {/* Tags Section */}
-              <div className="bg-[var(--bg-surface)] p-4 pt-12 -mt-8 rounded-b-3xl border-x border-b border-[var(--border-subtle)] flex flex-col gap-2 shadow-sm relative z-10 w-[96%] mx-auto transition-all group-hover:border-[var(--theme-primary)]/30">
+              <div className="bg-white/10 dark:bg-black/20 backdrop-blur-xl p-4 pt-12 -mt-8 rounded-b-3xl border-x border-b border-white/20 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] flex flex-col gap-2 relative z-10 w-[96%] mx-auto transition-all group-hover:border-white/40 dark:group-hover:border-white/20">
                 <div className="flex flex-wrap gap-2 items-center min-h-[24px]">
                   {member.tags?.map((tag, i) => (
                     <span key={i} className="bg-[var(--bg-surface-raised)] border border-[var(--border-subtle)] text-[var(--text-primary)] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 group/tag shadow-sm transition-colors hover:border-[var(--theme-primary)]">
