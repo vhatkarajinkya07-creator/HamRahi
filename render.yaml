@@ -31,3 +31,7 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: CURRENTS_API_KEY
+        sync: false
+      - key: NEWS_PROVIDER
+        sync: false
