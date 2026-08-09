@@ -20,8 +20,16 @@ app.use(
   }),
 );
 
+const mongoose = require('mongoose');
+
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', message: 'HamRahi Backend API is running' });
+  const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+  const dbStatus = dbStates[mongoose.connection.readyState] || 'unknown';
+  res.json({
+    status: 'ok',
+    message: 'HamRahi Backend API is running',
+    database: dbStatus,
+  });
 });
 
 app.use(express.json());
