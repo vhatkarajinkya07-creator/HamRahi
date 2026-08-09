@@ -11,6 +11,8 @@ export default defineConfig({
       '/api': {
         target: process.env.VITE_BACKEND_URL || 'http://localhost:3000',
         changeOrigin: true,
+        proxyTimeout: 1000 * 60 * 10, // 10 minutes
+        timeout: 1000 * 60 * 10,
       },
     },
   },

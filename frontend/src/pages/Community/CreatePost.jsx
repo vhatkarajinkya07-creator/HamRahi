@@ -92,16 +92,7 @@ export default function CreatePost() {
     setVisitedPlaces(prev => prev.filter((_, i) => i !== index));
   };
 
-  // Helper formatting for textarea
-  const insertFormatting = (prefix, suffix = "") => {
-    if (!textareaRef.current) return;
-    const start = textareaRef.current.selectionStart;
-    const end = textareaRef.current.selectionEnd;
-    const selectedText = content.substring(start, end);
-    const replacement = `${prefix}${selectedText || "text"}${suffix}`;
-    const newContent = content.substring(0, start) + replacement + content.substring(end);
-    setContent(newContent);
-  };
+
 
   const handlePublish = async () => {
     setErrorMessage("");
@@ -314,38 +305,12 @@ export default function CreatePost() {
             <label className="block text-xs font-bold text-(--text-secondary) mb-2 uppercase tracking-wider">
               Travel Experience Story <span className="text-rose-500">*</span>
             </label>
-            <div className="bg-black/5 dark:bg-white/5 p-2 rounded-t-xl flex items-center gap-1 border border-b-0 border-(--border-subtle) text-xs">
-              <button 
-                type="button" 
-                onClick={() => insertFormatting("<b>", "</b>")}
-                className="px-3 py-1.5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md font-bold text-(--text-primary)"
-                title="Bold"
-              >
-                B
-              </button>
-              <button 
-                type="button" 
-                onClick={() => insertFormatting("<i>", "</i>")}
-                className="px-3 py-1.5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md italic text-(--text-primary)"
-                title="Italic"
-              >
-                I
-              </button>
-              <button 
-                type="button" 
-                onClick={() => insertFormatting("\n• ")}
-                className="px-3 py-1.5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md text-(--text-primary)"
-                title="Bullet point"
-              >
-                <i className="pi pi-list" />
-              </button>
-            </div>
             <textarea 
               ref={textareaRef}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Tell fellow travelers about your journey, recommendations, roads, food, and experience..."
-              className="w-full min-h-75 bg-black/5 dark:bg-white/5 rounded-b-xl p-4 text-base text-(--text-primary) outline-none focus:ring-2 focus:ring-(--theme-primary)/50 transition-all resize-y border border-(--border-subtle) leading-relaxed"
+              className="w-full min-h-75 bg-black/5 dark:bg-white/5 rounded-xl p-4 text-base text-(--text-primary) outline-none focus:ring-2 focus:ring-(--theme-primary)/50 transition-all resize-y border border-(--border-subtle) leading-relaxed"
             />
           </div>
 

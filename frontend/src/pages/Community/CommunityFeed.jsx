@@ -68,6 +68,17 @@ export default function CommunityFeed() {
     setError(null);
   };
 
+  const handleDeletePost = async (postId) => {
+    if (!window.confirm("Are you sure you want to delete this story?")) return;
+    try {
+      await api.delete(`/community/posts/${postId}`);
+      setPosts((prevPosts) => prevPosts.filter((p) => p._id !== postId));
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete post");
+    }
+  };
+
   if (!user) {
     return (
       <div className="min-h-screen pt-nav-h bg-transparent flex items-center justify-center p-6">
@@ -153,9 +164,9 @@ export default function CommunityFeed() {
         <div className="flex flex-col gap-6 pb-24">
           {posts.map((post, index) => {
             if (posts.length === index + 1) {
-              return <FeedCard ref={lastPostElementRef} key={post._id} post={post} />;
+              return <FeedCard ref={lastPostElementRef} key={post._id} post={post} onDelete={() => handleDeletePost(post._id)} />;
             } else {
-              return <FeedCard key={post._id} post={post} />;
+              return <FeedCard key={post._id} post={post} onDelete={() => handleDeletePost(post._id)} />;
             }
           })}
 
