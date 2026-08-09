@@ -1,0 +1,142 @@
+/* Glassmorphism Sidebar */
+.admin-sidebar {
+    background: rgba(17, 17, 17, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+}
+
+/* Glassmorphism Main Content Area */
+.admin-main-content {
+    background: radial-gradient(circle at top right, rgba(0, 198, 255, 0.03), transparent 40%),
+                radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.03), transparent 40%);
+    background-color: #050505;
+}
+
+/* Glowing Stat Cards */
+.stat-card-wrapper {
+    background: rgba(17, 17, 17, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.stat-card-wrapper:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px -10px rgba(0, 198, 255, 0.2);
+    border-color: rgba(0, 198, 255, 0.3);
+}
+
+.icon-glow {
+    position: relative;
+}
+.icon-glow::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
+    opacity: 0.15;
+    border-radius: 50%;
+    z-index: 0;
+}
+.icon-glow i {
+    position: relative;
+    z-index: 1;
+}
+
+/* PrimeReact DataTable Premium Overrides */
+.p-datatable.p-datatable-dark .p-datatable-header,
+.p-datatable.p-datatable-dark .p-datatable-thead > tr > th,
+.p-datatable.p-datatable-dark .p-datatable-tbody > tr > td,
+.p-datatable.p-datatable-dark .p-datatable-footer,
+.p-datatable.p-datatable-dark .p-paginator {
+    background: transparent !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.p-datatable.p-datatable-dark .p-datatable-thead > tr > th {
+    background: rgba(255, 255, 255, 0.02) !important;
+    color: #9ca3af !important;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    padding: 1rem;
+}
+
+.p-datatable.p-datatable-dark .p-datatable-tbody > tr {
+    background: transparent !important;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.p-datatable.p-datatable-dark .p-datatable-tbody > tr:hover {
+    background: rgba(255, 255, 255, 0.03) !important;
+    transform: scale(1.002);
+}
+
+.p-datatable.p-datatable-dark .p-datatable-tbody > tr > td {
+    color: #e5e7eb;
+    padding: 1rem;
+}
+
+/* Paginator styling */
+.p-paginator {
+    border-radius: 0 0 1rem 1rem !important;
+}
+.p-paginator .p-paginator-pages .p-paginator-page,
+.p-paginator .p-paginator-first, 
+.p-paginator .p-paginator-prev, 
+.p-paginator .p-paginator-next, 
+.p-paginator .p-paginator-last {
+    color: #9ca3af !important;
+    border-radius: 0.5rem !important;
+    transition: background-color 0.2s, color 0.2s !important;
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page:not(.p-highlight):hover,
+.p-paginator .p-paginator-first:not(.p-disabled):hover, 
+.p-paginator .p-paginator-prev:not(.p-disabled):hover, 
+.p-paginator .p-paginator-next:not(.p-disabled):hover, 
+.p-paginator .p-paginator-last:not(.p-disabled):hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+    background: rgba(0, 198, 255, 0.2) !important;
+    color: #00c6ff !important;
+    border: 1px solid rgba(0, 198, 255, 0.4) !important;
+}
+
+/* Glass Table Wrapper */
+.glass-table-wrapper {
+    background: rgba(17, 17, 17, 0.4);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Animations */
+.animate-fade-in-up {
+    animation: fadeInUp 0.4s ease-out forwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -16,6 +16,15 @@ const authMiddleware = async (req, res, next) => {
             process.env.JWT_SECRET
         );
 
+        const User = require('../models/user.model');
+        const user = await User.findById(decoded.id || decoded._id);
+        
+        if (user && user.isBanned) {
+            return res.status(403).json({
+                message: "Your account has been banned. Please contact support."
+            });
+        }
+
         req.user = decoded;
 
         next();

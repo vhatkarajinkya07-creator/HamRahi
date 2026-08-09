@@ -1,7 +1,11 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
-const helmet = require('helmet')
+const helmet = require('helmet');
+const mongoSanitize = require('express-mongo-sanitize');
+const compression = require('compression');
+const rateLimit = require('express-rate-limit');
+const logger = require('./utils/logger');
 
 require('dotenv').config();
 
@@ -32,6 +36,17 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use(helmet({ crossOriginOpenerPolicy: false }));
+// Disabled mongoSanitize due to Express 5 compatibility issue with req.query getter
+// app.use(mongoSanitize());
+app.use(compression());
+
+// Global Rate Limiter
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200, // limit each IP to 200 requests per windowMs
+  message: 'Too many requests from this IP, please try again after 15 minutes'
+});
+app.use('/api', limiter);
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/destination', require('./routes/destination.routes'));
@@ -46,5 +61,15 @@ app.use('/api/travel-news', require('./routes/travelNews.routes'));
 app.use('/api/community', require('./routes/community.routes'));
 app.use('/api/group-trips', require('./routes/groupTrip.routes'));
 app.use('/api/currency', require('./routes/currency.routes'));
+app.use('/api/admin', require('./routes/admin.routes'));
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+  logger.error(`${err.status || 500} - ${err.message} - ${req.originalUrl} - ${req.method} - ${req.ip}`);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'Internal Server Error',
+  });
+});
 
 module.exports = app;
