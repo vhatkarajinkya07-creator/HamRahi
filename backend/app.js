@@ -38,8 +38,7 @@ app.get('/', (req, res) => {
 
 app.use(express.json());
 app.use(cookieParser());
-<<<<<<< HEAD
-app.use(helmet({ crossOriginOpenerPolicy: false }));
+app.use(helmet({ crossOriginOpenerPolicy: false, crossOriginResourcePolicy: false }));
 // Disabled mongoSanitize due to Express 5 compatibility issue with req.query getter
 // app.use(mongoSanitize());
 app.use(compression());
@@ -51,9 +50,6 @@ const limiter = rateLimit({
   message: 'Too many requests from this IP, please try again after 15 minutes'
 });
 app.use('/api', limiter);
-=======
-app.use(helmet({ crossOriginOpenerPolicy: false, crossOriginResourcePolicy: false }));
->>>>>>> 1f469eb8ebc19e35fc6eca6066f34c66871f4918
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/destination', require('./routes/destination.routes'));
