@@ -732,20 +732,9 @@
     border-radius: 0;
   }
 
-  .chatwidget-wrapper {
-    bottom: 5px;
-    right: 5px;
-  }
-
   .chatwidget-fab {
-    width: 120px;
-    height: 120px;
-  }
-
-  .chatwidget-comic {
-    bottom: 110px;
-    right: 40px;
-    max-width: 150px;
+    width: 150px;
+    height: 150px;
   }
 }
 

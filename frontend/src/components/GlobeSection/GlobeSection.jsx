@@ -67,7 +67,7 @@ export default function GlobeSection({ selectedCategory, setSelectedCategory }) 
       {/* 3D globe — mounted in background while loader plays */}
       {mount3D && (
         <Suspense fallback={null}>
-          <GlobeSection3D />
+          <GlobeSection3D selectedCategory={selectedCategory} />
         </Suspense>
       )}
 
