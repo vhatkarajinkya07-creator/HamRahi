@@ -56,6 +56,17 @@ export default function PostDetails() {
     }
   };
 
+  const handleDeletePost = async () => {
+    if (!window.confirm("Are you sure you want to delete this story?")) return;
+    try {
+      await api.delete(`/community/posts/${id}`);
+      navigate('/community');
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete post");
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen pt-nav-h bg-(--bg-base) flex justify-center p-8">
@@ -114,13 +125,23 @@ export default function PostDetails() {
                 </div>
               </div>
 
-              {(post.location?.name || (post.visitedPlaces && post.visitedPlaces.length > 0)) && (
+              {(post.location?.name || (post.visitedPlaces && post.visitedPlaces.length > 0) || (user?.id === post.author?._id || user?._id === post.author?._id)) && (
                 <div className="flex flex-col items-start sm:items-end gap-2">
-                  {post.location?.name && (
-                    <Link to={`/destination/search?q=${post.location.name}`} className="flex items-center gap-1.5 bg-(--theme-primary)/10 text-(--theme-primary) px-3 py-1.5 rounded-full text-xs font-bold hover:bg-(--theme-primary)/20 transition-colors">
-                      <i className="pi pi-map-marker" /> {post.location.name}
-                    </Link>
-                  )}
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {post.location?.name && (
+                      <Link to={`/destination/search?q=${post.location.name}`} className="flex items-center gap-1.5 bg-(--theme-primary)/10 text-(--theme-primary) px-3 py-1.5 rounded-full text-xs font-bold hover:bg-(--theme-primary)/20 transition-colors">
+                        <i className="pi pi-map-marker" /> {post.location.name}
+                      </Link>
+                    )}
+                    {(user?.id === post.author?._id || user?._id === post.author?._id) && (
+                      <button 
+                        onClick={handleDeletePost}
+                        className="flex items-center gap-1.5 bg-rose-500/10 text-rose-500 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-rose-500/20 transition-colors"
+                      >
+                        <i className="pi pi-trash" /> Delete Story
+                      </button>
+                    )}
+                  </div>
                   {post.visitedPlaces && post.visitedPlaces.length > 0 && (
                     <div className="flex flex-wrap justify-end gap-1.5">
                       {post.visitedPlaces.map((place, idx) => (
