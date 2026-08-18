@@ -108,7 +108,7 @@ export default function Navbar() {
               className={`text-[22px] font-extrabold tracking-tighter transition-colors duration-300 md:text-[28px] ${brandTextClass}`}
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
-              HUMRAHI
+              HAMRAHI
             </Link>
           </div>
 
